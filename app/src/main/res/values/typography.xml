@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Typography scale extracted from the Lavo Mini Figma design.
+      Inter  = UI / headings / labels
+      Work Sans = supporting body copy
+      letterSpacing values are in em, matching Figma's negative tracking.
+    -->
+
+    <!-- Display / hero -->
+    <style name="Text.Display" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:lineSpacingMultiplier">1.381</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Section title -->
+    <style name="Text.SectionTitle" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Brand wordmark -->
+    <style name="Text.Brand" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/brand_800</item>
+    </style>
+
+    <!-- Card title -->
+    <style name="Text.CardTitle" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.385</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_strong</item>
+    </style>
+
+    <!-- Price -->
+    <style name="Text.Price" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/brand_800</item>
+    </style>
+
+    <!-- Body / label primary -->
+    <style name="Text.Body" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineSpacingMultiplier">1.385</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_strong</item>
+    </style>
+
+    <!-- Body / label secondary -->
+    <style name="Text.BodySecondary" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:lineSpacingMultiplier">1.364</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Supporting copy (Work Sans) -->
+    <style name="Text.Supporting" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/work_sans_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Small caption -->
+    <style name="Text.Caption" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:lineSpacingMultiplier">1.4</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- Nav bar label -->
+    <style name="Text.NavLabel" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:lineSpacingMultiplier">1.556</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_muted</item>
+    </style>
+
+    <!-- Status bar clock -->
+    <style name="Text.StatusBar" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.429</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_strong</item>
+    </style>
+
+    <!-- Filter chip -->
+    <style name="Text.Chip" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineSpacingMultiplier">1.417</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- ===== Shapes ===== -->
+    <style name="Widget.Card" parent="">
+        <item name="android:background">@drawable/bg_card_white</item>
+    </style>
+
+    <style name="Widget.Chip" parent="">
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <!-- ===== Auth screens ===== -->
+
+    <!-- Top bar title -->
+    <style name="Text.TopBarTitle" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Brand wordmark inside the auth hero card -->
+    <style name="Text.AuthBrand" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_bold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:lineSpacingMultiplier">1.393</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/brand_800</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Two-line tagline inside the auth hero card -->
+    <style name="Text.AuthTagline" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">23sp</item>
+        <item name="android:lineSpacingMultiplier">1.391</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Field caption above an input -->
+    <style name="Text.FieldLabel" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:lineSpacingMultiplier">1.417</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Input field -->
+    <style name="Widget.Gh.InputField" parent="Widget.AppCompat.EditText">
+        <item name="android:background">@drawable/bg_input_field</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+    </style>
+
+    <!-- Primary call-to-action -->
+    <style name="Widget.Gh.ButtonPrimary" parent="TextAppearance.AppCompat">
+        <item name="android:background">@drawable/bg_button_primary</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingMultiplier">1.429</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:textColor">@color/brand_800</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+</resources>

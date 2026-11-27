@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Brand / primary ===== -->
+    <color name="brand_900">#FF062F33</color>
+    <color name="brand_800">#FF075058</color>
+    <color name="brand_700">#FF0A6169</color>
+    <color name="brand_500">#FF23BCC3</color>
+    <color name="brand_300">#FF8BE3DD</color>
+    <color name="brand_100">#FFE9FAF8</color>
+    <color name="brand_050">#FFF2F7F6</color>
+
+    <!-- ===== Neutral / text ===== -->
+    <color name="text_strong">#FF162E32</color>
+    <color name="text_primary">#FF202B2D</color>
+    <color name="text_secondary">#FF62777B</color>
+    <color name="text_muted">#FF6F7E80</color>
+    <color name="text_inverse">#FFFFFFFF</color>
+    <color name="text_on_dark">#FF192627</color>
+    <!-- Chip / control selected background (Figma #3D4B4D) -->
+    <color name="control_selected">#FF3D4B4D</color>
+    <!-- Figma #64787B — the secondary copy colour used on the auth screens -->
+    <color name="text_tertiary">#FF64787B</color>
+    <!-- Figma #24C6CC — the primary call-to-action fill -->
+    <color name="brand_400">#FF24C6CC</color>
+    <color name="brand_700_soft">#FF0A6169</color>
+
+    <!-- ===== Surface ===== -->
+    <color name="surface_page">#FFF2F7F6</color>
+    <color name="surface_card">#FFFFFFFF</color>
+    <color name="surface_nav">#FFF6F9F8</color>
+    <color name="surface_border">#FFE2EBE9</color>
+    <!-- Figma #DCE7E4 — input field outline -->
+    <color name="surface_input_border">#FFDCE7E4</color>
+    <color name="surface_input_fill">#FFFFFFFF</color>
+    <color name="surface_field">#FFF7FBFA</color>
+
+    <!-- ===== Gradient stops ===== -->
+    <color name="gradient_mint_start">#FFE8FAF8</color>
+    <color name="gradient_mint_end">#FFC9EFEC</color>
+    <color name="gradient_sand_start">#FFFFF9EC</color>
+    <color name="gradient_sand_end">#FFEEF8F4</color>
+    <color name="gradient_nav_start">#FF8BE3DD</color>
+    <color name="gradient_nav_end">#FF23BCC3</color>
+
+    <!-- ===== Status ===== -->
+    <color name="status_success">#FF1F9D63</color>
+    <color name="status_warning">#FFF5A623</color>
+    <color name="text_warning">#FFB45309</color>
+    <color name="status_error">#FFE03E3E</color>
+    <color name="status_info">#FF2F80ED</color>
+
+    <!-- ===== Shadow ===== -->
+    <color name="shadow_card">#1A1A4040</color>
+    <color name="shadow_address">#171A3333</color>
+    <color name="shadow_nav">#1A144040</color>
+
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>

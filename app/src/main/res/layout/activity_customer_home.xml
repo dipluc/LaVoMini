@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Screen 01 · Lavo Mini — Tìm shop.
+  Every offset below is the absolute y of the element in the Figma frame 3:3
+  (390 x 960 logical px), so the layout can be checked against the design
+  without guesswork.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_page"
+    tools:context=".feature.home.HomeActivity">
+
+    <!-- ============ Map background behind the header ============ -->
+    <!-- The map is anchored to the header include; addressBar lives inside
+         that include, so referencing it here would create a constraint cycle. -->
+    <ImageView
+        android:id="@+id/mapBackground"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop"
+        android:src="@drawable/img_map_background"
+        app:layout_constraintBottom_toBottomOf="@id/header"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- White veil fading the map into the page background -->
+    <View
+        android:id="@+id/mapVeil"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_map_veil"
+        app:layout_constraintBottom_toBottomOf="@id/header"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- ============ Header ============ -->
+    <include
+        android:id="@+id/header"
+        layout="@layout/view_home_header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Page surface fades in below the header -->
+    <View
+        android:id="@+id/pageFade"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_page_fade"
+        app:layout_constraintBottom_toTopOf="@id/contentScroll"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_percent="0.07"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header" />
+
+    <!-- ============ Scrollable content ============ -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/contentScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:paddingBottom="@dimen/space_xxl"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@id/bottomNav"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/page_gutter"
+            android:paddingEnd="@dimen/page_gutter">
+
+            <!-- Hero copy: Figma title baseline sits at y=152, subtitle at
+                 y=178. The block starts at the top of the content area. -->
+            <TextView
+                android:id="@+id/heroTitle"
+                style="@style/Text.Display"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="Giặt sạch, thảnh thơi."
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/heroSubtitle"
+                style="@style/Text.Supporting"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:text="Shop gần bạn · Nhận và giao tận nơi"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/heroTitle" />
+
+            <!-- Filter chips: y=206, height 34 -->
+            <include
+                android:id="@+id/chips"
+                layout="@layout/view_home_filter_chips"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_marginTop="@dimen/space_lg"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/heroSubtitle" />
+
+            <!-- Section header: y=255 -->
+            <TextView
+                android:id="@+id/shopsTitle"
+                style="@style/Text.SectionTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="Shop quanh đây"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/chips" />
+
+            <TextView
+                android:id="@+id/shopsSeeAll"
+                style="@style/Text.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="Xem tất cả"
+                android:textColor="@color/brand_800"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/chips" />
+
+            <!-- Shop cards: y=289, height 158 -->
+            <include
+                android:id="@+id/shopCardOne"
+                layout="@layout/item_home_shop_card"
+                android:layout_width="0dp"
+                android:layout_height="158dp"
+                android:layout_marginTop="@dimen/space_md"
+                app:layout_constraintEnd_toStartOf="@id/shopCardTwo"
+                app:layout_constraintHorizontal_chainStyle="spread"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/shopsTitle" />
+
+            <include
+                android:id="@+id/shopCardTwo"
+                layout="@layout/item_home_shop_card"
+                android:layout_width="0dp"
+                android:layout_height="158dp"
+                android:layout_marginStart="@dimen/space_sm"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/shopCardOne"
+                app:layout_constraintTop_toTopOf="@id/shopCardOne" />
+
+            <!-- Quick actions: y=465, height 106 -->
+            <include
+                android:id="@+id/actionOrder"
+                layout="@layout/view_home_quick_action"
+                android:layout_width="0dp"
+                android:layout_height="106dp"
+                android:layout_marginTop="@dimen/space_xl"
+                app:layout_constraintEnd_toStartOf="@id/actionFindShop"
+                app:layout_constraintHorizontal_chainStyle="spread"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/shopCardOne" />
+
+            <include
+                android:id="@+id/actionFindShop"
+                layout="@layout/view_home_quick_action"
+                android:layout_width="0dp"
+                android:layout_height="106dp"
+                android:layout_marginStart="@dimen/space_sm"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/actionOrder"
+                app:layout_constraintTop_toTopOf="@id/actionOrder" />
+
+            <!-- Section: services. Title at y=591 -->
+            <TextView
+                android:id="@+id/servicesTitle"
+                style="@style/Text.SectionTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xl"
+                android:text="Dịch vụ giặt ủi"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/actionOrder" />
+
+            <!-- Service tiles: y=622, height 86 -->
+            <include
+                android:id="@+id/serviceWashDry"
+                layout="@layout/view_home_service_tile"
+                android:layout_width="0dp"
+                android:layout_height="86dp"
+                android:layout_marginTop="@dimen/space_sm"
+                app:layout_constraintEnd_toStartOf="@id/serviceIron"
+                app:layout_constraintHorizontal_chainStyle="spread"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/servicesTitle" />
+
+            <include
+                android:id="@+id/serviceIron"
+                layout="@layout/view_home_service_tile"
+                android:layout_width="0dp"
+                android:layout_height="86dp"
+                android:layout_marginStart="@dimen/space_xs"
+                app:layout_constraintEnd_toStartOf="@id/serviceBedding"
+                app:layout_constraintStart_toEndOf="@id/serviceWashDry"
+                app:layout_constraintTop_toTopOf="@id/serviceWashDry" />
+
+            <include
+                android:id="@+id/serviceBedding"
+                layout="@layout/view_home_service_tile"
+                android:layout_width="0dp"
+                android:layout_height="86dp"
+                android:layout_marginStart="@dimen/space_xs"
+                app:layout_constraintEnd_toStartOf="@id/serviceDelivery"
+                app:layout_constraintStart_toEndOf="@id/serviceIron"
+                app:layout_constraintTop_toTopOf="@id/serviceWashDry" />
+
+            <include
+                android:id="@+id/serviceDelivery"
+                layout="@layout/view_home_service_tile"
+                android:layout_width="0dp"
+                android:layout_height="86dp"
+                android:layout_marginStart="@dimen/space_xs"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/serviceBedding"
+                app:layout_constraintTop_toTopOf="@id/serviceWashDry" />
+
+            <!-- Active order card: y=731, height 72 -->
+            <include
+                android:id="@+id/activeOrder"
+                layout="@layout/view_home_active_order_card"
+                android:layout_width="0dp"
+                android:layout_height="72dp"
+                android:layout_marginTop="@dimen/space_lg"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/serviceWashDry" />
+
+            <!-- Footer note: y=825 -->
+            <TextView
+                android:id="@+id/footerNote"
+                style="@style/Text.Caption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_lg"
+                android:gravity="center"
+                android:text="Lavo Mini · Gửi đồ nhẹ tênh, nhận về sạch thơm."
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/activeOrder" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- ============ Bottom navigation ============ -->
+    <include
+        android:id="@+id/bottomNav"
+        layout="@layout/view_nav_customer"
+        android:layout_width="0dp"
+        android:layout_height="96dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

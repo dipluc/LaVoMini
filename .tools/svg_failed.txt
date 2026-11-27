@@ -1,0 +1,12 @@
+ic_drop_off	no renderable content
+ic_pick_up	no renderable content
+ic_pin	no renderable content
+ic_layer_weather	dropped svg <filter> (decorative shadow); unsupported fill var(--fill-0, #8EEFF5); unsupported fill var(--fill-0, #8793EA); unsupported fill var(--fill-0, #8793EA); unsupported fill var(--fill-0, #EA8787); unsupported fill var(--fill-0, #EA8787); no renderable content
+ic_delivery_to_check_out	no renderable content
+ic_empty_voucher	no renderable content
+dot	no renderable content
+live_dot	no renderable content
+bus_connector	no renderable content
+e_ticket_bg_avatar	no renderable content
+ic_arrival_location	no renderable content
+ic_departure_location	no renderable content

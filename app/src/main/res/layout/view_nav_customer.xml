@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="96dp">
+
+    <!-- Floating bar containing the 4 items with elevation -->
+    <LinearLayout
+        android:id="@+id/navBar"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/nav_bar_height"
+        android:layout_marginStart="@dimen/page_gutter"
+        android:layout_marginTop="@dimen/space_xs"
+        android:layout_marginEnd="@dimen/page_gutter"
+        android:background="@drawable/bg_nav_bar"
+        android:baselineAligned="false"
+        android:elevation="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:weightSum="4"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <include
+            android:id="@+id/navHome"
+            layout="@layout/view_nav_customer_item"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <include
+            android:id="@+id/navOrders"
+            layout="@layout/view_nav_customer_item"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <include
+            android:id="@+id/navNotifications"
+            layout="@layout/view_nav_customer_item"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+        <include
+            android:id="@+id/navAccount"
+            layout="@layout/view_nav_customer_item"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <!-- Home indicator -->
+    <View
+        android:id="@+id/homeIndicator"
+        android:layout_width="136dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="@dimen/space_lg"
+        android:background="@drawable/bg_home_indicator"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/navBar" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

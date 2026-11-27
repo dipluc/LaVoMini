@@ -1,0 +1,68 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="351dp"
+    android:height="234dp"
+    android:viewportWidth="351"
+    android:viewportHeight="234">
+    <path android:pathData="M0,0 h351 v234 h-351 z">
+<aapt:attr name="android:fillColor">
+        <gradient
+            android:type="linear"
+            android:startX="184.379" android:startY="110.47"
+            android:endX="202.206" android:endY="-5.094">
+            <item android:offset="0" android:color="#FFFDE381" />
+            <item android:offset="1" android:color="#FFFFDB4A" />
+        </gradient>
+    </aapt:attr>
+</path>
+    <path android:pathData="M448.949 272.831L425.828 191.993L329.094 98.2534L322.313 98.2534L221.767 117.985L178.894 113.754L168.545 221.153L160.985 264.265L448.949 272.831Z">
+<aapt:attr name="android:fillColor">
+        <gradient
+            android:type="linear"
+            android:startX="263.709" android:startY="160.631"
+            android:endX="607.087" android:endY="290.863">
+            <item android:offset="0" android:color="#FF8AEAEC" />
+            <item android:offset="1" android:color="#FF3BE1E4" />
+        </gradient>
+    </aapt:attr>
+</path>
+    <path android:pathData="M445.177 234.569L425.828 191.992L329.094 98.2531L322.313 98.2531L455.092 35.9046L412.22 31.6732L401.871 139.072L434.903 164.022L445.177 234.569Z">
+<aapt:attr name="android:fillColor">
+        <gradient
+            android:type="linear"
+            android:startX="409.406" android:startY="127.327"
+            android:endX="739.492" android:endY="200.921">
+            <item android:offset="0" android:color="#FFCFE749" />
+            <item android:offset="1" android:color="#FFA5CC00" />
+        </gradient>
+    </aapt:attr>
+</path>
+    <path android:pathData="M85.3552 264.051L85.3552 220.159L89.8558 125.284L-50.8707 178.555L-93.7432 174.324L-104.092 281.723L-71.0597 306.672L85.3552 264.051Z">
+<aapt:attr name="android:fillColor">
+        <gradient
+            android:type="linear"
+            android:startX="-8.928" android:startY="221.201"
+            android:endX="334.45" android:endY="351.433">
+            <item android:offset="0" android:color="#FF8AEAEC" />
+            <item android:offset="1" android:color="#FF3BE1E4" />
+        </gradient>
+    </aapt:attr>
+</path>
+    <path android:pathData="M178.955 113.724L132.229 108.118L88.6834 122.918L2.6651 -30.3509L211.36 -38.6715L178.955 113.724Z">
+<aapt:attr name="android:fillColor">
+        <gradient
+            android:type="linear"
+            android:startX="139.553" android:startY="37.509"
+            android:endX="595.819" android:endY="238.269">
+            <item android:offset="0" android:color="#FFCFE749" />
+            <item android:offset="1" android:color="#FFA5CC00" />
+        </gradient>
+    </aapt:attr>
+</path>
+    <path android:pathData="M426.536 195.564L325.276 97.9462" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M286.5 259.763L262.114 110.15" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M210.368 -28.3731L178.894 113.754L161.95 261.692" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M90.2165 124.799L2.5307 -29.5751" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M83.4282 280.277L90.3612 120.936" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    <path android:pathData="M453.755 32.3129L331.69 94.6862C328.322 96.408 324.707 97.6749 320.95 98.4871L235.816 116.582C226.211 118.628 216.287 118.986 206.541 117.621L143.594 108.85C135.938 107.778 128.141 108.72 121.052 111.546L-37.8028 174.667" android:strokeColor="#FFFFF6D4" android:strokeWidth="5.77" android:strokeLineCap="round" android:strokeLineJoin="round" />
+</vector>

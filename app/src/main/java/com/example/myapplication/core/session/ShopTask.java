@@ -1,0 +1,51 @@
+package com.example.myapplication.core.session;
+
+import android.app.Activity;
+import android.view.View;
+import android.widget.Toast;
+
+import com.example.myapplication.core.database.AppDatabaseHelper;
+import com.example.myapplication.core.database.Order;
+import com.example.myapplication.core.navigation.Flow;
+
+/**
+ * Điều phối xử lý đơn phía TIỆM và NHÂN VIÊN trên dữ liệu thật trong SQLite.
+ *
+ * <p>Các bước (nhận đơn → kiểm đếm → giặt sấy → xong chờ giao → giao cho shipper)
+ * gọi {@link #advance} để đổi trạng thái đơn đang xử lý tại tiệm, khép kín vòng
+ * đời cùng với {@link ShipperTrip}.
+ */
+public final class ShopTask {
+
+    private ShopTask() {
+    }
+
+    /** Đơn RUNNING đang được tiệm xử lý (null nếu không có). */
+    public static Order active(Activity activity) {
+        return AppDatabaseHelper.getInstance(activity).getActiveShopOrder();
+    }
+
+    /** Đẩy đơn đang xử lý sang trạng thái mới. Trả về true nếu cập nhật được. */
+    public static boolean advance(Activity activity, String status, String label) {
+        Order o = active(activity);
+        if (o == null) return false;
+        return AppDatabaseHelper.getInstance(activity).updateOrderStatus(o.id, status, label);
+    }
+
+    /** Gắn nút xác nhận một bước: cập nhật trạng thái đơn thật rồi điều hướng tiếp. */
+    public static void bindConfirm(Activity activity, int actionId, String status, String label) {
+        Flow.bindCommon(activity);
+        View v = activity.findViewById(actionId);
+        if (v == null) return;
+        String next = Flow.nextScreen(Flow.screenKeyOf(activity));
+        v.setOnClickListener(x -> {
+            boolean ok = advance(activity, status, label);
+            if (ok) {
+                Toast.makeText(activity, label, Toast.LENGTH_SHORT).show();
+            }
+            if (next != null) {
+                Flow.openScreen(activity, next);
+            }
+        });
+    }
+}

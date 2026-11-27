@@ -1,0 +1,744 @@
+[
+  {
+    "key": "AD01",
+    "name": "AD01 · Tổng quan quản trị",
+    "nodeId": "5:1036",
+    "width": 390.0,
+    "height": 1078.0
+  },
+  {
+    "key": "AD02",
+    "name": "AD02 · Duyệt đối tác",
+    "nodeId": "5:1058",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AD03",
+    "name": "AD03 · Chi tiết hồ sơ duyệt",
+    "nodeId": "5:1080",
+    "width": 390.0,
+    "height": 921.0
+  },
+  {
+    "key": "AD04",
+    "name": "AD04 · Quản lý tài khoản",
+    "nodeId": "5:1102",
+    "width": 390.0,
+    "height": 1012.0
+  },
+  {
+    "key": "AD05",
+    "name": "AD05 · Quản lý toàn bộ đơn",
+    "nodeId": "5:1124",
+    "width": 390.0,
+    "height": 969.0
+  },
+  {
+    "key": "AD06",
+    "name": "AD06 · Hỗ trợ chuyến mở",
+    "nodeId": "5:1146",
+    "width": 390.0,
+    "height": 994.0
+  },
+  {
+    "key": "AD07",
+    "name": "AD07 · Quản lý khiếu nại",
+    "nodeId": "5:1168",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AD08",
+    "name": "AD08 · Xử lý bồi thường",
+    "nodeId": "5:1190",
+    "width": 390.0,
+    "height": 1051.0
+  },
+  {
+    "key": "AD09",
+    "name": "AD09 · Phí và khu vực",
+    "nodeId": "5:1212",
+    "width": 390.0,
+    "height": 1066.0
+  },
+  {
+    "key": "AD10",
+    "name": "AD10 · Báo cáo và đối soát",
+    "nodeId": "5:1234",
+    "width": 390.0,
+    "height": 949.0
+  },
+  {
+    "key": "AD11",
+    "name": "AD11 · Nhật ký hệ thống",
+    "nodeId": "5:1256",
+    "width": 390.0,
+    "height": 999.0
+  },
+  {
+    "key": "AD12",
+    "name": "AD12 · Nội dung và dịch vụ",
+    "nodeId": "5:1278",
+    "width": 390.0,
+    "height": 997.0
+  },
+  {
+    "key": "AD13",
+    "name": "AD13 · Xác minh chuyển khoản",
+    "nodeId": "5:4021",
+    "width": 390.0,
+    "height": 906.0
+  },
+  {
+    "key": "AD14",
+    "name": "AD14 · Xác nhận bàn giao COD",
+    "nodeId": "5:4043",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AD15",
+    "name": "AD15 · Hỗ trợ chuyến gặp sự cố",
+    "nodeId": "5:4065",
+    "width": 390.0,
+    "height": 928.0
+  },
+  {
+    "key": "AUTH01",
+    "name": "AUTH01 · Đăng nhập",
+    "nodeId": "5:2",
+    "width": 390.0,
+    "height": 999.0
+  },
+  {
+    "key": "AUTH02",
+    "name": "AUTH02 · Xác thực OTP",
+    "nodeId": "5:24",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AUTH03",
+    "name": "AUTH03 · Tạo tài khoản",
+    "nodeId": "5:46",
+    "width": 390.0,
+    "height": 923.0
+  },
+  {
+    "key": "AUTH04",
+    "name": "AUTH04 · Quên mật khẩu",
+    "nodeId": "5:68",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AUTH05",
+    "name": "AUTH05 · Mật khẩu mới",
+    "nodeId": "5:90",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AUTH06",
+    "name": "AUTH06 · OTP hết hạn",
+    "nodeId": "5:3493",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AUTH07",
+    "name": "AUTH07 · Đăng nhập chưa thành công",
+    "nodeId": "5:3515",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "AUTH08",
+    "name": "AUTH08 · Tài khoản tạm khóa",
+    "nodeId": "5:5095",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "ECO01",
+    "name": "ECO01 · Không gian GiặtHub",
+    "nodeId": "5:3537",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "ECO02",
+    "name": "ECO02 · Trao đổi trong đơn",
+    "nodeId": "5:5073",
+    "width": 390.0,
+    "height": 901.0
+  },
+  {
+    "key": "KH01",
+    "name": "KH01 · Khám phá shop",
+    "nodeId": "5:112",
+    "width": 390.0,
+    "height": 968.0
+  },
+  {
+    "key": "KH02",
+    "name": "KH02 · Bộ lọc tìm kiếm",
+    "nodeId": "5:134",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH03",
+    "name": "KH03 · Đặt đơn thành công",
+    "nodeId": "5:156",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH04",
+    "name": "KH04 · Đơn của tôi",
+    "nodeId": "5:178",
+    "width": 390.0,
+    "height": 1008.0
+  },
+  {
+    "key": "KH05",
+    "name": "KH05 · Chi tiết đơn đã xong",
+    "nodeId": "5:200",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH06",
+    "name": "KH06 · Địa chỉ của tôi",
+    "nodeId": "5:222",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH07",
+    "name": "KH07 · Ghim địa chỉ",
+    "nodeId": "5:244",
+    "width": 390.0,
+    "height": 998.0
+  },
+  {
+    "key": "KH08",
+    "name": "KH08 · Phương thức thanh toán",
+    "nodeId": "5:266",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH09",
+    "name": "KH09 · Đánh giá dịch vụ",
+    "nodeId": "5:288",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH10",
+    "name": "KH10 · Gửi khiếu nại",
+    "nodeId": "5:310",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH11",
+    "name": "KH11 · Thông báo",
+    "nodeId": "5:332",
+    "width": 390.0,
+    "height": 921.0
+  },
+  {
+    "key": "KH12",
+    "name": "KH12 · Tài khoản",
+    "nodeId": "5:354",
+    "width": 390.0,
+    "height": 1017.0
+  },
+  {
+    "key": "KH13",
+    "name": "KH13 · Chỉnh sửa hồ sơ",
+    "nodeId": "5:376",
+    "width": 390.0,
+    "height": 997.0
+  },
+  {
+    "key": "KH14",
+    "name": "KH14 · Xác nhận giá thực tế",
+    "nodeId": "5:398",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH15",
+    "name": "KH15 · Đổi lịch lấy đồ",
+    "nodeId": "5:420",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH16",
+    "name": "KH16 · Hủy đơn",
+    "nodeId": "5:442",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH17",
+    "name": "KH17 · Trung tâm hỗ trợ",
+    "nodeId": "5:464",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH18",
+    "name": "KH18 · Tùy chọn lấy và trả",
+    "nodeId": "5:486",
+    "width": 390.0,
+    "height": 924.0
+  },
+  {
+    "key": "KH19",
+    "name": "KH19 · Chờ đối tác nhận chuyến",
+    "nodeId": "5:3559",
+    "width": 390.0,
+    "height": 954.0
+  },
+  {
+    "key": "KH20",
+    "name": "KH20 · Shipper đang đến lấy",
+    "nodeId": "5:3581",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH21",
+    "name": "KH21 · Đồ sẵn sàng · Mã nhận",
+    "nodeId": "5:3603",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH22",
+    "name": "KH22 · Đang giao trả",
+    "nodeId": "5:3625",
+    "width": 390.0,
+    "height": 1001.0
+  },
+  {
+    "key": "KH23",
+    "name": "KH23 · Bằng chứng đơn giặt",
+    "nodeId": "5:3647",
+    "width": 390.0,
+    "height": 975.0
+  },
+  {
+    "key": "KH24",
+    "name": "KH24 · Trạng thái chuyển khoản",
+    "nodeId": "5:3669",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH25",
+    "name": "KH25 · Theo dõi khiếu nại",
+    "nodeId": "5:3691",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH26",
+    "name": "KH26 · Chưa có đối tác nhận",
+    "nodeId": "5:3713",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH27",
+    "name": "KH27 · Thanh toán đã xác nhận",
+    "nodeId": "5:5117",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH28",
+    "name": "KH28 · Kết quả khiếu nại",
+    "nodeId": "5:5139",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH29",
+    "name": "KH29 · Chưa tìm thấy cửa hàng",
+    "nodeId": "5:5161",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH30",
+    "name": "KH30 · Bạn chưa có đơn giặt",
+    "nodeId": "5:5183",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH31",
+    "name": "KH31 · Chọn nhiều dịch vụ",
+    "nodeId": "7:2",
+    "width": 390.0,
+    "height": 942.0
+  },
+  {
+    "key": "KH32",
+    "name": "KH32 · Ghi chú cho từng loại đồ",
+    "nodeId": "7:24",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH34",
+    "name": "KH34 · Lấy–trả (địa chỉ + lịch)",
+    "nodeId": "7:68",
+    "width": 390.0,
+    "height": 980.0
+  },
+  {
+    "key": "KH36",
+    "name": "KH36 · Kiểm tra trước khi đặt",
+    "nodeId": "7:112",
+    "width": 390.0,
+    "height": 1069.0
+  },
+  {
+    "key": "KH37",
+    "name": "KH37 · Đã gửi đơn nhiều dịch vụ",
+    "nodeId": "7:134",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH38",
+    "name": "KH38 · Thông tin và ảnh shop",
+    "nodeId": "7:156",
+    "width": 390.0,
+    "height": 982.0
+  },
+  {
+    "key": "KH39",
+    "name": "KH39 · Đánh giá của khách",
+    "nodeId": "7:178",
+    "width": 390.0,
+    "height": 920.0
+  },
+  {
+    "key": "KH40",
+    "name": "KH40 · Điều kiện nhận giặt",
+    "nodeId": "7:200",
+    "width": 390.0,
+    "height": 981.0
+  },
+  {
+    "key": "KH41",
+    "name": "KH41 · Thông tin còn thiếu",
+    "nodeId": "7:222",
+    "width": 390.0,
+    "height": 922.0
+  },
+  {
+    "key": "KH42",
+    "name": "KH42 · Chưa đạt đơn tối thiểu",
+    "nodeId": "7:244",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH43",
+    "name": "KH43 · Địa chỉ ngoài vùng phục vụ",
+    "nodeId": "7:266",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "KH44",
+    "name": "KH44 · Khung giờ vừa hết chỗ",
+    "nodeId": "7:288",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "NV01",
+    "name": "NV01 · Hàng đợi công việc",
+    "nodeId": "5:926",
+    "width": 390.0,
+    "height": 1027.0
+  },
+  {
+    "key": "NV02",
+    "name": "NV02 · Tiếp nhận và cân đồ",
+    "nodeId": "5:948",
+    "width": 390.0,
+    "height": 932.0
+  },
+  {
+    "key": "NV03",
+    "name": "NV03 · Cập nhật tiến trình",
+    "nodeId": "5:970",
+    "width": 390.0,
+    "height": 993.0
+  },
+  {
+    "key": "NV04",
+    "name": "NV04 · Kiểm tra chất lượng",
+    "nodeId": "5:992",
+    "width": 390.0,
+    "height": 936.0
+  },
+  {
+    "key": "NV05",
+    "name": "NV05 · Bàn giao đồ",
+    "nodeId": "5:1014",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "NV06",
+    "name": "NV06 · Giao đồ sạch cho shipper",
+    "nodeId": "5:3999",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SHOP01",
+    "name": "SHOP01 · Đăng ký cửa hàng",
+    "nodeId": "5:706",
+    "width": 390.0,
+    "height": 940.0
+  },
+  {
+    "key": "SHOP02",
+    "name": "SHOP02 · Tổng quan cửa hàng",
+    "nodeId": "5:728",
+    "width": 390.0,
+    "height": 978.0
+  },
+  {
+    "key": "SHOP03",
+    "name": "SHOP03 · Quản lý đơn giặt",
+    "nodeId": "5:750",
+    "width": 390.0,
+    "height": 954.0
+  },
+  {
+    "key": "SHOP04",
+    "name": "SHOP04 · Chi tiết đơn mới",
+    "nodeId": "5:772",
+    "width": 390.0,
+    "height": 982.0
+  },
+  {
+    "key": "SHOP05",
+    "name": "SHOP05 · Lịch giặt và công suất",
+    "nodeId": "5:794",
+    "width": 390.0,
+    "height": 903.0
+  },
+  {
+    "key": "SHOP06",
+    "name": "SHOP06 · Dịch vụ và bảng giá",
+    "nodeId": "5:816",
+    "width": 390.0,
+    "height": 902.0
+  },
+  {
+    "key": "SHOP07",
+    "name": "SHOP07 · Thiết lập cửa hàng",
+    "nodeId": "5:838",
+    "width": 390.0,
+    "height": 1025.0
+  },
+  {
+    "key": "SHOP08",
+    "name": "SHOP08 · Quản lý nhân viên",
+    "nodeId": "5:860",
+    "width": 390.0,
+    "height": 984.0
+  },
+  {
+    "key": "SHOP09",
+    "name": "SHOP09 · Báo cáo doanh thu",
+    "nodeId": "5:882",
+    "width": 390.0,
+    "height": 939.0
+  },
+  {
+    "key": "SHOP10",
+    "name": "SHOP10 · Đánh giá cửa hàng",
+    "nodeId": "5:904",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SHOP11",
+    "name": "SHOP11 · Theo dõi duyệt cửa hàng",
+    "nodeId": "5:3977",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP01",
+    "name": "SP01 · Đăng ký shipper",
+    "nodeId": "5:508",
+    "width": 390.0,
+    "height": 914.0
+  },
+  {
+    "key": "SP02",
+    "name": "SP02 · Chờ duyệt hồ sơ",
+    "nodeId": "5:530",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP03",
+    "name": "SP03 · Trang chủ shipper",
+    "nodeId": "5:552",
+    "width": 390.0,
+    "height": 1046.0
+  },
+  {
+    "key": "SP04",
+    "name": "SP04 · Chi tiết chuyến mở",
+    "nodeId": "5:574",
+    "width": 390.0,
+    "height": 1006.0
+  },
+  {
+    "key": "SP05",
+    "name": "SP05 · Chi tiết chuyến",
+    "nodeId": "5:596",
+    "width": 390.0,
+    "height": 983.0
+  },
+  {
+    "key": "SP06",
+    "name": "SP06 · Xác nhận lấy đồ",
+    "nodeId": "5:618",
+    "width": 390.0,
+    "height": 918.0
+  },
+  {
+    "key": "SP07",
+    "name": "SP07 · Bàn giao và thu COD",
+    "nodeId": "5:640",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP08",
+    "name": "SP08 · Thu nhập",
+    "nodeId": "5:662",
+    "width": 390.0,
+    "height": 938.0
+  },
+  {
+    "key": "SP09",
+    "name": "SP09 · Báo sự cố",
+    "nodeId": "5:684",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP10",
+    "name": "SP10 · Chuyến mở quanh bạn",
+    "nodeId": "5:3735",
+    "width": 390.0,
+    "height": 951.0
+  },
+  {
+    "key": "SP11",
+    "name": "SP11 · Đã nhận chuyến thành công",
+    "nodeId": "5:3757",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP12",
+    "name": "SP12 · Chuyến không còn mở",
+    "nodeId": "5:3779",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP13",
+    "name": "SP13 · Bàn giao đồ tại shop",
+    "nodeId": "5:3801",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP14",
+    "name": "SP14 · Nhận đồ sạch tại shop",
+    "nodeId": "5:3823",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP15",
+    "name": "SP15 · Hành trình giao trả",
+    "nodeId": "5:3845",
+    "width": 390.0,
+    "height": 968.0
+  },
+  {
+    "key": "SP16",
+    "name": "SP16 · Lịch sử chuyến",
+    "nodeId": "5:3867",
+    "width": 390.0,
+    "height": 901.0
+  },
+  {
+    "key": "SP17",
+    "name": "SP17 · Hồ sơ đối tác",
+    "nodeId": "5:3889",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP18",
+    "name": "SP18 · Bàn giao tiền thu hộ",
+    "nodeId": "5:3911",
+    "width": 390.0,
+    "height": 936.0
+  },
+  {
+    "key": "SP19",
+    "name": "SP19 · Chưa có chuyến phù hợp",
+    "nodeId": "5:3933",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP20",
+    "name": "SP20 · Bổ sung hồ sơ đối tác",
+    "nodeId": "5:3955",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP21",
+    "name": "SP21 · Tạm nghỉ nhận chuyến",
+    "nodeId": "5:5205",
+    "width": 390.0,
+    "height": 900.0
+  },
+  {
+    "key": "SP22",
+    "name": "SP22 · Giao trả không thành công",
+    "nodeId": "5:5227",
+    "width": 390.0,
+    "height": 900.0
+  }
+]

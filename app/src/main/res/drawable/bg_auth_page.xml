@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AUTH screens use a vertical page gradient:
+  #FFFFFF 0% -> #F7FBFA 38% -> #EDF6F4 100%.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="#FFFFFFFF"
+        android:centerColor="#FFF7FBFA"
+        android:centerY="0.38"
+        android:endColor="#FFEDF6F4"
+        android:type="linear" />
+</shape>

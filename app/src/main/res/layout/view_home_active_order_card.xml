@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:background="@drawable/bg_card_white_plain"
+    android:elevation="1dp">
+
+    <ImageView
+        android:id="@+id/orderIcon"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="@dimen/space_md"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_laundry_time_3d"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/orderTitle"
+        style="@style/Text.CardTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginTop="@dimen/space_md"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Đồ của bạn đang được giặt"
+        android:textColor="@color/brand_800"
+        app:layout_constraintEnd_toStartOf="@id/orderChevron"
+        app:layout_constraintStart_toEndOf="@id/orderIcon"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/orderSubtitle"
+        style="@style/Text.BodySecondary"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginTop="@dimen/space_xs"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="Dự kiến nhận: 24/11, 18:00–20:00"
+        app:layout_constraintEnd_toStartOf="@id/orderChevron"
+        app:layout_constraintStart_toEndOf="@id/orderIcon"
+        app:layout_constraintTop_toBottomOf="@id/orderTitle" />
+
+    <ImageView
+        android:id="@+id/orderChevron"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginEnd="@dimen/space_lg"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron_right_teal"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

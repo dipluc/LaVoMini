@@ -1,0 +1,505 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ECO01 · Không gian GiặtHub
+  Xanh SM style multi-workspace switcher synced with SQLite user session.
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_page"
+    tools:context=".ecosystem.Eco01Activity">
+
+    <!-- Top App Bar -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="36dp"
+        android:paddingBottom="12dp"
+        android:background="@color/surface_card"
+        android:elevation="1dp"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/back"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
+            android:contentDescription="Quay lại"
+            android:src="@drawable/ic_arrow_left_dark"
+            android:scaleType="centerInside"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/text_primary"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginStart="12dp" />
+
+        <TextView
+            android:id="@+id/khongGianGiathub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="18sp"
+            android:includeFontPadding="false"
+            android:text="Không gian GiặtHub"
+            android:textColor="@color/text_primary"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Scrollable Content -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/contentScroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        android:clipToPadding="false"
+        app:layout_constraintBottom_toTopOf="@id/actionBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Hero Identity Card -->
+            <LinearLayout
+                android:id="@+id/motTaiKhoanNhieuKhongGian"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_hero_mint"
+                android:padding="18dp"
+                android:elevation="1dp">
+
+                <FrameLayout
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:background="@drawable/bg_avatar_circle">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:padding="14dp"
+                        android:src="@drawable/ic_people_three_outline"
+                        android:contentDescription="@null"
+                        app:tint="@color/brand_800" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/giathubCuaHuy"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="17sp"
+                        android:includeFontPadding="false"
+                        android:text="GiặtHub của Minh Anh"
+                        android:textColor="@color/text_strong" />
+
+                    <TextView
+                        android:id="@+id/tranQuocHuy0902345678"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_medium"
+                        android:textSize="13sp"
+                        android:includeFontPadding="false"
+                        android:text="Nguyễn Minh Anh · 0912 345 678"
+                        android:textColor="@color/brand_800" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/bg_white_r12"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:paddingTop="4dp"
+                        android:paddingBottom="4dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:text="Một tài khoản · Đa không gian"
+                        android:textColor="@color/brand_800" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Section Header -->
+            <TextView
+                android:id="@+id/khongGianBanDuocSuDung"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="12dp"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="16sp"
+                android:includeFontPadding="false"
+                android:text="Không gian bạn được sử dụng"
+                android:textColor="@color/text_primary" />
+
+            <!-- Role Card 1: Khách hàng -->
+            <LinearLayout
+                android:id="@+id/khachHang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_white_r15"
+                android:padding="16dp"
+                android:elevation="1dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:padding="10dp"
+                    android:background="@drawable/bg_icon_tile"
+                    android:src="@drawable/ic_user_avatar_white"
+                    android:contentDescription="@null"
+                    app:tint="@color/brand_800" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/coTheSuDung"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:text="CÓ THỂ SỬ DỤNG"
+                        android:textColor="@color/brand_800" />
+
+                    <TextView
+                        android:id="@+id/khachHang2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="15sp"
+                        android:includeFontPadding="false"
+                        android:text="Khách hàng"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/timShopDatGiatVaTheoDoiDonCuaChinhBan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Tìm shop, đặt giặt và theo dõi đơn của chính bạn."
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_chevron_right_gray"
+                    android:contentDescription="@null"
+                    app:tint="@color/text_tertiary" />
+            </LinearLayout>
+
+            <!-- Role Card 2: Đối tác giao nhận -->
+            <LinearLayout
+                android:id="@+id/doiTacGiaoNhan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_white_r15"
+                android:padding="16dp"
+                android:elevation="1dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_support_shipper"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/daDuocCapQuyen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:text="ĐÃ ĐƯỢC CẤP QUYỀN"
+                        android:textColor="@color/brand_800" />
+
+                    <TextView
+                        android:id="@+id/doiTacGiaoNhan2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="15sp"
+                        android:includeFontPadding="false"
+                        android:text="Đối tác giao nhận"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Nhận chuyến lấy, giao đồ và theo dõi thu nhập tài xế."
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_chevron_right_gray"
+                    android:contentDescription="@null"
+                    app:tint="@color/text_tertiary" />
+            </LinearLayout>
+
+            <!-- Role Card 3: Chủ cửa hàng -->
+            <LinearLayout
+                android:id="@+id/chuCuaHang"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_white_r15"
+                android:padding="16dp"
+                android:elevation="1dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_support_shop"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/dangKyThemVaiTro"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_chip"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:text="ĐĂNG KÝ THÊM VAI TRÒ"
+                        android:textColor="@color/text_secondary" />
+
+                    <TextView
+                        android:id="@+id/chuCuaHang2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="15sp"
+                        android:includeFontPadding="false"
+                        android:text="Chủ cửa hàng"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/banChuaCoCuaHangGuiDangKyDeDuocXetDuyet"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="12sp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Bạn chưa có cửa hàng. Gửi đăng ký để được xét duyệt."
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:src="@drawable/ic_chevron_right_gray"
+                    android:contentDescription="@null"
+                    app:tint="@color/text_tertiary" />
+            </LinearLayout>
+
+            <!-- Info Callout -->
+            <LinearLayout
+                android:id="@+id/thongTinTrangThai"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_mint_light_r14"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:padding="7dp"
+                    android:background="@drawable/bg_white_r12"
+                    android:src="@drawable/ic_info_circle_blue"
+                    android:contentDescription="@null"
+                    app:tint="@color/brand_800" />
+
+                <TextView
+                    android:id="@+id/khongGianNhanVienChiXuatHienKhiShopCapQu"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Không gian nhân viên chỉ xuất hiện khi shop cấp quyền."
+                    android:textColor="@color/brand_800" />
+            </LinearLayout>
+
+            <!-- Secondary CTA: Đăng ký cửa hàng giặt -->
+            <TextView
+                android:id="@+id/dangKyCuaHangGiat"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
+                android:text="Đăng ký cửa hàng giặt"
+                android:textColor="@color/brand_800"
+                android:background="@drawable/bg_chip"
+                android:clickable="true"
+                android:focusable="true" />
+
+            <!-- Logout CTA -->
+            <TextView
+                android:id="@+id/dangXuatTaiKhoan"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
+                android:text="Đăng xuất tài khoản"
+                android:textColor="@color/status_error"
+                android:background="@drawable/bg_logout_button"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom Action Bar -->
+    <LinearLayout
+        android:id="@+id/actionBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="10dp"
+        android:background="@color/surface_card"
+        android:elevation="4dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/vaoKhongGianDoiTac"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="14sp"
+            android:includeFontPadding="false"
+            android:text="Vào không gian đối tác"
+            android:textColor="@color/brand_800"
+            android:background="@drawable/bg_cyan_primary_r13"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/tiepTucVoiVaiTroKhachHang"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:padding="4dp"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="13sp"
+            android:text="Tiếp tục với vai trò khách hàng"
+            android:textColor="@color/brand_800"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <View
+            android:id="@+id/thanhCuChiAndroid"
+            android:layout_width="108dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_home_indicator" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lavo Mini</string>
+    <string name="common_back">Quay lại</string>
+
+    <!-- Header -->
+    <string name="home_brand">Lavo Mini</string>
+    <string name="home_city">TP. HỒ CHÍ MINH</string>
+    <string name="home_address">Lấy đồ tại: 12 Nguyễn Gia Trí</string>
+    <string name="home_notifications">Thông báo</string>
+
+    <!-- Hero -->
+    <string name="home_hero_title">Giặt sạch, thảnh thơi.</string>
+    <string name="home_hero_subtitle">Shop gần bạn · Nhận và giao tận nơi</string>
+
+    <!-- Filters -->
+    <string name="home_filter_open">Đang mở cửa</string>
+    <string name="home_filter_nearby">Gần nhất</string>
+    <string name="home_filter_filter">Bộ lọc</string>
+
+    <!-- Shops -->
+    <string name="home_shops_title">Shop quanh đây</string>
+    <string name="home_shops_see_all">Xem tất cả</string>
+    <string name="home_shop_one_name">Giặt Sạch 24h</string>
+    <string name="home_shop_one_rating">★ 4,9 (128)  ·  0,8 km</string>
+    <string name="home_shop_one_price">18.000đ</string>
+    <string name="home_shop_two_name">Tiệm Giặt An Nhiên</string>
+    <string name="home_shop_two_rating">★ 4,8 (96)  ·  1,2 km</string>
+    <string name="home_shop_two_price">20.000đ</string>
+    <string name="home_shop_badge">Nhận đơn</string>
+    <string name="home_price_unit">/ kg</string>
+
+    <!-- Quick actions -->
+    <string name="home_action_order_title">Đặt giặt</string>
+    <string name="home_action_order_subtitle">Nhận và giao tận nơi</string>
+    <string name="home_action_find_title">Tìm shop</string>
+    <string name="home_action_find_subtitle">Chọn tiệm gần bạn</string>
+
+    <!-- Services -->
+    <string name="home_services_title">Dịch vụ giặt ủi</string>
+    <string name="home_service_wash_dry">Giặt sấy</string>
+    <string name="home_service_iron">Giặt hấp</string>
+    <string name="home_service_bedding">Chăn, ga</string>
+    <string name="home_service_delivery">Giao nhận</string>
+
+    <!-- Active order -->
+    <string name="home_order_title">Đồ của bạn đang được giặt</string>
+    <string name="home_order_subtitle">Dự kiến nhận: 24/11, 18:00–20:00</string>
+
+    <!-- Footer -->
+    <string name="home_footer">Lavo Mini · Gửi đồ nhẹ tênh, nhận về sạch thơm.</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_orders">Đơn giặt</string>
+    <string name="nav_notifications">Thông báo</string>
+    <string name="nav_account">Tài khoản</string>
+</resources>

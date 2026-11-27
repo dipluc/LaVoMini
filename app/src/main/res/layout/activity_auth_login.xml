@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AUTH01 · Đăng nhập — bố cục chuẩn, ô nhập thật, dồn dọc. -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface_card"
+    tools:context=".feature.auth.Auth01Activity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="@color/surface_card"
+        app:layout_constraintTop_toTopOf="parent">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="18sp"
+            android:includeFontPadding="false"
+            android:text="Đăng nhập"
+            android:textColor="@color/text_primary"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginStart="20dp" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="28dp">
+
+            <!-- Logo tối giản: máy giặt 3D đặt thẳng trên nền trắng -->
+            <ImageView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="32dp"
+                android:src="@drawable/ic_washing_machine_lg"
+                android:contentDescription="GiặtHub" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="18dp"
+                android:fontFamily="@font/inter_bold"
+                android:textSize="28sp"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.01"
+                android:text="GiặtHub"
+                android:textColor="@color/text_primary" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:fontFamily="@font/inter_regular"
+                android:textSize="14sp"
+                android:includeFontPadding="false"
+                android:text="Kết nối shop giặt và giao nhận tại TP.HCM"
+                android:textColor="@color/text_tertiary" />
+
+            <!-- Số điện thoại -->
+            <TextView style="@style/FieldLabel" android:text="Số điện thoại" android:layout_marginTop="36dp" />
+            <EditText
+                android:id="@+id/oNhapSoDienThoai"
+                style="@style/LoginField"
+                android:inputType="phone"
+                android:text="0912 345 678"
+                android:autofillHints="phoneNumber" />
+
+            <TextView
+                android:id="@+id/tiepTucVoiSoDienThoai"
+                style="@style/PrimaryButton"
+                android:layout_marginTop="14dp"
+                android:text="Tiếp tục với số điện thoại" />
+
+            <!-- Phân cách -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="20dp">
+                <View android:layout_width="0dp" android:layout_height="1dp"
+                    android:layout_weight="1" android:background="@color/surface_border" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="12dp" android:paddingEnd="12dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:textSize="12sp"
+                    android:text="Hoặc đăng nhập bằng email"
+                    android:textColor="@color/text_tertiary" />
+                <View android:layout_width="0dp" android:layout_height="1dp"
+                    android:layout_weight="1" android:background="@color/surface_border" />
+            </LinearLayout>
+
+            <!-- Email -->
+            <TextView style="@style/FieldLabel" android:text="Email" android:layout_marginTop="16dp" />
+            <EditText
+                android:id="@+id/oNhapEmail"
+                style="@style/LoginField"
+                android:inputType="textEmailAddress"
+                android:hint="ban@example.com"
+                android:autofillHints="emailAddress" />
+
+            <!-- Mật khẩu -->
+            <TextView style="@style/FieldLabel" android:text="Mật khẩu" android:layout_marginTop="14dp" />
+            <EditText
+                android:id="@+id/oNhapMatKhau"
+                style="@style/LoginField"
+                android:inputType="textPassword"
+                android:hint="Nhập mật khẩu"
+                android:autofillHints="password" />
+
+            <TextView
+                android:id="@+id/quenMatKhau"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="10dp"
+                android:padding="4dp"
+                android:fontFamily="@font/inter_medium"
+                android:textSize="13sp"
+                android:includeFontPadding="false"
+                android:text="Quên mật khẩu?"
+                android:textColor="@color/brand_800" />
+
+            <TextView
+                android:id="@+id/dangNhapBangEmail"
+                style="@style/SecondaryButton"
+                android:layout_marginTop="12dp"
+                android:text="Đăng nhập bằng email" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:fontFamily="@font/inter_regular"
+                android:textSize="11sp"
+                android:lineSpacingExtra="2dp"
+                android:includeFontPadding="false"
+                android:text="Tiếp tục là đồng ý Điều khoản sử dụng và Chính sách quyền riêng tư."
+                android:textColor="@color/text_tertiary" />
+
+            <!-- Demo: vào nhanh từng vai trò -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
+                android:includeFontPadding="false"
+                android:text="Trải nghiệm nhanh theo vai trò"
+                android:textColor="@color/text_primary" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none"
+                android:clipToPadding="false">
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/roleKhach" style="@style/DemoRoleChip" android:text="Khách hàng" />
+                    <TextView android:id="@+id/roleShipper" style="@style/DemoRoleChip" android:text="Shipper" />
+                    <TextView android:id="@+id/roleShop" style="@style/DemoRoleChip" android:text="Chủ tiệm" />
+                    <TextView android:id="@+id/roleNhanVien" style="@style/DemoRoleChip" android:text="Nhân viên" />
+                    <TextView android:id="@+id/roleAdmin" style="@style/DemoRoleChip" android:text="Admin" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <TextView
+                android:id="@+id/chuaCoTaiKhoanDangKy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:gravity="center"
+                android:padding="6dp"
+                android:fontFamily="@font/inter_medium"
+                android:textSize="14sp"
+                android:includeFontPadding="false"
+                android:text="Chưa có tài khoản? Đăng ký"
+                android:textColor="@color/brand_800" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

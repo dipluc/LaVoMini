@@ -1,0 +1,1134 @@
+package com.example.myapplication.core.database;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * AppDatabaseHelper - Cơ sở dữ liệu SQLite chính thống cho Lavo Mini.
+ * Quản lý toàn bộ bảng Users, Shops, Orders, Notifications và Services.
+ * Tự động bơm full dữ liệu thực tế (mock data) ngay lần đầu khởi chạy.
+ */
+public class AppDatabaseHelper extends SQLiteOpenHelper {
+
+    private static final String DATABASE_NAME = "giathub_aosach.db";
+    private static final int DATABASE_VERSION = 7;
+
+    private static AppDatabaseHelper instance;
+
+    public static synchronized AppDatabaseHelper getInstance(Context context) {
+        if (instance == null) {
+            instance = new AppDatabaseHelper(context.getApplicationContext());
+        }
+        return instance;
+    }
+
+    private AppDatabaseHelper(Context context) {
+        super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        // 1. Bảng Người dùng (Users)
+        db.execSQL("CREATE TABLE users (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "role TEXT, " +
+                "name TEXT, " +
+                "phone TEXT, " +
+                "email TEXT, " +
+                "default_address TEXT, " +
+                "wallet_balance INTEGER, " +
+                "rating REAL, " +
+                "total_orders INTEGER, " +
+                "approval_status TEXT" + // APPROVED / PENDING / REJECTED (đối tác chờ duyệt)
+                ")");
+
+        // 2. Bảng Cửa hàng / Tiệm giặt đối tác (Shops)
+        db.execSQL("CREATE TABLE shops (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "name TEXT, " +
+                "address TEXT, " +
+                "phone TEXT, " +
+                "rating REAL, " +
+                "review_count INTEGER, " +
+                "price_per_kg INTEGER, " +
+                "distance_km REAL, " +
+                "status TEXT, " +
+                "latitude REAL, " +
+                "longitude REAL, " +
+                "services_list TEXT" +
+                ")");
+
+        // 3. Bảng Đơn giặt (Orders)
+        db.execSQL("CREATE TABLE orders (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "order_code TEXT, " +
+                "user_id INTEGER, " +
+                "shop_id INTEGER, " +
+                "shop_name TEXT, " +
+                "service_type TEXT, " +
+                "weight_kg REAL, " +
+                "status TEXT, " + // RUNNING, COMPLETED, CANCELLED
+                "status_label TEXT, " +
+                "pickup_address TEXT, " +
+                "delivery_address TEXT, " +
+                "total_price INTEGER, " +
+                "delivery_fee INTEGER, " +
+                "payment_method TEXT, " +
+                "payment_status TEXT, " +
+                "shipper_name TEXT, " +
+                "shipper_phone TEXT, " +
+                "shipper_vehicle TEXT, " +
+                "created_at TEXT, " +
+                "estimated_delivery TEXT" +
+                ")");
+
+        // 4. Bảng Thông báo (Notifications)
+        db.execSQL("CREATE TABLE notifications (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "user_id INTEGER, " +
+                "title TEXT, " +
+                "content TEXT, " +
+                "type TEXT, " +
+                "is_read INTEGER, " +
+                "created_at TEXT" +
+                ")");
+
+        // 5. Bảng Dịch vụ & Gói giặt (Services & Plans)
+        db.execSQL("CREATE TABLE services (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "name TEXT, " +
+                "description TEXT, " +
+                "price INTEGER, " +
+                "unit TEXT, " +
+                "icon_name TEXT" +
+                ")");
+
+        createSupportTicketsTable(db);
+
+        // Bộ dữ liệu TỐI THIỂU để kiểm thử: đúng 1 bản ghi mỗi loại (1 user/vai trò).
+        seedInitialData(db);
+    }
+
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        // v7: thêm cột approval_status cho đối tác chờ duyệt — phải chạy TRƯỚC khi reseed.
+        if (oldVersion < 7) {
+            try {
+                db.execSQL("ALTER TABLE users ADD COLUMN approval_status TEXT");
+            } catch (Exception ignore) {
+                // cột đã tồn tại
+            }
+        }
+
+        // v6: rút gọn về bộ kiểm thử tối thiểu — xóa sạch dữ liệu cũ rồi nạp lại 1 bản ghi/loại.
+        if (oldVersion < 6) {
+            createSupportTicketsTable(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services", "support_tickets"}) {
+                db.execSQL("DELETE FROM " + t);
+                db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+            }
+            seedInitialData(db);
+        }
+
+        // Tài khoản mẫu / cũ mặc định là ĐÃ DUYỆT.
+        db.execSQL("UPDATE users SET approval_status = 'APPROVED' WHERE approval_status IS NULL");
+    }
+
+    private void createSupportTicketsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS support_tickets (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "ticket_code TEXT, " +
+                "user_id INTEGER, " +
+                "sender_role TEXT, " +
+                "sender_name TEXT, " +
+                "sender_phone TEXT, " +
+                "order_code TEXT, " +
+                "category TEXT, " +
+                "title TEXT, " +
+                "content TEXT, " +
+                "status TEXT, " +
+                "admin_reply TEXT, " +
+                "created_at TEXT, " +
+                "updated_at TEXT" +
+                ")");
+    }
+
+    private void seedSupportTickets(SQLiteDatabase db) {
+        Cursor c = db.rawQuery("SELECT COUNT(*) FROM support_tickets", null);
+        boolean empty = true;
+        if (c.moveToFirst()) {
+            empty = c.getInt(0) == 0;
+        }
+        c.close();
+        if (!empty) return;
+
+        insertSupportTicketRow(db, "KN-0008", 1, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678",
+                "GH-202611-001", "Khiếu nại", "Đồ bị hư hại · Rách cổ tay áo sơ mi",
+                "Áo sơ mi trắng có vết rách ở cổ tay sau khi nhận lại. Nhờ Admin kiểm tra ảnh bàn giao giúp tôi.",
+                SupportTicket.STATUS_NEW, "", "Hôm nay 09:15", "Hôm nay 09:15");
+        insertSupportTicketRow(db, "HT-0012", 2, "SHIPPER", "Trần Quốc Huy", "0908 123 456",
+                "GH-202611-003", "Sự cố chuyến", "Khách chưa nghe máy tại điểm nhận đồ",
+                "Đã tới 12 Nguyễn Gia Trí, gọi khách 2 lần trong 8 phút nhưng chưa liên hệ được.",
+                SupportTicket.STATUS_NEW, "", "Hôm nay 10:05", "Hôm nay 10:05");
+        insertSupportTicketRow(db, "HT-0009", 3, "SHOP", "Chủ tiệm Giặt Sạch 24h", "028 3899 9999",
+                "GH-202611-002", "Hỗ trợ đối tác", "Cập nhật giờ đóng cửa dịp cuối tuần",
+                "Tiệm xin điều chỉnh khung giờ nhận đơn tối thứ 7 đến 22:00 và kiểm tra đối soát kỳ này.",
+                SupportTicket.STATUS_IN_PROGRESS, "Admin đang đối chiếu lịch hoạt động và phản hồi trong ngày.",
+                "Hôm qua 16:40", "Hôm nay 08:20");
+        insertSupportTicketRow(db, "KN-0005", 5, "STAFF", "Lê Thu Hà", "0907 222 333",
+                "GH-202611-004", "Sự cố cửa hàng", "Xác nhận đổi túi giặt bị mờ tem mã",
+                "Túi đồ GH-202611-004 bị nhòe tem nhãn khi vận chuyển, nhân viên đã đối chiếu lại đầy đủ món.",
+                SupportTicket.STATUS_RESOLVED, "Đã ghi nhận ảnh kiểm đếm bổ sung và hoàn tất bàn giao cho khách.",
+                "23/11 14:10", "23/11 15:30");
+    }
+
+    private long insertSupportTicketRow(SQLiteDatabase db, String code, int userId, String role,
+                                        String name, String phone, String orderCode, String category,
+                                        String title, String content, String status, String adminReply,
+                                        String createdAt, String updatedAt) {
+        ContentValues cv = new ContentValues();
+        cv.put("ticket_code", code);
+        cv.put("user_id", userId);
+        cv.put("sender_role", role);
+        cv.put("sender_name", name);
+        cv.put("sender_phone", phone);
+        cv.put("order_code", orderCode);
+        cv.put("category", category);
+        cv.put("title", title);
+        cv.put("content", content);
+        cv.put("status", status);
+        cv.put("admin_reply", adminReply);
+        cv.put("created_at", createdAt);
+        cv.put("updated_at", updatedAt);
+        return db.insert("support_tickets", null, cv);
+    }
+
+    /** Adds operational demo records when upgrading an existing v1 database. */
+    private void seedOperationalData(SQLiteDatabase db) {
+        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@giathub.vn",
+                "12 Nguyễn Gia Trí, Phường 25, Bình Thạnh", 3200000, 4.8, 486);
+        insertUser(db, "STAFF", "Phạm Minh Khoa", "0906 444 555", "minhkhoa@giathub.vn",
+                "48 Ung Văn Khiêm, Phường 25, Bình Thạnh", 2800000, 4.7, 391);
+
+        insertOrder(db, "GH-202611-009", 1, 5, "Eco Laundry Ung Văn Khiêm", "Giặt sấy đồ thể thao",
+                3.2, "RUNNING", "Shop đang kiểm tra đồ",
+                "12 Nguyễn Gia Trí, P. 25, Bình Thạnh", "12 Nguyễn Gia Trí, P. 25, Bình Thạnh",
+                58000, 16000, "Ví Lavo Mini", "PAID",
+                "Chưa phân công", "", "", "24/11 13:20", "25/11, 18:00 - 20:00");
+        insertOrder(db, "GH-202611-010", 1, 4, "Wash & Dry Landmark", "Giặt khô áo vest cao cấp",
+                1.0, "COMPLETED", "Đã hoàn thành",
+                "12 Nguyễn Gia Trí, P. 25, Bình Thạnh", "12 Nguyễn Gia Trí, P. 25, Bình Thạnh",
+                60000, 25000, "Chuyển khoản QR", "PAID",
+                "Lê Hoàng Long", "0918 333 444", "VinFast Klara S (59-S1 999.88)",
+                "10/11 09:00", "10/11 17:00");
+        insertNotification(db, 1, "Đã cập nhật trạng thái đơn GH-202611-009",
+                "Shop đang kiểm tra và phân loại đồ trước khi giặt.", "ORDER", 0, "Hôm nay 13:30");
+    }
+
+    /**
+     * Bộ dữ liệu TỐI THIỂU để kiểm thử luồng thật: đúng 1 bản ghi mỗi loại.
+     * 1 user cho mỗi vai trò (id 1..5), 1 shop, 1 dịch vụ, 1 đơn RUNNING đã gán
+     * shipper, 1 thông báo, 1 phiếu hỗ trợ. Toạ độ neo quanh 613 Âu Cơ.
+     */
+    private void seedInitialData(SQLiteDatabase db) {
+        final String HOME = "613 Âu Cơ, P. 10, Tân Bình, TP.HCM";
+
+        // --- 1 user / mỗi vai trò (ids 1..5) ---
+        insertUser(db, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678", "minhanh.nguyen@gmail.com",
+                HOME, 450000, 4.9, 1);
+        insertUser(db, "SHIPPER", "Trần Quốc Huy", "0908 123 456", "quochuy.vinfast@gmail.com",
+                "P. 10, Tân Bình, TP.HCM", 120000, 5.0, 1);
+        insertUser(db, "SHOP", "Chủ tiệm Giặt Sạch 24h", "028 3899 9999", "support@giatsach24h.vn",
+                "601 Âu Cơ, P. 10, Tân Bình", 500000, 4.9, 1);
+        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@giathub.vn",
+                "601 Âu Cơ, P. 10, Tân Bình", 0, 4.8, 1);
+        insertUser(db, "ADMIN", "Quản Trị Viên Hệ Thống", "0901 000 001", "admin@giathub.vn",
+                "Văn phòng GiặtHub, Tân Bình", 0, 5.0, 0);
+
+        // --- 1 shop ---
+        insertShop(db, "Giặt Sạch 24h", "601 Âu Cơ, P. 10, Tân Bình", "028 3899 9999",
+                4.9, 1, 18000, 0.3, "OPEN", 10.79480, 106.72050,
+                "Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Xanh SM");
+
+        // --- 1 dịch vụ ---
+        insertService(db, "Giặt sấy thông thường",
+                "Phù hợp quần áo mặc hàng ngày, đồ thể thao, cotton", 18000, "/ kg", "gh_washing_machine_1");
+
+        // --- 1 đơn RUNNING, đã gán shipper (để kiểm thử luồng shipper) ---
+        insertOrder(db, "GH-202611-001", 1, 1, "Giặt Sạch 24h", "Giặt sấy quần áo hàng ngày",
+                4.5, "RUNNING", "Tài xế đang đến lấy",
+                HOME, HOME, 97000, 16000, "Tiền mặt (COD)", "UNPAID",
+                "Trần Quốc Huy", "0908 123 456", "VinFast Feliz (59-G1 123.45)",
+                "27/11 08:30", "27/11, 18:00 - 20:00");
+
+        // --- 1 thông báo ---
+        insertNotification(db, 1, "Tài xế Xanh SM đang đến lấy đồ",
+                "Tài xế Trần Quốc Huy đang đến 613 Âu Cơ để lấy đồ giặt của bạn. Dự kiến 3 phút.",
+                "ORDER", 0, "5 phút trước");
+
+        // --- 1 phiếu hỗ trợ ---
+        insertSupportTicketRow(db, "KN-0001", 1, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678",
+                "GH-202611-001", "Khiếu nại", "Kiểm tra giúp đơn GH-202611-001",
+                "Nhờ Admin kiểm tra tiến độ đơn giặt giúp tôi.",
+                SupportTicket.STATUS_NEW, "", "Hôm nay 09:15", "Hôm nay 09:15");
+    }
+
+    private void insertUser(SQLiteDatabase db, String role, String name, String phone, String email,
+                            String address, int balance, double rating, int totalOrders) {
+        ContentValues cv = new ContentValues();
+        cv.put("role", role);
+        cv.put("name", name);
+        cv.put("phone", phone);
+        cv.put("email", email);
+        cv.put("default_address", address);
+        cv.put("wallet_balance", balance);
+        cv.put("rating", rating);
+        cv.put("total_orders", totalOrders);
+        cv.put("approval_status", "APPROVED"); // tài khoản seed luôn đã duyệt
+        db.insert("users", null, cv);
+    }
+
+    /** Đăng ký đối tác mới (shipper/shop) ở trạng thái CHỜ DUYỆT. Trả về id user mới. */
+    public long insertPendingPartner(String role, String name, String phone,
+                                     String email, String address) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("role", role);
+        cv.put("name", name);
+        cv.put("phone", phone);
+        cv.put("email", email);
+        cv.put("default_address", address);
+        cv.put("wallet_balance", 0);
+        cv.put("rating", 0.0);
+        cv.put("total_orders", 0);
+        cv.put("approval_status", "PENDING");
+        return db.insert("users", null, cv);
+    }
+
+    /** Danh sách đối tác (shipper/shop) đang chờ duyệt, mới nhất trước. */
+    public List<User> getPendingPartners() {
+        List<User> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM users WHERE approval_status = 'PENDING' "
+                        + "AND role IN ('SHIPPER','SHOP') ORDER BY id DESC", null);
+        while (c.moveToNext()) list.add(userFromCursor(c));
+        c.close();
+        return list;
+    }
+
+    public int countPendingPartners() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT COUNT(*) FROM users WHERE approval_status = 'PENDING' "
+                        + "AND role IN ('SHIPPER','SHOP')", null);
+        int n = 0;
+        if (c.moveToFirst()) n = c.getInt(0);
+        c.close();
+        return n;
+    }
+
+    /** Trạng thái duyệt của user ('APPROVED' nếu trống/không có). */
+    public String getApprovalStatus(int userId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT approval_status FROM users WHERE id = ?",
+                new String[]{String.valueOf(userId)});
+        String s = "APPROVED";
+        if (c.moveToFirst()) {
+            String v = c.getString(0);
+            if (v != null && !v.isEmpty()) s = v;
+        }
+        c.close();
+        return s;
+    }
+
+    public boolean setUserApproval(int userId, String status) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("approval_status", status);
+        return db.update("users", cv, "id = ?",
+                new String[]{String.valueOf(userId)}) > 0;
+    }
+
+    private void insertShop(SQLiteDatabase db, String name, String address, String phone,
+                            double rating, int reviews, int price, double dist, String status,
+                            double lat, double lon, String services) {
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("address", address);
+        cv.put("phone", phone);
+        cv.put("rating", rating);
+        cv.put("review_count", reviews);
+        cv.put("price_per_kg", price);
+        cv.put("distance_km", dist);
+        cv.put("status", status);
+        cv.put("latitude", lat);
+        cv.put("longitude", lon);
+        cv.put("services_list", services);
+        db.insert("shops", null, cv);
+    }
+
+    private void insertOrder(SQLiteDatabase db, String code, int userId, int shopId, String shopName,
+                             String serviceType, double weight, String status, String statusLabel,
+                             String pickup, String delivery, int price, int deliveryFee,
+                             String payMethod, String payStatus, String shipperName,
+                             String shipperPhone, String shipperVehicle, String created, String estDelivery) {
+        ContentValues cv = new ContentValues();
+        cv.put("order_code", code);
+        cv.put("user_id", userId);
+        cv.put("shop_id", shopId);
+        cv.put("shop_name", shopName);
+        cv.put("service_type", serviceType);
+        cv.put("weight_kg", weight);
+        cv.put("status", status);
+        cv.put("status_label", statusLabel);
+        cv.put("pickup_address", pickup);
+        cv.put("delivery_address", delivery);
+        cv.put("total_price", price);
+        cv.put("delivery_fee", deliveryFee);
+        cv.put("payment_method", payMethod);
+        cv.put("payment_status", payStatus);
+        cv.put("shipper_name", shipperName);
+        cv.put("shipper_phone", shipperPhone);
+        cv.put("shipper_vehicle", shipperVehicle);
+        cv.put("created_at", created);
+        cv.put("estimated_delivery", estDelivery);
+        db.insert("orders", null, cv);
+    }
+
+    private void insertNotification(SQLiteDatabase db, int userId, String title, String content,
+                                    String type, int isRead, String createdAt) {
+        ContentValues cv = new ContentValues();
+        cv.put("user_id", userId);
+        cv.put("title", title);
+        cv.put("content", content);
+        cv.put("type", type);
+        cv.put("is_read", isRead);
+        cv.put("created_at", createdAt);
+        db.insert("notifications", null, cv);
+    }
+
+    private void insertService(SQLiteDatabase db, String name, String desc, int price, String unit, String icon) {
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("description", desc);
+        cv.put("price", price);
+        cv.put("unit", unit);
+        cv.put("icon_name", icon);
+        db.insert("services", null, cv);
+    }
+
+    // ==========================================
+    // QUERIES CHO TOÀN BỘ APP
+    // ==========================================
+
+    public User getUser(int userId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM users WHERE id = ?", new String[]{String.valueOf(userId)});
+        User user = null;
+        if (c.moveToFirst()) {
+            user = new User(
+                    c.getInt(c.getColumnIndexOrThrow("id")),
+                    c.getString(c.getColumnIndexOrThrow("role")),
+                    c.getString(c.getColumnIndexOrThrow("name")),
+                    c.getString(c.getColumnIndexOrThrow("phone")),
+                    c.getString(c.getColumnIndexOrThrow("email")),
+                    c.getString(c.getColumnIndexOrThrow("default_address")),
+                    c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
+                    c.getDouble(c.getColumnIndexOrThrow("rating")),
+                    c.getInt(c.getColumnIndexOrThrow("total_orders"))
+            );
+        }
+        c.close();
+        return user;
+    }
+
+    /** First seeded account of a role (CUSTOMER, SHIPPER, SHOP, STAFF, ADMIN). */
+    public User getUserByRole(String role) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM users WHERE role = ? ORDER BY id ASC LIMIT 1",
+                new String[]{role});
+        User user = null;
+        if (c.moveToFirst()) {
+            user = new User(
+                    c.getInt(c.getColumnIndexOrThrow("id")),
+                    c.getString(c.getColumnIndexOrThrow("role")),
+                    c.getString(c.getColumnIndexOrThrow("name")),
+                    c.getString(c.getColumnIndexOrThrow("phone")),
+                    c.getString(c.getColumnIndexOrThrow("email")),
+                    c.getString(c.getColumnIndexOrThrow("default_address")),
+                    c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
+                    c.getDouble(c.getColumnIndexOrThrow("rating")),
+                    c.getInt(c.getColumnIndexOrThrow("total_orders"))
+            );
+        }
+        c.close();
+        return user;
+    }
+
+    /** Builds a User from the cursor at its current row (users.* columns). */
+    private User userFromCursor(Cursor c) {
+        return new User(
+                c.getInt(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("role")),
+                c.getString(c.getColumnIndexOrThrow("name")),
+                c.getString(c.getColumnIndexOrThrow("phone")),
+                c.getString(c.getColumnIndexOrThrow("email")),
+                c.getString(c.getColumnIndexOrThrow("default_address")),
+                c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
+                c.getDouble(c.getColumnIndexOrThrow("rating")),
+                c.getInt(c.getColumnIndexOrThrow("total_orders"))
+        );
+    }
+
+    /** Seeded account whose email matches (case-insensitive, trimmed), or null. */
+    public User getUserByEmail(String email) {
+        if (email == null) return null;
+        String needle = email.trim();
+        if (needle.isEmpty()) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM users WHERE email = ? COLLATE NOCASE ORDER BY id ASC LIMIT 1",
+                new String[]{needle});
+        User user = c.moveToFirst() ? userFromCursor(c) : null;
+        c.close();
+        return user;
+    }
+
+    /** Seeded account whose phone matches (digits only), or null. */
+    public User getUserByPhone(String phone) {
+        if (phone == null) return null;
+        String needle = phone.replaceAll("\\D", "");
+        if (needle.isEmpty()) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        // So khớp theo chữ số, bỏ qua khoảng trắng/ký tự định dạng và mã quốc gia.
+        Cursor c = db.rawQuery(
+                "SELECT * FROM users WHERE " +
+                        "REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','') " +
+                        "LIKE ? ORDER BY id ASC LIMIT 1",
+                new String[]{"%" + needle.substring(Math.max(0, needle.length() - 9)) + "%"});
+        User user = c.moveToFirst() ? userFromCursor(c) : null;
+        c.close();
+        return user;
+    }
+
+    public List<Shop> getAllShops() {
+        List<Shop> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM shops ORDER BY distance_km ASC", null);
+        while (c.moveToNext()) {
+            list.add(new Shop(
+                    c.getInt(c.getColumnIndexOrThrow("id")),
+                    c.getString(c.getColumnIndexOrThrow("name")),
+                    c.getString(c.getColumnIndexOrThrow("address")),
+                    c.getString(c.getColumnIndexOrThrow("phone")),
+                    c.getDouble(c.getColumnIndexOrThrow("rating")),
+                    c.getInt(c.getColumnIndexOrThrow("review_count")),
+                    c.getInt(c.getColumnIndexOrThrow("price_per_kg")),
+                    c.getDouble(c.getColumnIndexOrThrow("distance_km")),
+                    c.getString(c.getColumnIndexOrThrow("status")),
+                    c.getDouble(c.getColumnIndexOrThrow("latitude")),
+                    c.getDouble(c.getColumnIndexOrThrow("longitude")),
+                    c.getString(c.getColumnIndexOrThrow("services_list"))
+            ));
+        }
+        c.close();
+        return list;
+    }
+
+    /**
+     * Tiệm đang mở gần nhất để nhận đơn. shops đã sắp theo distance_km tăng dần,
+     * nên tiệm OPEN đầu tiên chính là tiệm gần nhất. Trả null nếu không có tiệm nào mở.
+     */
+    public Shop getNearestOpenShop() {
+        for (Shop s : getAllShops()) {
+            if (s.status != null && "OPEN".equalsIgnoreCase(s.status.trim())) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    public Shop getShopById(int shopId) {
+        if (shopId <= 0) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM shops WHERE id = ? LIMIT 1", new String[]{String.valueOf(shopId)});
+        Shop shop = null;
+        if (c.moveToFirst()) {
+            shop = new Shop(
+                    c.getInt(c.getColumnIndexOrThrow("id")),
+                    c.getString(c.getColumnIndexOrThrow("name")),
+                    c.getString(c.getColumnIndexOrThrow("address")),
+                    c.getString(c.getColumnIndexOrThrow("phone")),
+                    c.getDouble(c.getColumnIndexOrThrow("rating")),
+                    c.getInt(c.getColumnIndexOrThrow("review_count")),
+                    c.getInt(c.getColumnIndexOrThrow("price_per_kg")),
+                    c.getDouble(c.getColumnIndexOrThrow("distance_km")),
+                    c.getString(c.getColumnIndexOrThrow("status")),
+                    c.getDouble(c.getColumnIndexOrThrow("latitude")),
+                    c.getDouble(c.getColumnIndexOrThrow("longitude")),
+                    c.getString(c.getColumnIndexOrThrow("services_list"))
+            );
+        }
+        c.close();
+        return shop;
+    }
+
+    public List<Order> getOrdersByStatus(String status) {
+        return getOrdersByUserAndStatus(-1, status);
+    }
+
+    public List<Order> getOrdersByUserAndStatus(int userId, String status) {
+        List<Order> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String selection;
+        String[] args;
+        if (userId > 0) {
+            selection = "user_id = ? AND status = ?";
+            args = new String[]{String.valueOf(userId), status};
+        } else {
+            selection = "status = ?";
+            args = new String[]{status};
+        }
+        Cursor c = db.rawQuery("SELECT * FROM orders WHERE " + selection + " ORDER BY id DESC", args);
+        while (c.moveToNext()) {
+            list.add(cursorToOrder(c));
+        }
+        c.close();
+        return list;
+    }
+
+    public List<Order> getAllOrders() {
+        List<Order> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM orders ORDER BY id DESC", null);
+        while (c.moveToNext()) {
+            list.add(cursorToOrder(c));
+        }
+        c.close();
+        return list;
+    }
+
+    private Order cursorToOrder(Cursor c) {
+        return new Order(
+                c.getInt(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("order_code")),
+                c.getInt(c.getColumnIndexOrThrow("user_id")),
+                c.getInt(c.getColumnIndexOrThrow("shop_id")),
+                c.getString(c.getColumnIndexOrThrow("shop_name")),
+                c.getString(c.getColumnIndexOrThrow("service_type")),
+                c.getDouble(c.getColumnIndexOrThrow("weight_kg")),
+                c.getString(c.getColumnIndexOrThrow("status")),
+                c.getString(c.getColumnIndexOrThrow("status_label")),
+                c.getString(c.getColumnIndexOrThrow("pickup_address")),
+                c.getString(c.getColumnIndexOrThrow("delivery_address")),
+                c.getInt(c.getColumnIndexOrThrow("total_price")),
+                c.getInt(c.getColumnIndexOrThrow("delivery_fee")),
+                c.getString(c.getColumnIndexOrThrow("payment_method")),
+                c.getString(c.getColumnIndexOrThrow("payment_status")),
+                c.getString(c.getColumnIndexOrThrow("shipper_name")),
+                c.getString(c.getColumnIndexOrThrow("shipper_phone")),
+                c.getString(c.getColumnIndexOrThrow("shipper_vehicle")),
+                c.getString(c.getColumnIndexOrThrow("created_at")),
+                c.getString(c.getColumnIndexOrThrow("estimated_delivery"))
+        );
+    }
+
+    public List<NotificationItem> getAllNotifications() {
+        return getNotificationsForUser(-1);
+    }
+
+    public List<NotificationItem> getNotificationsForUser(int userId) {
+        List<NotificationItem> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        String query;
+        String[] args;
+        if (userId > 0) {
+            query = "SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC";
+            args = new String[]{String.valueOf(userId)};
+        } else {
+            query = "SELECT * FROM notifications ORDER BY id DESC";
+            args = null;
+        }
+        Cursor c = db.rawQuery(query, args);
+        while (c.moveToNext()) {
+            list.add(new NotificationItem(
+                    c.getInt(c.getColumnIndexOrThrow("id")),
+                    c.getInt(c.getColumnIndexOrThrow("user_id")),
+                    c.getString(c.getColumnIndexOrThrow("title")),
+                    c.getString(c.getColumnIndexOrThrow("content")),
+                    c.getString(c.getColumnIndexOrThrow("type")),
+                    c.getInt(c.getColumnIndexOrThrow("is_read")) == 1,
+                    c.getString(c.getColumnIndexOrThrow("created_at"))
+            ));
+        }
+        c.close();
+        return list;
+    }
+
+    /**
+     * Tạo và lưu một đơn hàng mới vào cơ sở dữ liệu SQLite.
+     */
+    public long insertNewOrder(int userId, String shopName, String serviceType, double weightKg,
+                              int totalPrice, int deliveryFee, String pickupAddr, String deliveryAddr,
+                              String paymentMethod, String shipperName, String shipperPhone, String shipperVehicle) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        String orderCode = "GH-" + (System.currentTimeMillis() % 1000000);
+        cv.put("order_code", orderCode);
+        cv.put("user_id", userId);
+        cv.put("shop_id", 1);
+        cv.put("shop_name", shopName);
+        cv.put("service_type", serviceType);
+        cv.put("weight_kg", weightKg);
+        cv.put("status", "PENDING");
+        cv.put("status_label", "Chờ cửa hàng xác nhận");
+        cv.put("pickup_address", pickupAddr);
+        cv.put("delivery_address", deliveryAddr);
+        cv.put("total_price", totalPrice);
+        cv.put("delivery_fee", deliveryFee);
+        cv.put("payment_method", paymentMethod);
+        cv.put("payment_status", "UNPAID");
+        cv.put("shipper_name", shipperName);
+        cv.put("shipper_phone", shipperPhone);
+        cv.put("shipper_vehicle", shipperVehicle);
+        cv.put("created_at", "Vừa xong");
+        cv.put("estimated_delivery", "Theo lịch đã chọn");
+        long id = db.insert("orders", null, cv);
+
+        // Thêm tự động một thông báo tương ứng
+        ContentValues notifCv = new ContentValues();
+        notifCv.put("user_id", userId);
+        notifCv.put("title", "Đơn hàng " + orderCode + " đã được tạo thành công");
+        notifCv.put("content", "Cửa hàng đang kiểm tra và xác nhận lịch lấy, trả đồ.");
+        notifCv.put("type", "ORDER");
+        notifCv.put("is_read", 0);
+        notifCv.put("created_at", "Vừa xong");
+        db.insert("notifications", null, notifCv);
+
+        return id;
+    }
+
+    /** Đơn đang giao của một shipper (RUNNING + đã gán đúng tên shipper). */
+    public Order getActiveTripForShipper(String shipperName) {
+        if (shipperName == null || shipperName.isEmpty()) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM orders WHERE status = 'RUNNING' AND shipper_name = ? ORDER BY id ASC LIMIT 1",
+                new String[]{shipperName});
+        Order o = c.moveToFirst() ? cursorToOrder(c) : null;
+        c.close();
+        return o;
+    }
+
+    /** Số liệu tổng hợp của một shipper, tính từ các đơn đã hoàn tất. */
+    public static class ShipperStats {
+        public int completedTrips;   // số chuyến đã hoàn tất
+        public int earnings;         // thu nhập = tổng phí giao nhận các đơn đã xong
+        public int codHeld;          // COD đang giữ = tổng tiền mặt thu hộ chưa đối soát
+        public int activeTrips;      // số chuyến đang chạy (RUNNING) được gán
+    }
+
+    /** Tổng hợp số liệu thật của shipper (theo tên đã gán trên đơn). */
+    public ShipperStats getShipperStats(String shipperName) {
+        ShipperStats s = new ShipperStats();
+        if (shipperName == null || shipperName.isEmpty()) return s;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT COUNT(*), IFNULL(SUM(delivery_fee),0), " +
+                        "IFNULL(SUM(CASE WHEN payment_status='UNPAID' THEN total_price ELSE 0 END),0) " +
+                        "FROM orders WHERE status='COMPLETED' AND shipper_name=?",
+                new String[]{shipperName});
+        if (c.moveToFirst()) {
+            s.completedTrips = c.getInt(0);
+            s.earnings = c.getInt(1);
+            s.codHeld = c.getInt(2);
+        }
+        c.close();
+        Cursor a = db.rawQuery(
+                "SELECT COUNT(*) FROM orders WHERE status='RUNNING' AND shipper_name=?",
+                new String[]{shipperName});
+        if (a.moveToFirst()) s.activeTrips = a.getInt(0);
+        a.close();
+        return s;
+    }
+
+    /** Đơn đang được xử lý tại tiệm (RUNNING). Mô hình 1 tiệm: lấy đơn RUNNING đầu tiên. */
+    public Order getActiveShopOrder() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM orders WHERE status = 'RUNNING' ORDER BY id ASC LIMIT 1", null);
+        Order o = c.moveToFirst() ? cursorToOrder(c) : null;
+        c.close();
+        return o;
+    }
+
+    /** Tổng COD shipper đang giữ, chờ admin nhận bàn giao (đơn COMPLETED + chưa thanh toán). */
+    public int sumUnsettledCod() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT IFNULL(SUM(total_price),0) FROM orders " +
+                        "WHERE status='COMPLETED' AND payment_status='UNPAID'", null);
+        int v = c.moveToFirst() ? c.getInt(0) : 0;
+        c.close();
+        return v;
+    }
+
+    /** Admin xác nhận đã nhận COD: đánh dấu các đơn COD đã bàn giao là PAID. Trả về số đơn. */
+    public int settleAllCod() {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("payment_status", "PAID");
+        return db.update("orders", cv,
+                "status='COMPLETED' AND payment_status='UNPAID'", null);
+    }
+
+    /** Một đơn theo id (null nếu không có). */
+    public Order getOrderById(int id) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM orders WHERE id = ? LIMIT 1",
+                new String[]{String.valueOf(id)});
+        Order o = c.moveToFirst() ? cursorToOrder(c) : null;
+        c.close();
+        return o;
+    }
+
+    /**
+     * Cập nhật trạng thái đơn hàng (RUNNING, COMPLETED, CANCELLED).
+     */
+    public boolean updateOrderStatus(int orderId, String status, String statusLabel) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("status", status);
+        cv.put("status_label", statusLabel);
+        int rows = db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)});
+        return rows > 0;
+    }
+
+    /**
+     * Đánh dấu thông báo đã đọc.
+     */
+    public boolean markNotificationRead(int notifId) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("is_read", 1);
+        int rows = db.update("notifications", cv, "id = ?", new String[]{String.valueOf(notifId)});
+        return rows > 0;
+    }
+
+    /**
+     * Đánh dấu tất cả thông báo của người dùng đã đọc.
+     */
+    public boolean markAllNotificationsRead(int userId) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("is_read", 1);
+        int rows;
+        if (userId > 0) {
+            rows = db.update("notifications", cv, "user_id = ?", new String[]{String.valueOf(userId)});
+        } else {
+            rows = db.update("notifications", cv, null, null);
+        }
+        return rows > 0;
+    }
+
+    /**
+     * Cập nhật thông tin hồ sơ người dùng.
+     */
+    public boolean updateUserProfile(int userId, String name, String phone, String email) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        if (name != null && !name.trim().isEmpty()) {
+            cv.put("name", name.trim());
+        }
+        if (phone != null && !phone.trim().isEmpty()) {
+            cv.put("phone", phone.trim());
+        }
+        if (email != null && !email.trim().isEmpty()) {
+            cv.put("email", email.trim());
+        }
+        if (cv.size() == 0) return false;
+        int rows = db.update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        return rows > 0;
+    }
+
+    /**
+     * Cập nhật địa chỉ mặc định của người dùng.
+     */
+    public boolean updateUserDefaultAddress(int userId, String address) {
+        if (address == null || address.trim().isEmpty()) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("default_address", address.trim());
+        int rows = db.update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        return rows > 0;
+    }
+
+    // ==========================================
+    // QUẢN LÝ TIN NHẮN HỖ TRỢ / KHIẾU NẠI -> ADMIN
+    // ==========================================
+
+    /**
+     * Gửi tin nhắn hỗ trợ / sự cố / khiếu nại từ bất kỳ vai trò nào (CUSTOMER, SHIPPER, SHOP, STAFF, AUTH)
+     * tới hộp thư Admin và tạo thông báo tức thời cho tài khoản Admin.
+     */
+    public long submitSupportTicket(int senderUserId, String senderRole, String senderName,
+                                    String senderPhone, String orderCode, String category,
+                                    String title, String content) {
+        SQLiteDatabase db = getWritableDatabase();
+        String role = (senderRole == null || senderRole.trim().isEmpty())
+                ? "CUSTOMER" : senderRole.trim().toUpperCase(Locale.ROOT);
+        String name = (senderName == null || senderName.trim().isEmpty())
+                ? SupportTicket.roleLabelOf(role) : senderName.trim();
+        String phone = senderPhone == null ? "" : senderPhone.trim();
+        String order = orderCode == null ? "" : orderCode.trim();
+        String cat = (category == null || category.trim().isEmpty()) ? "Hỗ trợ" : category.trim();
+        String safeTitle = (title == null || title.trim().isEmpty()) ? cat : title.trim();
+        String safeContent = content == null ? "" : content.trim();
+        String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
+        String prefix = cat.toLowerCase(Locale.ROOT).contains("khiếu") ? "KN-" : "HT-";
+        String ticketCode = prefix + String.format(Locale.US, "%04d", (System.currentTimeMillis() % 9000) + 1000);
+
+        long id = insertSupportTicketRow(db, ticketCode, senderUserId, role, name, phone,
+                order, cat, safeTitle, safeContent, SupportTicket.STATUS_NEW, "", now, now);
+
+        // Tạo thông báo gửi thẳng đến tài khoản Admin
+        int adminId = findFirstUserIdByRole(db, "ADMIN");
+        if (adminId > 0) {
+            String notifTitle = "[" + SupportTicket.roleLabelOf(role) + "] " + safeTitle;
+            String notifContent = (order.isEmpty() ? "" : (order + " · ")) + name
+                    + (phone.isEmpty() ? "" : (" (" + phone + ")"))
+                    + ": " + safeContent;
+            insertNotification(db, adminId, notifTitle, notifContent, "SUPPORT", 0, "Vừa xong");
+        }
+        return id;
+    }
+
+    private int findFirstUserIdByRole(SQLiteDatabase db, String role) {
+        Cursor c = db.rawQuery("SELECT id FROM users WHERE role = ? ORDER BY id ASC LIMIT 1",
+                new String[]{role});
+        int id = -1;
+        if (c.moveToFirst()) {
+            id = c.getInt(0);
+        }
+        c.close();
+        return id;
+    }
+
+    public List<SupportTicket> getAllSupportTickets() {
+        return getSupportTicketsByStatus(null);
+    }
+
+    public List<SupportTicket> getSupportTicketsByStatus(String status) {
+        List<SupportTicket> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c;
+        if (status == null || status.trim().isEmpty() || "ALL".equalsIgnoreCase(status)) {
+            c = db.rawQuery("SELECT * FROM support_tickets ORDER BY id DESC", null);
+        } else {
+            c = db.rawQuery("SELECT * FROM support_tickets WHERE status = ? ORDER BY id DESC",
+                    new String[]{status.trim().toUpperCase(Locale.ROOT)});
+        }
+        while (c.moveToNext()) {
+            list.add(cursorToSupportTicket(c));
+        }
+        c.close();
+        return list;
+    }
+
+    public List<SupportTicket> getSupportTicketsByUser(int userId) {
+        List<SupportTicket> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM support_tickets WHERE user_id = ? ORDER BY id DESC",
+                new String[]{String.valueOf(userId)});
+        while (c.moveToNext()) {
+            list.add(cursorToSupportTicket(c));
+        }
+        c.close();
+        return list;
+    }
+
+    public SupportTicket getSupportTicketById(int ticketId) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM support_tickets WHERE id = ?",
+                new String[]{String.valueOf(ticketId)});
+        SupportTicket ticket = null;
+        if (c.moveToFirst()) {
+            ticket = cursorToSupportTicket(c);
+        }
+        c.close();
+        return ticket;
+    }
+
+    public int countSupportTicketsByStatus(String status) {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c;
+        if (status == null || status.trim().isEmpty() || "ALL".equalsIgnoreCase(status)) {
+            c = db.rawQuery("SELECT COUNT(*) FROM support_tickets", null);
+        } else {
+            c = db.rawQuery("SELECT COUNT(*) FROM support_tickets WHERE status = ?",
+                    new String[]{status.trim().toUpperCase(Locale.ROOT)});
+        }
+        int count = 0;
+        if (c.moveToFirst()) {
+            count = c.getInt(0);
+        }
+        c.close();
+        return count;
+    }
+
+    public int countOpenSupportTickets() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT COUNT(*) FROM support_tickets WHERE status != ?",
+                new String[]{SupportTicket.STATUS_RESOLVED});
+        int count = 0;
+        if (c.moveToFirst()) {
+            count = c.getInt(0);
+        }
+        c.close();
+        return count;
+    }
+
+    /**
+     * Admin cập nhật trạng thái và phản hồi cho tin nhắn hỗ trợ/khiếu nại,
+     * đồng thời gửi thông báo ngược lại cho người gửi (nếu có userId).
+     */
+    public boolean replySupportTicket(int ticketId, String newStatus, String adminReply) {
+        SQLiteDatabase db = getWritableDatabase();
+        SupportTicket existing = getSupportTicketById(ticketId);
+        if (existing == null) return false;
+
+        String status = (newStatus == null || newStatus.trim().isEmpty())
+                ? SupportTicket.STATUS_IN_PROGRESS
+                : newStatus.trim().toUpperCase(Locale.ROOT);
+        String reply = adminReply == null ? "" : adminReply.trim();
+        String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
+
+        ContentValues cv = new ContentValues();
+        cv.put("status", status);
+        cv.put("admin_reply", reply);
+        cv.put("updated_at", now);
+        int rows = db.update("support_tickets", cv, "id = ?", new String[]{String.valueOf(ticketId)});
+
+        if (rows > 0 && existing.userId > 0) {
+            String notifTitle = "Admin đã phản hồi " + existing.ticketCode;
+            String notifContent = !reply.isEmpty()
+                    ? reply
+                    : ("Yêu cầu \"" + existing.title + "\" đã được cập nhật trạng thái: "
+                    + SupportTicket.statusLabelOf(status));
+            insertNotification(db, existing.userId, notifTitle, notifContent, "SYSTEM", 0, "Vừa xong");
+        }
+        return rows > 0;
+    }
+
+    private SupportTicket cursorToSupportTicket(Cursor c) {
+        return new SupportTicket(
+                c.getInt(c.getColumnIndexOrThrow("id")),
+                c.getString(c.getColumnIndexOrThrow("ticket_code")),
+                c.getInt(c.getColumnIndexOrThrow("user_id")),
+                c.getString(c.getColumnIndexOrThrow("sender_role")),
+                c.getString(c.getColumnIndexOrThrow("sender_name")),
+                c.getString(c.getColumnIndexOrThrow("sender_phone")),
+                c.getString(c.getColumnIndexOrThrow("order_code")),
+                c.getString(c.getColumnIndexOrThrow("category")),
+                c.getString(c.getColumnIndexOrThrow("title")),
+                c.getString(c.getColumnIndexOrThrow("content")),
+                c.getString(c.getColumnIndexOrThrow("status")),
+                c.getString(c.getColumnIndexOrThrow("admin_reply")),
+                c.getString(c.getColumnIndexOrThrow("created_at")),
+                c.getString(c.getColumnIndexOrThrow("updated_at"))
+        );
+    }
+
+    // ===================== ĐÁNH GIÁ (reviews) =====================
+
+    private void ensureReviewsTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS reviews (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "order_id INTEGER, " +
+                "order_code TEXT, " +
+                "user_id INTEGER, " +
+                "shop_name TEXT, " +
+                "shipper_name TEXT, " +
+                "shop_stars INTEGER, " +
+                "shipper_stars INTEGER, " +
+                "tags TEXT, " +
+                "comment TEXT, " +
+                "photo_count INTEGER, " +
+                "created_at TEXT" +
+                ")");
+    }
+
+    /** Đơn gần nhất của khách để đánh giá: ưu tiên đơn đã hoàn tất. */
+    public Order getLatestOrderToReview(int userId) {
+        List<Order> done = getOrdersByUserAndStatus(userId, "COMPLETED");
+        if (!done.isEmpty()) return done.get(0);
+        Order latest = null;
+        for (Order o : getAllOrders()) {
+            if (o.userId == userId && (latest == null || o.id > latest.id)) latest = o;
+        }
+        return latest;
+    }
+
+    public boolean hasReviewForOrder(int orderId) {
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+        Cursor c = db.rawQuery("SELECT COUNT(*) FROM reviews WHERE order_id = ?",
+                new String[]{String.valueOf(orderId)});
+        boolean has = c.moveToFirst() && c.getInt(0) > 0;
+        c.close();
+        return has;
+    }
+
+    /**
+     * Lưu đánh giá và cập nhật điểm trung bình + số lượt đánh giá của tiệm.
+     */
+    public long insertReview(Order order, int userId, int shopStars, int shipperStars,
+                             String tags, String comment, int photoCount, String createdAt) {
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+        ContentValues cv = new ContentValues();
+        cv.put("order_id", order != null ? order.id : 0);
+        cv.put("order_code", order != null ? order.orderCode : "");
+        cv.put("user_id", userId);
+        cv.put("shop_name", order != null ? order.shopName : "");
+        cv.put("shipper_name", order != null ? order.shipperName : "");
+        cv.put("shop_stars", shopStars);
+        cv.put("shipper_stars", shipperStars);
+        cv.put("tags", tags);
+        cv.put("comment", comment);
+        cv.put("photo_count", photoCount);
+        cv.put("created_at", createdAt);
+        long id = db.insert("reviews", null, cv);
+
+        if (id > 0 && order != null && order.shopName != null) {
+            Cursor c = db.rawQuery("SELECT id, rating, review_count FROM shops WHERE name = ? LIMIT 1",
+                    new String[]{order.shopName});
+            if (c.moveToFirst()) {
+                int shopId = c.getInt(0);
+                double rating = c.getDouble(1);
+                int count = c.getInt(2);
+                double newRating = (rating * count + shopStars) / (count + 1);
+                ContentValues sv = new ContentValues();
+                sv.put("rating", Math.round(newRating * 10) / 10.0);
+                sv.put("review_count", count + 1);
+                db.update("shops", sv, "id = ?", new String[]{String.valueOf(shopId)});
+            }
+            c.close();
+        }
+        return id;
+    }
+}

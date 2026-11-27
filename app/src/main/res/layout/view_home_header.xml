@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    
+    <!-- Brand row -->
+    <TextView
+        android:id="@+id/brandName"
+        style="@style/Text.Brand"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/page_gutter"
+        android:layout_marginTop="36dp"
+        android:text="Lavo Mini"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/brandLocation"
+        style="@style/Text.Caption"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_sm"
+        android:layout_marginEnd="@dimen/space_sm"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="TP. HỒ CHÍ MINH"
+        android:textSize="9sp"
+        app:layout_constraintBottom_toBottomOf="@id/brandName"
+        app:layout_constraintEnd_toStartOf="@id/bellIcon"
+        app:layout_constraintStart_toEndOf="@id/brandName"
+        app:layout_constraintTop_toTopOf="@id/brandName" />
+
+    <ImageView
+        android:id="@+id/bellIcon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="@dimen/page_gutter"
+        android:padding="3dp"
+        android:background="@drawable/bg_white_r12"
+        android:scaleType="fitCenter"
+        android:contentDescription="@string/home_notifications"
+        android:src="@drawable/ic_account_bell"
+        app:layout_constraintBottom_toBottomOf="@id/brandName"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/brandName" />
+
+    <TextView
+        android:id="@+id/bellBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="15dp"
+        android:minWidth="15dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:gravity="center"
+        android:background="@drawable/bg_teal_dark_r15"
+        android:fontFamily="@font/inter_semibold"
+        android:includeFontPadding="false"
+        android:text="1"
+        android:textColor="@color/surface_card"
+        android:textSize="9sp"
+        android:translationX="5dp"
+        android:translationY="-5dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/bellIcon"
+        app:layout_constraintTop_toTopOf="@id/bellIcon" />
+
+    <!-- Address bar: Figma y=83, height 46, inset 16dp -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/addressBar"
+        android:layout_width="0dp"
+        android:layout_height="46dp"
+        android:layout_marginStart="@dimen/page_gutter_sm"
+        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginEnd="@dimen/page_gutter_sm"
+        android:background="@drawable/bg_address_bar"
+        android:elevation="3dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/brandName">
+
+        <ImageView
+            android:id="@+id/addressPin"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="@dimen/space_md"
+            android:scaleType="fitCenter"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_account_address"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/addressText"
+            style="@style/Text.Body"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_md"
+            android:layout_marginEnd="@dimen/space_md"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Lấy đồ tại: 12 Nguyễn Gia Trí"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/addressChevron"
+            app:layout_constraintStart_toEndOf="@id/addressPin"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/addressChevron"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="@dimen/space_md"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_chevron_right_muted"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,122 @@
+package com.example.myapplication.core.session;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import com.example.myapplication.core.database.AppDatabaseHelper;
+import com.example.myapplication.core.database.User;
+
+/**
+ * SessionManager — lưu vai trò & userId người dùng hiện tại sau đăng nhập / đăng ký.
+ * Dùng để phân quyền và đồng bộ dữ liệu: CUSTOMER / SHIPPER / SHOP / STAFF / ADMIN.
+ */
+public final class SessionManager {
+    private static final String PREF = "giathub_session";
+    private static final String KEY_ROLE = "role";
+    private static final String KEY_USER_ID = "user_id";
+
+    private SessionManager() {}
+
+    public static void setRole(Context ctx, String role) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .edit().putString(KEY_ROLE, role.toUpperCase()).apply();
+    }
+
+    public static String getRole(Context ctx) {
+        return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString(KEY_ROLE, "CUSTOMER");
+    }
+
+    public static void setUserId(Context ctx, int userId) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .edit().putInt(KEY_USER_ID, userId).apply();
+    }
+
+    public static int getUserId(Context ctx) {
+        return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getInt(KEY_USER_ID, 1);
+    }
+
+    /**
+     * Đồng bộ user_id trong session khớp với vai trò đang chọn.
+     * Nếu user_id hiện tại không thuộc vai trò mục tiêu, tự động chuyển sang tài khoản mặc định của vai trò đó.
+     */
+    public static int syncUserForRole(Context ctx, String role) {
+        String normalized = role == null ? "CUSTOMER" : role.toUpperCase();
+        setRole(ctx, normalized);
+
+        String targetDbRole = normalized;
+        if ("AUTH".equals(normalized) || "ECO".equals(normalized)) {
+            targetDbRole = "CUSTOMER";
+        } else if ("STAFF".equals(normalized)) {
+            targetDbRole = "SHOP";
+        }
+
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
+        User current = db.getUser(getUserId(ctx));
+        if (current != null && targetDbRole.equalsIgnoreCase(current.role)) {
+            return current.id;
+        }
+        User roleUser = db.getUserByRole(targetDbRole);
+        if (roleUser != null) {
+            setUserId(ctx, roleUser.id);
+            return roleUser.id;
+        }
+        return getUserId(ctx);
+    }
+
+    /**
+     * Đảm bảo các màn hình Khách hàng luôn sử dụng user_id của tài khoản CUSTOMER.
+     */
+    public static int ensureCustomerSession(Context ctx) {
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
+        User current = db.getUser(getUserId(ctx));
+        if (current != null && "CUSTOMER".equalsIgnoreCase(current.role)) {
+            return current.id;
+        }
+        User customer = db.getUserByRole("CUSTOMER");
+        if (customer != null) {
+            setUserId(ctx, customer.id);
+            setRole(ctx, "CUSTOMER");
+            return customer.id;
+        }
+        return 1;
+    }
+
+    public static void setProfileExtra(Context ctx, int userId, String gender, String dob, String language) {
+        ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .edit()
+                .putString("gender_" + userId, gender)
+                .putString("dob_" + userId, dob)
+                .putString("lang_" + userId, language)
+                .apply();
+    }
+
+    public static String getGender(Context ctx, int userId) {
+        return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString("gender_" + userId, "Nữ");
+    }
+
+    public static String getDob(Context ctx, int userId) {
+        return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString("dob_" + userId, "12 / 08 / 2003");
+    }
+
+    public static String getLanguage(Context ctx, int userId) {
+        return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+                .getString("lang_" + userId, "Tiếng Việt");
+    }
+
+    public static boolean isRole(Context ctx, String... allowed) {
+        String cur = getRole(ctx);
+        for (String a : allowed) {
+            if (cur.equalsIgnoreCase(a)) return true;
+        }
+        return false;
+    }
+
+    public static void clear(Context ctx) {
+        SharedPreferences p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        p.edit().clear().apply();
+    }
+}

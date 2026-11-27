@@ -1,0 +1,4 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The Lavo Mini design is light-only for now. -->
+    <style name="Base.Theme.LavoMini" parent="Theme.Material3.Light.NoActionBar" />
+</resources>

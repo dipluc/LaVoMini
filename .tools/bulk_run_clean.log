@@ -1,0 +1,221 @@
+['Success']
+AUTH01     7.0%  com.example.myapplication/.feature.auth.Auth01Activity
+AUTH02     7.3%  com.example.myapplication/.feature.auth.Auth02Activity
+AUTH03    10.0%  com.example.myapplication/.feature.auth.Auth03Activity
+AUTH04     8.9%  com.example.myapplication/.feature.auth.Auth04Activity
+AUTH05     7.0%  com.example.myapplication/.feature.auth.Auth05Activity
+KH01      18.9%  com.example.myapplication/.feature.customer.Kh01Activity
+KH02       5.6%  com.example.myapplication/.feature.customer.Kh02Activity
+KH03       9.4%  com.example.myapplication/.feature.customer.Kh03Activity
+KH04      13.4%  com.example.myapplication/.feature.customer.Kh04Activity
+KH05       7.5%  com.example.myapplication/.feature.customer.Kh05Activity
+KH06       6.3%  com.example.myapplication/.feature.customer.Kh06Activity
+KH07       8.9%  com.example.myapplication/.feature.customer.Kh07Activity
+KH08      10.6%  com.example.myapplication/.feature.customer.Kh08Activity
+KH09       9.7%  com.example.myapplication/.feature.customer.Kh09Activity
+KH10      11.0%  com.example.myapplication/.feature.customer.Kh10Activity
+KH11      16.9%  com.example.myapplication/.feature.customer.Kh11Activity
+KH12       9.8%  com.example.myapplication/.feature.customer.Kh12Activity
+KH13       7.6%  com.example.myapplication/.feature.customer.Kh13Activity
+KH14       9.2%  com.example.myapplication/.feature.customer.Kh14Activity
+KH15       7.5%  com.example.myapplication/.feature.customer.Kh15Activity
+KH16       7.1%  com.example.myapplication/.feature.customer.Kh16Activity
+KH17      11.7%  com.example.myapplication/.feature.customer.Kh17Activity
+KH18       8.4%  com.example.myapplication/.feature.customer.Kh18Activity
+SP01      10.9%  com.example.myapplication/.feature.shipper.Sp01Activity
+SP02       9.2%  com.example.myapplication/.feature.shipper.Sp02Activity
+SP03      33.6%  com.example.myapplication/.feature.shipper.Sp03Activity
+SP04      22.5%  com.example.myapplication/.feature.shipper.Sp04Activity
+SP05      22.0%  com.example.myapplication/.feature.shipper.Sp05Activity
+SP06       8.3%  com.example.myapplication/.feature.shipper.Sp06Activity
+SP07       7.5%  com.example.myapplication/.feature.shipper.Sp07Activity
+SP08      12.4%  com.example.myapplication/.feature.shipper.Sp08Activity
+SP09      11.1%  com.example.myapplication/.feature.shipper.Sp09Activity
+SHOP01     9.3%  com.example.myapplication/.feature.shop.Shop01Activity
+SHOP02    10.9%  com.example.myapplication/.feature.shop.Shop02Activity
+SHOP03     7.9%  com.example.myapplication/.feature.shop.Shop03Activity
+SHOP04     8.7%  com.example.myapplication/.feature.shop.Shop04Activity
+SHOP05     8.3%  com.example.myapplication/.feature.shop.Shop05Activity
+SHOP06     8.1%  com.example.myapplication/.feature.shop.Shop06Activity
+SHOP07     6.6%  com.example.myapplication/.feature.shop.Shop07Activity
+SHOP08     8.9%  com.example.myapplication/.feature.shop.Shop08Activity
+SHOP09    11.3%  com.example.myapplication/.feature.shop.Shop09Activity
+SHOP10     9.0%  com.example.myapplication/.feature.shop.Shop10Activity
+NV01      12.6%  com.example.myapplication/.feature.staff.Nv01Activity
+NV02       9.2%  com.example.myapplication/.feature.staff.Nv02Activity
+NV03       8.6%  com.example.myapplication/.feature.staff.Nv03Activity
+NV04       8.9%  com.example.myapplication/.feature.staff.Nv04Activity
+NV05       8.1%  com.example.myapplication/.feature.staff.Nv05Activity
+AD01      29.7%  com.example.myapplication/.feature.admin.Ad01Activity
+AD02       7.0%  com.example.myapplication/.feature.admin.Ad02Activity
+AD03       8.5%  com.example.myapplication/.feature.admin.Ad03Activity
+AD04       7.2%  com.example.myapplication/.feature.admin.Ad04Activity
+AD05       8.7%  com.example.myapplication/.feature.admin.Ad05Activity
+AD06       9.2%  com.example.myapplication/.feature.admin.Ad06Activity
+AD07       6.8%  com.example.myapplication/.feature.admin.Ad07Activity
+AD08       9.0%  com.example.myapplication/.feature.admin.Ad08Activity
+AD09       7.1%  com.example.myapplication/.feature.admin.Ad09Activity
+AD10       9.3%  com.example.myapplication/.feature.admin.Ad10Activity
+AD11       7.7%  com.example.myapplication/.feature.admin.Ad11Activity
+AD12       8.0%  com.example.myapplication/.feature.admin.Ad12Activity
+AUTH06     6.7%  com.example.myapplication/.feature.auth.Auth06Activity
+AUTH07     8.6%  com.example.myapplication/.feature.auth.Auth07Activity
+ECO01     10.0%  com.example.myapplication/.feature.ecosystem.Eco01Activity
+KH19      11.3%  com.example.myapplication/.feature.customer.Kh19Activity
+KH20       9.8%  com.example.myapplication/.feature.customer.Kh20Activity
+KH21       9.6%  com.example.myapplication/.feature.customer.Kh21Activity
+KH22      23.7%  com.example.myapplication/.feature.customer.Kh22Activity
+KH23       8.8%  com.example.myapplication/.feature.customer.Kh23Activity
+KH24      11.4%  com.example.myapplication/.feature.customer.Kh24Activity
+KH25      10.8%  com.example.myapplication/.feature.customer.Kh25Activity
+KH26      10.6%  com.example.myapplication/.feature.customer.Kh26Activity
+SP10      12.9%  com.example.myapplication/.feature.shipper.Sp10Activity
+SP11       7.9%  com.example.myapplication/.feature.shipper.Sp11Activity
+SP12      12.6%  com.example.myapplication/.feature.shipper.Sp12Activity
+SP13       6.9%  com.example.myapplication/.feature.shipper.Sp13Activity
+SP14       9.4%  com.example.myapplication/.feature.shipper.Sp14Activity
+SP15      20.1%  com.example.myapplication/.feature.shipper.Sp15Activity
+SP16       7.8%  com.example.myapplication/.feature.shipper.Sp16Activity
+SP17       9.1%  com.example.myapplication/.feature.shipper.Sp17Activity
+SP18       8.6%  com.example.myapplication/.feature.shipper.Sp18Activity
+SP19      22.4%  com.example.myapplication/.feature.shipper.Sp19Activity
+SP20       9.3%  com.example.myapplication/.feature.shipper.Sp20Activity
+SHOP11     9.7%  com.example.myapplication/.feature.shop.Shop11Activity
+NV06       9.5%  com.example.myapplication/.feature.staff.Nv06Activity
+AD13      10.7%  com.example.myapplication/.feature.admin.Ad13Activity
+AD14       9.1%  com.example.myapplication/.feature.admin.Ad14Activity
+AD15      10.3%  com.example.myapplication/.feature.admin.Ad15Activity
+ECO02      9.1%  com.example.myapplication/.feature.ecosystem.Eco02Activity
+AUTH08     9.2%  com.example.myapplication/.feature.auth.Auth08Activity
+KH27       8.8%  com.example.myapplication/.feature.customer.Kh27Activity
+KH28      11.1%  com.example.myapplication/.feature.customer.Kh28Activity
+KH29       7.6%  com.example.myapplication/.feature.customer.Kh29Activity
+KH30       9.3%  com.example.myapplication/.feature.customer.Kh30Activity
+SP21       9.2%  com.example.myapplication/.feature.shipper.Sp21Activity
+SP22      10.5%  com.example.myapplication/.feature.shipper.Sp22Activity
+KH31       9.2%  com.example.myapplication/.feature.customer.Kh31Activity
+KH32      10.4%  com.example.myapplication/.feature.customer.Kh32Activity
+KH33       8.0%  com.example.myapplication/.feature.customer.Kh33Activity
+KH34       9.9%  com.example.myapplication/.feature.customer.Kh34Activity
+KH35      10.2%  com.example.myapplication/.feature.customer.Kh35Activity
+KH36       9.3%  com.example.myapplication/.feature.customer.Kh36Activity
+KH37       8.8%  com.example.myapplication/.feature.customer.Kh37Activity
+KH38       7.1%  com.example.myapplication/.feature.customer.Kh38Activity
+KH39       7.6%  com.example.myapplication/.feature.customer.Kh39Activity
+KH40      14.6%  com.example.myapplication/.feature.customer.Kh40Activity
+KH41      10.7%  com.example.myapplication/.feature.customer.Kh41Activity
+KH42      10.1%  com.example.myapplication/.feature.customer.Kh42Activity
+KH43      11.0%  com.example.myapplication/.feature.customer.Kh43Activity
+KH44      10.4%  com.example.myapplication/.feature.customer.Kh44Activity
+
+=== summary ===
+AUTH01      7.0%
+AUTH02      7.3%
+AUTH03     10.0%
+AUTH04      8.9%
+AUTH05      7.0%
+KH01       18.9%
+KH02        5.6%
+KH03        9.4%
+KH04       13.4%
+KH05        7.5%
+KH06        6.3%
+KH07        8.9%
+KH08       10.6%
+KH09        9.7%
+KH10       11.0%
+KH11       16.9%
+KH12        9.8%
+KH13        7.6%
+KH14        9.2%
+KH15        7.5%
+KH16        7.1%
+KH17       11.7%
+KH18        8.4%
+SP01       10.9%
+SP02        9.2%
+SP03       33.6%
+SP04       22.5%
+SP05       22.0%
+SP06        8.3%
+SP07        7.5%
+SP08       12.4%
+SP09       11.1%
+SHOP01      9.3%
+SHOP02     10.9%
+SHOP03      7.9%
+SHOP04      8.7%
+SHOP05      8.3%
+SHOP06      8.1%
+SHOP07      6.6%
+SHOP08      8.9%
+SHOP09     11.3%
+SHOP10      9.0%
+NV01       12.6%
+NV02        9.2%
+NV03        8.6%
+NV04        8.9%
+NV05        8.1%
+AD01       29.7%
+AD02        7.0%
+AD03        8.5%
+AD04        7.2%
+AD05        8.7%
+AD06        9.2%
+AD07        6.8%
+AD08        9.0%
+AD09        7.1%
+AD10        9.3%
+AD11        7.7%
+AD12        8.0%
+AUTH06      6.7%
+AUTH07      8.6%
+ECO01      10.0%
+KH19       11.3%
+KH20        9.8%
+KH21        9.6%
+KH22       23.7%
+KH23        8.8%
+KH24       11.4%
+KH25       10.8%
+KH26       10.6%
+SP10       12.9%
+SP11        7.9%
+SP12       12.6%
+SP13        6.9%
+SP14        9.4%
+SP15       20.1%
+SP16        7.8%
+SP17        9.1%
+SP18        8.6%
+SP19       22.4%
+SP20        9.3%
+SHOP11      9.7%
+NV06        9.5%
+AD13       10.7%
+AD14        9.1%
+AD15       10.3%
+ECO02       9.1%
+AUTH08      9.2%
+KH27        8.8%
+KH28       11.1%
+KH29        7.6%
+KH30        9.3%
+SP21        9.2%
+SP22       10.5%
+KH31        9.2%
+KH32       10.4%
+KH33        8.0%
+KH34        9.9%
+KH35       10.2%
+KH36        9.3%
+KH37        8.8%
+KH38        7.1%
+KH39        7.6%
+KH40       14.6%
+KH41       10.7%
+KH42       10.1%
+KH43       11.0%
+KH44       10.4%
+
+108 captured, 1 above 30% diff

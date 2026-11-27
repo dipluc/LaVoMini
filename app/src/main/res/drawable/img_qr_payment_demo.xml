@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="29"
+    android:viewportHeight="29">
+    <!-- White QR card canvas -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M0,0h29v29h-29z" />
+
+    <!-- Top-Left Finder Pattern -->
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M2,2h7v7h-7z M3,3v5h5v-5z M4,4h3v3h-3z"
+        android:fillType="evenOdd" />
+    <!-- Top-Right Finder Pattern -->
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M20,2h7v7h-7z M21,3v5h5v-5z M22,4h3v3h-3z"
+        android:fillType="evenOdd" />
+    <!-- Bottom-Left Finder Pattern -->
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M2,20h7v7h-7z M3,21v5h5v-5z M4,22h3v3h-3z"
+        android:fillType="evenOdd" />
+
+    <!-- Alignment Pattern (Bottom-Right inner) -->
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M20,20h5v5h-5z M21,21v3h3v-3z M22,22h1v1h-1z"
+        android:fillType="evenOdd" />
+
+    <!-- Timing & Data Modules -->
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M11,2h2v1h-2z M14,2h1v2h-1z M17,2h1v1h-1z M10,4h2v1h-2z M13,4h3v1h-3z M17,4h2v2h-2z M11,6h1v2h-1z M14,6h2v1h-2z M10,8h1v1h-1z M13,8h1v1h-1z M16,8h2v1h-2z M2,10h2v1h-2z M5,10h3v1h-3z M10,10h2v2h-2z M17,10h2v1h-2z M21,10h2v1h-2z M25,10h2v2h-2z M3,12h2v2h-2z M6,12h2v1h-2z M9,12h1v3h-1z M19,12h2v2h-2z M22,12h2v1h-2z M2,15h2v1h-2z M5,15h2v2h-2z M10,16h2v2h-2z M18,16h1v2h-1z M21,15h3v1h-3z M25,14h2v3h-2z M2,17h2v1h-2z M6,17h2v1h-2z M12,18h2v1h-2z M16,18h2v2h-2z M20,18h2v1h-2z M24,18h3v1h-3z M10,20h2v2h-2z M13,20h2v1h-2z M17,21h2v2h-2z M11,23h3v1h-3z M15,23h2v2h-2z M10,25h2v2h-2z M13,25h2v2h-2z M18,25h1v2h-1z M26,22h1v3h-1z M21,26h2v1h-2z M25,26h2v1h-2z" />
+
+    <!-- Center Brand Emblem -->
+    <path
+        android:fillColor="#FF24C6CC"
+        android:pathData="M12.5,11.5h4c0.55,0 1,0.45 1,1v4c0,0.55 -0.45,1 -1,1h-4c-0.55,0 -1,-0.45 -1,-1v-4c0,-0.55 0.45,-1 1,-1z" />
+    <path
+        android:fillColor="#FF075058"
+        android:pathData="M13.5,13.5h2v2h-2z" />
+</vector>
