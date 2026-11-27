@@ -23,6 +23,11 @@
     <!-- Nhấn sáng hơn một chút cho thương hiệu trên nền tối -->
     <color name="brand_050">#FF14201F</color>
     <color name="brand_100">#FF123230</color>
+    <!-- brand_800/700 vốn là teal rất đậm, dùng cho CHỮ & link → trên nền tối phải sáng lên
+         thì mới đọc được (vd "Quên mật khẩu?", "Đăng ký"). -->
+    <color name="brand_800">#FF5FE0E6</color>
+    <color name="brand_700">#FF4FD3DA</color>
+    <color name="brand_700_soft">#FF4FD3DA</color>
 
     <!-- Gradient thẻ hero (Đặt giặt / Tìm shop…) -> tông tối để chữ sáng đọc được -->
     <color name="gradient_mint_start">#FF143230</color>

@@ -20,10 +20,13 @@ public final class ThemePrefs {
 
     private ThemePrefs() {}
 
-    /** Đọc chế độ đã lưu (mặc định: theo hệ thống). */
+    /**
+     * Đọc chế độ đã lưu. MẶC ĐỊNH là Sáng — bộ nhận diện Lavo Mini được thiết kế cho nền sáng,
+     * người dùng muốn nền tối thì tự chọn trong màn "Giao diện".
+     */
     public static int getMode(Context ctx) {
         return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-                .getInt(KEY_MODE, MODE_SYSTEM);
+                .getInt(KEY_MODE, MODE_LIGHT);
     }
 
     /** Lưu chế độ và áp dụng ngay (các Activity đang mở sẽ tự tạo lại). */

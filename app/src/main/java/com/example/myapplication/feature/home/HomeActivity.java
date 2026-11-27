@@ -34,9 +34,16 @@ public class HomeActivity extends AppCompatActivity {
     private static final String DEFAULT_HOME_ADDR = "";
     private static final String DEFAULT_WORK_ADDR = "";
 
+    /** Đang chuyển sang màn đăng nhập — bỏ qua mọi thao tác dựng giao diện. */
+    private boolean redirectingToLogin;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Mở app khi CHƯA đăng nhập → vào thẳng màn đăng nhập (AUTH01).
+        if (redirectToLoginIfSignedOut()) return;
+
         setContentView(R.layout.activity_customer_home);
 
         setupFilterChips();
@@ -47,9 +54,24 @@ public class HomeActivity extends AppCompatActivity {
         refreshDynamicHomeData();
     }
 
+    /**
+     * Nếu phiên hiện tại không ứng với người dùng nào trong SQLite thì mở màn đăng nhập
+     * và đóng trang chủ. Trả về true khi đã chuyển hướng.
+     */
+    private boolean redirectToLoginIfSignedOut() {
+        int userId = SessionManager.getUserId(this);
+        User signedIn = userId > 0 ? AppDatabaseHelper.getInstance(this).getUser(userId) : null;
+        if (signedIn != null) return false;
+        redirectingToLogin = true;
+        Flow.openScreen(this, "AUTH01");
+        finish();
+        return true;
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (redirectingToLogin) return;
         refreshDynamicHomeData();
     }
 
