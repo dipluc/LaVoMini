@@ -1,5 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+val smtpProps = Properties().apply {
+    val f = rootProject.file("smtp.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun propQuoted(key: String): String {
+    val raw = (smtpProps.getProperty(key) ?: "").trim()
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+    return "\"$raw\""
 }
 
 android {
@@ -8,12 +21,19 @@ android {
         version = release(37)
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "com.example.myapplication"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "SMTP_EMAIL", propQuoted("giathub.smtp.email"))
+        buildConfigField("String", "SMTP_APP_PASSWORD", propQuoted("giathub.smtp.appPassword"))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

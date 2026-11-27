@@ -6,6 +6,9 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.myapplication.core.security.PasswordHasher;
+
+import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,7 +23,7 @@ import java.util.Locale;
 public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "giathub_aosach.db";
-    private static final int DATABASE_VERSION = 7;
+    private static final int DATABASE_VERSION = 8;
 
     private static AppDatabaseHelper instance;
 
@@ -48,7 +51,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 "wallet_balance INTEGER, " +
                 "rating REAL, " +
                 "total_orders INTEGER, " +
-                "approval_status TEXT" + // APPROVED / PENDING / REJECTED (đối tác chờ duyệt)
+                "approval_status TEXT, " + // APPROVED / PENDING / REJECTED (đối tác chờ duyệt)
+                "username TEXT, " +
+                "password_hash TEXT" +
                 ")");
 
         // 2. Bảng Cửa hàng / Tiệm giặt đối tác (Shops)
@@ -117,31 +122,48 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
 
         // Bộ dữ liệu TỐI THIỂU để kiểm thử: đúng 1 bản ghi mỗi loại (1 user/vai trò).
         seedInitialData(db);
+        ensureAuthSchema(db);
+    }
+
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        if (!db.isReadOnly()) {
+            ensureAuthSchema(db);
+        }
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // v7: thêm cột approval_status cho đối tác chờ duyệt — phải chạy TRƯỚC khi reseed.
         if (oldVersion < 7) {
             try {
                 db.execSQL("ALTER TABLE users ADD COLUMN approval_status TEXT");
             } catch (Exception ignore) {
-                // cột đã tồn tại
             }
         }
 
-        // v6: rút gọn về bộ kiểm thử tối thiểu — xóa sạch dữ liệu cũ rồi nạp lại 1 bản ghi/loại.
-        if (oldVersion < 6) {
+        // v8: dọn sạch toàn bộ SQLite, chỉ giữ dữ liệu diepnguyen, admin, shop ticonht@gmail.com
+        // và người dùng có tài khoản shipper mbbabk.user@gmail.com.
+        if (oldVersion < 8) {
             createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            ensureAdminLogs(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
             for (String t : new String[]{
-                    "users", "shops", "orders", "notifications", "services", "support_tickets"}) {
-                db.execSQL("DELETE FROM " + t);
-                db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
             }
             seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
         }
 
-        // Tài khoản mẫu / cũ mặc định là ĐÃ DUYỆT.
         db.execSQL("UPDATE users SET approval_status = 'APPROVED' WHERE approval_status IS NULL");
     }
 
@@ -237,51 +259,61 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     }
 
     /**
-     * Bộ dữ liệu TỐI THIỂU để kiểm thử luồng thật: đúng 1 bản ghi mỗi loại.
-     * 1 user cho mỗi vai trò (id 1..5), 1 shop, 1 dịch vụ, 1 đơn RUNNING đã gán
-     * shipper, 1 thông báo, 1 phiếu hỗ trợ. Toạ độ neo quanh 613 Âu Cơ.
+     * Bộ dữ liệu sạch: chỉ giữ data của diepnguyen, admin,
+     * shop ticonht@gmail.com và người dùng có tài khoản shipper mbbabk.user@gmail.com.
      */
     private void seedInitialData(SQLiteDatabase db) {
         final String HOME = "613 Âu Cơ, P. 10, Tân Bình, TP.HCM";
 
-        // --- 1 user / mỗi vai trò (ids 1..5) ---
-        insertUser(db, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678", "minhanh.nguyen@gmail.com",
-                HOME, 450000, 4.9, 1);
-        insertUser(db, "SHIPPER", "Trần Quốc Huy", "0908 123 456", "quochuy.vinfast@gmail.com",
-                "P. 10, Tân Bình, TP.HCM", 120000, 5.0, 1);
-        insertUser(db, "SHOP", "Chủ tiệm Giặt Sạch 24h", "028 3899 9999", "support@giatsach24h.vn",
-                "601 Âu Cơ, P. 10, Tân Bình", 500000, 4.9, 1);
-        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@giathub.vn",
-                "601 Âu Cơ, P. 10, Tân Bình", 0, 4.8, 1);
-        insertUser(db, "ADMIN", "Quản Trị Viên Hệ Thống", "0901 000 001", "admin@giathub.vn",
+        // 1. Khách hàng: diepnguyen
+        insertUserWithCredentials(db, "CUSTOMER", "diepnguyen", PasswordHasher.hash("diepnguyen123"),
+                "Điệp Nguyễn", "0384825881", "thanhdiepcom0@gmail.com",
+                HOME, 250000, 5.0, 0);
+
+        // 2. Quản trị viên: admin
+        insertUserWithCredentials(db, "ADMIN", "admin", PasswordHasher.hash("admin123"),
+                "Quản Trị Viên Hệ Thống", "0901000001", "admin@giathub.vn",
                 "Văn phòng GiặtHub, Tân Bình", 0, 5.0, 0);
 
-        // --- 1 shop ---
-        insertShop(db, "Giặt Sạch 24h", "601 Âu Cơ, P. 10, Tân Bình", "028 3899 9999",
-                4.9, 1, 18000, 0.3, "OPEN", 10.79480, 106.72050,
+        // 3. Shop: ticonht@gmail.com
+        insertUserWithCredentials(db, "SHOP", "ticonht", PasswordHasher.hash("123456"),
+                "Chủ tiệm Giặt Sạch 24h", "02838999999", "ticonht@gmail.com",
+                "601 Âu Cơ, P. 10, Tân Bình, TP.HCM", 0, 5.0, 0);
+
+        // 4. Người dùng có tài khoản shipper: mbbabk.user@gmail.com (gắn cùng SĐT 0908123456)
+        insertUserWithCredentials(db, "CUSTOMER", "mbbabk.user", PasswordHasher.hash("123456"),
+                "Người dùng MB", "0908123456", "mbbabk.user@gmail.com",
+                HOME, 200000, 5.0, 0);
+        insertUserWithCredentials(db, "SHIPPER", "mbbabk.shipper", PasswordHasher.hash("123456"),
+                "Shipper MB", "0908123456", "mbbabk.user@gmail.com",
+                "P. 10, Tân Bình, TP.HCM", 0, 5.0, 0);
+
+        // Cửa hàng của ticonht@gmail.com để đặt đơn
+        insertShop(db, "Giặt Sạch 24h", "601 Âu Cơ, P. 10, Tân Bình, TP.HCM", "02838999999",
+                5.0, 0, 18000, 0.3, "OPEN", 10.79480, 106.72050,
                 "Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Xanh SM");
 
-        // --- 1 dịch vụ ---
+        // Dịch vụ cơ bản của tiệm
         insertService(db, "Giặt sấy thông thường",
                 "Phù hợp quần áo mặc hàng ngày, đồ thể thao, cotton", 18000, "/ kg", "gh_washing_machine_1");
+    }
 
-        // --- 1 đơn RUNNING, đã gán shipper (để kiểm thử luồng shipper) ---
-        insertOrder(db, "GH-202611-001", 1, 1, "Giặt Sạch 24h", "Giặt sấy quần áo hàng ngày",
-                4.5, "RUNNING", "Tài xế đang đến lấy",
-                HOME, HOME, 97000, 16000, "Tiền mặt (COD)", "UNPAID",
-                "Trần Quốc Huy", "0908 123 456", "VinFast Feliz (59-G1 123.45)",
-                "27/11 08:30", "27/11, 18:00 - 20:00");
-
-        // --- 1 thông báo ---
-        insertNotification(db, 1, "Tài xế Xanh SM đang đến lấy đồ",
-                "Tài xế Trần Quốc Huy đang đến 613 Âu Cơ để lấy đồ giặt của bạn. Dự kiến 3 phút.",
-                "ORDER", 0, "5 phút trước");
-
-        // --- 1 phiếu hỗ trợ ---
-        insertSupportTicketRow(db, "KN-0001", 1, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678",
-                "GH-202611-001", "Khiếu nại", "Kiểm tra giúp đơn GH-202611-001",
-                "Nhờ Admin kiểm tra tiến độ đơn giặt giúp tôi.",
-                SupportTicket.STATUS_NEW, "", "Hôm nay 09:15", "Hôm nay 09:15");
+    private void insertUserWithCredentials(SQLiteDatabase db, String role, String username, String passwordHash,
+                                           String name, String phone, String email,
+                                           String address, int balance, double rating, int totalOrders) {
+        ContentValues cv = new ContentValues();
+        cv.put("role", role);
+        cv.put("username", username);
+        cv.put("password_hash", passwordHash);
+        cv.put("name", name);
+        cv.put("phone", phone);
+        cv.put("email", email);
+        cv.put("default_address", address);
+        cv.put("wallet_balance", balance);
+        cv.put("rating", rating);
+        cv.put("total_orders", totalOrders);
+        cv.put("approval_status", "APPROVED");
+        db.insert("users", null, cv);
     }
 
     private void insertUser(SQLiteDatabase db, String role, String name, String phone, String email,
@@ -437,20 +469,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     public User getUser(int userId) {
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery("SELECT * FROM users WHERE id = ?", new String[]{String.valueOf(userId)});
-        User user = null;
-        if (c.moveToFirst()) {
-            user = new User(
-                    c.getInt(c.getColumnIndexOrThrow("id")),
-                    c.getString(c.getColumnIndexOrThrow("role")),
-                    c.getString(c.getColumnIndexOrThrow("name")),
-                    c.getString(c.getColumnIndexOrThrow("phone")),
-                    c.getString(c.getColumnIndexOrThrow("email")),
-                    c.getString(c.getColumnIndexOrThrow("default_address")),
-                    c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
-                    c.getDouble(c.getColumnIndexOrThrow("rating")),
-                    c.getInt(c.getColumnIndexOrThrow("total_orders"))
-            );
-        }
+        User user = c.moveToFirst() ? userFromCursor(c) : null;
         c.close();
         return user;
     }
@@ -461,26 +480,17 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         Cursor c = db.rawQuery(
                 "SELECT * FROM users WHERE role = ? ORDER BY id ASC LIMIT 1",
                 new String[]{role});
-        User user = null;
-        if (c.moveToFirst()) {
-            user = new User(
-                    c.getInt(c.getColumnIndexOrThrow("id")),
-                    c.getString(c.getColumnIndexOrThrow("role")),
-                    c.getString(c.getColumnIndexOrThrow("name")),
-                    c.getString(c.getColumnIndexOrThrow("phone")),
-                    c.getString(c.getColumnIndexOrThrow("email")),
-                    c.getString(c.getColumnIndexOrThrow("default_address")),
-                    c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
-                    c.getDouble(c.getColumnIndexOrThrow("rating")),
-                    c.getInt(c.getColumnIndexOrThrow("total_orders"))
-            );
-        }
+        User user = c.moveToFirst() ? userFromCursor(c) : null;
         c.close();
         return user;
     }
 
     /** Builds a User from the cursor at its current row (users.* columns). */
     private User userFromCursor(Cursor c) {
+        int uIdx = c.getColumnIndex("username");
+        int pIdx = c.getColumnIndex("password_hash");
+        String username = (uIdx >= 0 && !c.isNull(uIdx)) ? c.getString(uIdx) : "";
+        String passwordHash = (pIdx >= 0 && !c.isNull(pIdx)) ? c.getString(pIdx) : "";
         return new User(
                 c.getInt(c.getColumnIndexOrThrow("id")),
                 c.getString(c.getColumnIndexOrThrow("role")),
@@ -490,8 +500,24 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 c.getString(c.getColumnIndexOrThrow("default_address")),
                 c.getInt(c.getColumnIndexOrThrow("wallet_balance")),
                 c.getDouble(c.getColumnIndexOrThrow("rating")),
-                c.getInt(c.getColumnIndexOrThrow("total_orders"))
+                c.getInt(c.getColumnIndexOrThrow("total_orders")),
+                username,
+                passwordHash
         );
+    }
+
+    /** Seeded account whose username matches (case-insensitive, trimmed), or null. */
+    public User getUserByUsername(String username) {
+        if (username == null) return null;
+        String needle = username.trim();
+        if (needle.isEmpty()) return null;
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT * FROM users WHERE username = ? COLLATE NOCASE ORDER BY id ASC LIMIT 1",
+                new String[]{needle});
+        User user = c.moveToFirst() ? userFromCursor(c) : null;
+        c.close();
+        return user;
     }
 
     /** Seeded account whose email matches (case-insensitive, trimmed), or null. */
@@ -511,18 +537,31 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     /** Seeded account whose phone matches (digits only), or null. */
     public User getUserByPhone(String phone) {
         if (phone == null) return null;
-        String needle = phone.replaceAll("\\D", "");
-        if (needle.isEmpty()) return null;
+        String needle = normalizePhoneDigits(phone);
+        if (needle.length() < 8) return null;
+        String tail = needle.substring(Math.max(0, needle.length() - 9));
         SQLiteDatabase db = getReadableDatabase();
-        // So khớp theo chữ số, bỏ qua khoảng trắng/ký tự định dạng và mã quốc gia.
-        Cursor c = db.rawQuery(
-                "SELECT * FROM users WHERE " +
-                        "REPLACE(REPLACE(REPLACE(REPLACE(phone,' ',''),'-',''),'(',''),')','') " +
-                        "LIKE ? ORDER BY id ASC LIMIT 1",
-                new String[]{"%" + needle.substring(Math.max(0, needle.length() - 9)) + "%"});
-        User user = c.moveToFirst() ? userFromCursor(c) : null;
+        Cursor c = db.rawQuery("SELECT * FROM users ORDER BY id ASC", null);
+        User matched = null;
+        while (c.moveToNext()) {
+            String rowPhone = normalizePhoneDigits(c.getString(c.getColumnIndexOrThrow("phone")));
+            if (rowPhone.isEmpty()) continue;
+            if (rowPhone.equals(needle) || (tail.length() >= 9 && rowPhone.endsWith(tail))) {
+                matched = userFromCursor(c);
+                break;
+            }
+        }
         c.close();
-        return user;
+        return matched;
+    }
+
+    private static String normalizePhoneDigits(String phone) {
+        if (phone == null) return "";
+        String d = phone.replaceAll("\\D", "");
+        if (d.startsWith("84") && d.length() >= 11) {
+            d = "0" + d.substring(2);
+        }
+        return d;
     }
 
     public List<Shop> getAllShops() {
@@ -1546,5 +1585,250 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         addAdminLog("PARTNER", "Nhận hồ sơ " + ("SHIPPER".equals(role) ? "shipper" : "cửa hàng") + ": " + name,
                 existing != null ? "Gửi lại hồ sơ #" + id : "Hồ sơ mới #" + id);
         return id;
+    }
+
+    // ===================== TÀI KHOẢN THẬT, MẬT KHẨU & OTP =====================
+
+    public static final int OTP_VALID = 1;
+    public static final int OTP_INVALID = 0;
+    public static final int OTP_EXPIRED = -1;
+
+    private boolean authSchemaEnsured = false;
+
+    private void ensureAuthSchema(SQLiteDatabase db) {
+        if (authSchemaEnsured) return;
+        authSchemaEnsured = true;
+        try {
+            db.execSQL("ALTER TABLE users ADD COLUMN username TEXT");
+        } catch (Exception ignore) {
+        }
+        try {
+            db.execSQL("ALTER TABLE users ADD COLUMN password_hash TEXT");
+        } catch (Exception ignore) {
+        }
+        db.execSQL("CREATE TABLE IF NOT EXISTS otp_codes (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "target TEXT, " +
+                "channel TEXT, " +
+                "purpose TEXT, " +
+                "code TEXT, " +
+                "expires_at INTEGER, " +
+                "used INTEGER DEFAULT 0" +
+                ")");
+
+        backfillDefaultCredentials(db);
+        ensureTestUserDiepNguyen(db);
+    }
+
+    private void backfillDefaultCredentials(SQLiteDatabase db) {
+        String defaultPass = PasswordHasher.hash("123456");
+
+        Cursor c = db.rawQuery("SELECT id, email, username, password_hash FROM users", null);
+        while (c.moveToNext()) {
+            int id = c.getInt(0);
+            String email = c.getString(1);
+            String username = c.getString(2);
+            String passHash = c.getString(3);
+            if (username == null || username.trim().isEmpty()) {
+                String derived = deriveUsername(email, id);
+                ContentValues cv = new ContentValues();
+                cv.put("username", derived);
+                db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+            if (passHash == null || passHash.trim().isEmpty()) {
+                ContentValues cv = new ContentValues();
+                cv.put("password_hash", defaultPass);
+                db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+        }
+        c.close();
+    }
+
+    private static String deriveUsername(String email, int id) {
+        if (email != null && email.contains("@")) {
+            String prefix = email.substring(0, email.indexOf('@')).replaceAll("[^a-zA-Z0-9._]", "");
+            if (!prefix.isEmpty()) return prefix.toLowerCase(Locale.ROOT);
+        }
+        return "user" + id;
+    }
+
+    private void ensureTestUserDiepNguyen(SQLiteDatabase db) {
+        Cursor c = db.rawQuery(
+                "SELECT id, password_hash FROM users WHERE username = 'diepnguyen' COLLATE NOCASE OR email = 'thanhdiepcom0@gmail.com' COLLATE NOCASE LIMIT 1",
+                null);
+        if (c.moveToFirst()) {
+            int id = c.getInt(0);
+            String existingHash = c.getString(1);
+            c.close();
+            if (existingHash == null || existingHash.trim().isEmpty()) {
+                ContentValues cv = new ContentValues();
+                cv.put("username", "diepnguyen");
+                cv.put("password_hash", PasswordHasher.hash("diepnguyen123"));
+                db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
+            }
+            return;
+        }
+        c.close();
+
+        ContentValues cv = new ContentValues();
+        cv.put("role", "CUSTOMER");
+        cv.put("username", "diepnguyen");
+        cv.put("password_hash", PasswordHasher.hash("diepnguyen123"));
+        cv.put("name", "Điệp Nguyễn");
+        cv.put("phone", "0384825881");
+        cv.put("email", "thanhdiepcom0@gmail.com");
+        cv.put("default_address", "613 Âu Cơ, P. 10, Tân Bình, TP.HCM");
+        cv.put("wallet_balance", 250000);
+        cv.put("rating", 5.0);
+        cv.put("total_orders", 0);
+        cv.put("approval_status", "APPROVED");
+        db.insert("users", null, cv);
+    }
+
+    /** Tìm tài khoản theo tên đăng nhập, email hoặc số điện thoại. */
+    public User getUserByLoginIdentifier(String identifier) {
+        if (identifier == null) return null;
+        String q = identifier.trim();
+        if (q.isEmpty()) return null;
+        User u = getUserByUsername(q);
+        if (u != null) return u;
+        u = getUserByEmail(q);
+        if (u != null) return u;
+        return getUserByPhone(q);
+    }
+
+    /** Xác thực đăng nhập bằng username/email/SĐT và mật khẩu thật. */
+    public User authenticate(String identifier, String rawPassword) {
+        if (rawPassword == null || rawPassword.isEmpty()) return null;
+        User user = getUserByLoginIdentifier(identifier);
+        if (user == null) return null;
+        return PasswordHasher.verify(rawPassword, user.passwordHash) ? user : null;
+    }
+
+    /**
+     * Đăng ký tài khoản mới. Trả về:
+     * >0: id user mới; -1: trùng username; -2: trùng email; -3: trùng SĐT.
+     */
+    public long registerUser(String username, String name, String phone, String email,
+                             String rawPassword, String role, String address) {
+        String cleanUsername = username == null ? "" : username.trim();
+        String cleanEmail = email == null ? "" : email.trim();
+        String cleanPhone = phone == null ? "" : phone.trim();
+        String normalizedRole = role == null || role.trim().isEmpty() ? "CUSTOMER" : role.trim().toUpperCase(Locale.ROOT);
+
+        if (!cleanUsername.isEmpty() && getUserByUsername(cleanUsername) != null) return -1;
+        if (!cleanEmail.isEmpty() && getUserByEmail(cleanEmail) != null) return -2;
+        if (!cleanPhone.isEmpty() && getUserByPhone(cleanPhone) != null) return -3;
+
+        SQLiteDatabase db = getWritableDatabase();
+        String approval = ("SHIPPER".equals(normalizedRole) || "SHOP".equals(normalizedRole))
+                ? "PENDING" : "APPROVED";
+
+        ContentValues cv = new ContentValues();
+        cv.put("role", normalizedRole);
+        cv.put("username", cleanUsername);
+        cv.put("password_hash", PasswordHasher.hash(rawPassword));
+        cv.put("name", name == null ? "" : name.trim());
+        cv.put("phone", cleanPhone);
+        cv.put("email", cleanEmail);
+        cv.put("default_address", address == null || address.trim().isEmpty()
+                ? "613 Âu Cơ, P. 10, Tân Bình, TP.HCM" : address.trim());
+        cv.put("wallet_balance", 0);
+        cv.put("rating", 5.0);
+        cv.put("total_orders", 0);
+        cv.put("approval_status", approval);
+
+        long id = db.insert("users", null, cv);
+        if (id > 0 && "PENDING".equals(approval)) {
+            User admin = getUserByRole("ADMIN");
+            if (admin != null) {
+                notifyUser(admin.id,
+                        "Hồ sơ " + ("SHIPPER".equals(normalizedRole) ? "shipper" : "cửa hàng") + " mới chờ duyệt",
+                        name + " · " + cleanPhone);
+            }
+            addAdminLog("PARTNER", "Đăng ký đối tác mới: " + name, "Tài khoản #" + id + " (" + normalizedRole + ")");
+        }
+        return id;
+    }
+
+    /** Cập nhật mật khẩu mới cho người dùng (và đồng bộ hồ sơ đối tác gắn cùng email nếu có). */
+    public boolean updatePassword(int userId, String newRawPassword) {
+        if (userId <= 0 || newRawPassword == null || newRawPassword.isEmpty()) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        String hash = PasswordHasher.hash(newRawPassword);
+        ContentValues cv = new ContentValues();
+        cv.put("password_hash", hash);
+        int updated = db.update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        User u = getUser(userId);
+        if (u != null && u.email != null && !u.email.trim().isEmpty()) {
+            db.update("users", cv, "email = ? COLLATE NOCASE", new String[]{u.email.trim()});
+        }
+        return updated > 0;
+    }
+
+    /** Sinh mã OTP 6 chữ số ngẫu nhiên có thời hạn ttlSeconds, lưu vào bảng otp_codes. */
+    public String createOtp(String target, String channel, String purpose, int ttlSeconds) {
+        String cleanTarget = normalizeOtpTarget(target);
+        String cleanPurpose = purpose == null ? "LOGIN" : purpose.trim().toUpperCase(Locale.ROOT);
+        String cleanChannel = channel == null ? "LOCAL" : channel.trim().toUpperCase(Locale.ROOT);
+        int codeNum = new SecureRandom().nextInt(900000) + 100000;
+        String code = String.valueOf(codeNum);
+        long expiresAt = System.currentTimeMillis() + (ttlSeconds * 1000L);
+
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues invalidate = new ContentValues();
+        invalidate.put("used", 1);
+        db.update("otp_codes", invalidate, "target = ? AND purpose = ? AND used = 0",
+                new String[]{cleanTarget, cleanPurpose});
+
+        ContentValues cv = new ContentValues();
+        cv.put("target", cleanTarget);
+        cv.put("channel", cleanChannel);
+        cv.put("purpose", cleanPurpose);
+        cv.put("code", code);
+        cv.put("expires_at", expiresAt);
+        cv.put("used", 0);
+        db.insert("otp_codes", null, cv);
+        return code;
+    }
+
+    /** Xác minh mã OTP. Trả về OTP_VALID (1), OTP_EXPIRED (-1), hoặc OTP_INVALID (0). */
+    public int verifyOtp(String target, String purpose, String code) {
+        String cleanTarget = normalizeOtpTarget(target);
+        String cleanPurpose = purpose == null ? "LOGIN" : purpose.trim().toUpperCase(Locale.ROOT);
+        String cleanCode = code == null ? "" : code.trim();
+        if (cleanTarget.isEmpty() || cleanCode.isEmpty()) return OTP_INVALID;
+
+        SQLiteDatabase db = getWritableDatabase();
+        Cursor c = db.rawQuery(
+                "SELECT id, code, expires_at FROM otp_codes WHERE target = ? AND purpose = ? AND used = 0 ORDER BY id DESC LIMIT 1",
+                new String[]{cleanTarget, cleanPurpose});
+        if (!c.moveToFirst()) {
+            c.close();
+            return OTP_INVALID;
+        }
+        int id = c.getInt(0);
+        String storedCode = c.getString(1);
+        long expiresAt = c.getLong(2);
+        c.close();
+
+        if (!cleanCode.equals(storedCode)) {
+            return OTP_INVALID;
+        }
+        if (System.currentTimeMillis() > expiresAt) {
+            return OTP_EXPIRED;
+        }
+        ContentValues cv = new ContentValues();
+        cv.put("used", 1);
+        db.update("otp_codes", cv, "id = ?", new String[]{String.valueOf(id)});
+        return OTP_VALID;
+    }
+
+    private static String normalizeOtpTarget(String target) {
+        if (target == null) return "";
+        String t = target.trim();
+        if (t.contains("@")) return t.toLowerCase(Locale.ROOT);
+        String d = normalizePhoneDigits(t);
+        return d.length() >= 8 ? d : t.toLowerCase(Locale.ROOT);
     }
 }

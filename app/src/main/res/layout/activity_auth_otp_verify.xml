@@ -71,6 +71,7 @@
                 android:text="Kiểm tra tin nhắn của bạn"
                 android:textColor="@color/text_primary" />
             <TextView
+                android:id="@+id/tvOtpTarget"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
@@ -78,7 +79,7 @@
                 android:textSize="14sp"
                 android:lineSpacingExtra="2dp"
                 android:includeFontPadding="false"
-                android:text="Nhập mã gồm 6 chữ số đã gửi tới +84 90 ••• 4567"
+                android:text="Nhập mã gồm 6 chữ số đã gửi tới tài khoản của bạn"
                 android:textColor="@color/text_tertiary" />
 
             <!-- Ô nhập mã OTP -->
@@ -91,7 +92,7 @@
                 android:background="@drawable/bg_input_field"
                 android:inputType="number"
                 android:maxLength="6"
-                android:text="284519"
+                android:hint="••••••"
                 android:letterSpacing="0.6"
                 android:fontFamily="@font/inter_bold"
                 android:textSize="26sp"
@@ -120,9 +121,11 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="16dp">
                 <TextView
+                    android:id="@+id/tvResendTimer"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:padding="4dp"
                     android:fontFamily="@font/inter_regular"
                     android:textSize="13sp"
                     android:includeFontPadding="false"
@@ -136,7 +139,7 @@
                     android:fontFamily="@font/inter_semibold"
                     android:textSize="13sp"
                     android:includeFontPadding="false"
-                    android:text="Đổi số điện thoại"
+                    android:text="Đổi số / email"
                     android:textColor="@color/brand_800" />
             </LinearLayout>
 

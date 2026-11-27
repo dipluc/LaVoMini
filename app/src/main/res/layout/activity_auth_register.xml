@@ -85,26 +85,48 @@
                 android:id="@+id/oNhapHoVaTen"
                 style="@style/LoginField"
                 android:inputType="textPersonName"
-                android:text="Nguyễn Minh Anh"
+                android:hint="Nguyễn Minh Anh"
                 android:autofillHints="name" />
 
-            <TextView style="@style/FieldLabel" android:text="Email (không bắt buộc)" android:layout_marginTop="14dp" />
+            <TextView style="@style/FieldLabel" android:text="Tên đăng nhập" android:layout_marginTop="14dp" />
+            <EditText
+                android:id="@+id/oNhapTenDangNhap"
+                style="@style/LoginField"
+                android:inputType="text"
+                android:hint="vd: diepnguyen"
+                android:autofillHints="username" />
+
+            <TextView style="@style/FieldLabel" android:text="Email" android:layout_marginTop="14dp" />
             <EditText
                 android:id="@+id/oNhapEmailKhongBatBuoc"
                 style="@style/LoginField"
                 android:inputType="textEmailAddress"
                 android:hint="ban@example.com"
-                android:text="minhanh@example.com"
                 android:autofillHints="emailAddress" />
 
-            <TextView style="@style/FieldLabel" android:text="Số điện thoại đã xác thực" android:layout_marginTop="14dp" />
+            <TextView style="@style/FieldLabel" android:text="Số điện thoại" android:layout_marginTop="14dp" />
             <EditText
                 android:id="@+id/oNhapSoDienThoaiDaXacThuc"
                 style="@style/LoginField"
                 android:inputType="phone"
-                android:text="090 123 4567"
-                android:enabled="false"
-                android:textColor="@color/text_tertiary" />
+                android:hint="0384 825 881"
+                android:autofillHints="phoneNumber" />
+
+            <TextView style="@style/FieldLabel" android:text="Mật khẩu" android:layout_marginTop="14dp" />
+            <EditText
+                android:id="@+id/oNhapMatKhau"
+                style="@style/LoginField"
+                android:inputType="textPassword"
+                android:hint="Tối thiểu 6 ký tự"
+                android:autofillHints="newPassword" />
+
+            <TextView style="@style/FieldLabel" android:text="Nhập lại mật khẩu" android:layout_marginTop="14dp" />
+            <EditText
+                android:id="@+id/oNhapNhapLaiMatKhau"
+                style="@style/LoginField"
+                android:inputType="textPassword"
+                android:hint="Nhập lại mật khẩu"
+                android:autofillHints="newPassword" />
 
             <TextView
                 android:layout_width="match_parent"

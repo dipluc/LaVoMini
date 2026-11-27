@@ -1,5 +1,6 @@
 package com.example.myapplication.feature.auth;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -11,17 +12,21 @@ import com.example.myapplication.R;
 import com.example.myapplication.core.database.AppDatabaseHelper;
 import com.example.myapplication.core.database.User;
 import com.example.myapplication.core.navigation.Flow;
+import com.example.myapplication.core.security.OtpDispatcher;
+import com.example.myapplication.core.security.PasswordHasher;
 import com.example.myapplication.core.session.SessionManager;
 
 /**
- * Đăng nhập.
+ * AUTH01 · Đăng nhập.
  *
- * <p>Đăng nhập chạy trên dữ liệu thật trong SQLite: nhập email (hoặc số điện
- * thoại) trùng với một tài khoản đã seed là vào thẳng dashboard đúng vai trò,
- * không cần mật khẩu hay OTP. Bỏ trống thì vào bằng tài khoản khách hàng mẫu.
- * Hàng chip "demo" vẫn cho vào nhanh từng vai trò.
+ * <p>Hỗ trợ đăng nhập thật bằng:
+ * 1) Tên đăng nhập / Email / SĐT + Mật khẩu (kiểm tra hash trong SQLite).
+ * 2) Số điện thoại + mã OTP 6 chữ số (AUTH02).
+ * 3) Hàng chip "Trải nghiệm nhanh theo vai trò" giữ lại để kiểm thử nhanh 5 vai trò.
  */
 public class Auth01Activity extends AppCompatActivity {
+
+    private int failedPasswordAttempts = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,12 +35,23 @@ public class Auth01Activity extends AppCompatActivity {
 
         Flow.bindCommon(this);
 
-        bind(R.id.dangNhapBangEmail, v -> loginByEmail());
-        bind(R.id.tiepTucVoiSoDienThoai, v -> loginByPhone());
-        bind(R.id.quenMatKhau, v -> Flow.openScreen(this, "AUTH04"));
+        String prefill = getIntent().getStringExtra("prefill_identifier");
+        if (prefill != null && !prefill.trim().isEmpty()) {
+            EditText etEmail = findViewById(R.id.oNhapEmail);
+            if (etEmail != null) etEmail.setText(prefill.trim());
+        }
+
+        bind(R.id.dangNhapBangEmail, v -> loginWithCredentials());
+        bind(R.id.tiepTucVoiSoDienThoai, v -> loginByPhoneOtp());
+        bind(R.id.quenMatKhau, v -> {
+            Intent i = new Intent(this, Auth04Activity.class);
+            String typed = textOf(R.id.oNhapEmail);
+            if (!typed.isEmpty()) i.putExtra("prefill_identifier", typed);
+            startActivity(i);
+        });
         bind(R.id.chuaCoTaiKhoanDangKy, v -> Flow.openScreen(this, "AUTH03"));
 
-        // Chip chọn vai trò trải nghiệm (demo).
+        // Chip chọn vai trò trải nghiệm nhanh (demo / kiểm thử).
         bind(R.id.roleKhach, v -> loginAs("CUSTOMER"));
         bind(R.id.roleShipper, v -> loginAs("SHIPPER"));
         bind(R.id.roleShop, v -> loginAs("SHOP"));
@@ -53,82 +69,147 @@ public class Auth01Activity extends AppCompatActivity {
         return (v instanceof EditText) ? ((EditText) v).getText().toString().trim() : "";
     }
 
-    /** Đăng nhập bằng email: tra SQLite, không cần mật khẩu/OTP. */
-    private void loginByEmail() {
-        String email = textOf(R.id.oNhapEmail);
-        User user = AppDatabaseHelper.getInstance(this).getUserByEmail(email);
-        if (user == null && !email.isEmpty()) {
-            Toast.makeText(this, "Email chưa đăng ký. Thử email khác nhé.", Toast.LENGTH_SHORT).show();
+    /** Đăng nhập thật bằng tên đăng nhập / email + mật khẩu. */
+    private void loginWithCredentials() {
+        EditText etId = findViewById(R.id.oNhapEmail);
+        EditText etPass = findViewById(R.id.oNhapMatKhau);
+        String identifier = textOf(R.id.oNhapEmail);
+        String password = etPass != null ? etPass.getText().toString() : "";
+
+        if (identifier.isEmpty()) {
+            if (etId != null) {
+                etId.setError("Nhập tên đăng nhập hoặc email");
+                etId.requestFocus();
+            }
             return;
         }
-        signIn(user, "CUSTOMER");
+        if (password.isEmpty()) {
+            if (etPass != null) {
+                etPass.setError("Nhập mật khẩu");
+                etPass.requestFocus();
+            }
+            return;
+        }
+
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        User user = db.getUserByLoginIdentifier(identifier);
+        if (user == null) {
+            Toast.makeText(this, "Tài khoản chưa tồn tại. Kiểm tra lại hoặc bấm Đăng ký.", Toast.LENGTH_SHORT).show();
+            if (etId != null) etId.setError("Không tìm thấy tài khoản");
+            return;
+        }
+
+        if (!PasswordHasher.verify(password, user.passwordHash)) {
+            failedPasswordAttempts++;
+            if (failedPasswordAttempts >= 2) {
+                Intent fail = new Intent(this, Auth07Activity.class);
+                fail.putExtra("identifier", identifier);
+                startActivity(fail);
+            } else {
+                if (etPass != null) {
+                    etPass.setError("Mật khẩu không đúng");
+                    etPass.requestFocus();
+                }
+                Toast.makeText(this, "Mật khẩu chưa đúng. Thử lại hoặc chọn Quên mật khẩu?", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
+
+        failedPasswordAttempts = 0;
+        signIn(user, user.role);
     }
 
-    /** Đăng nhập bằng số điện thoại: tra SQLite, bỏ qua bước OTP. */
-    private void loginByPhone() {
+    /** Đăng nhập bằng số điện thoại: tạo và gửi mã OTP thật rồi chuyển sang AUTH02. */
+    private void loginByPhoneOtp() {
+        EditText etPhone = findViewById(R.id.oNhapSoDienThoai);
         String phone = textOf(R.id.oNhapSoDienThoai);
-        User user = AppDatabaseHelper.getInstance(this).getUserByPhone(phone);
-        if (user == null && !phone.isEmpty()) {
-            Toast.makeText(this, "Số điện thoại chưa đăng ký. Thử số khác nhé.", Toast.LENGTH_SHORT).show();
+        if (phone.isEmpty()) {
+            if (etPhone != null) {
+                etPhone.setError("Nhập số điện thoại đã đăng ký");
+                etPhone.requestFocus();
+            }
             return;
         }
-        signIn(user, "CUSTOMER");
+
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        User user = db.getUserByPhone(phone);
+        if (user == null) {
+            Toast.makeText(this, "Số điện thoại chưa đăng ký. Bấm Đăng ký để tạo tài khoản.", Toast.LENGTH_SHORT).show();
+            if (etPhone != null) etPhone.setError("Số điện thoại chưa đăng ký");
+            return;
+        }
+
+        String st = db.getApprovalStatus(user.id);
+        if ("LOCKED".equals(st) || "DELETED".equals(st)) {
+            Toast.makeText(this,
+                    "LOCKED".equals(st) ? "Tài khoản đang bị tạm khóa. Liên hệ hỗ trợ." : "Tài khoản đã bị xóa.",
+                    Toast.LENGTH_LONG).show();
+            if ("LOCKED".equals(st)) Flow.openScreen(this, "AUTH08");
+            return;
+        }
+
+        OtpDispatcher.sendOtp(this, user.phone, "PHONE", "LOGIN", user.id, res -> {
+            Toast.makeText(this, res.statusMessage, Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, Auth02Activity.class);
+            intent.putExtra("target", user.phone);
+            intent.putExtra("channel", "PHONE");
+            intent.putExtra("purpose", "LOGIN");
+            intent.putExtra("user_id", user.id);
+            startActivity(intent);
+        });
     }
 
-    /** Vào nhanh theo vai trò bằng tài khoản seed đầu tiên của vai trò đó. */
+    /** Vào nhanh theo vai trò bằng tài khoản seed đầu tiên của vai trò đó (giữ để kiểm thử). */
     private void loginAs(String role) {
         User user = AppDatabaseHelper.getInstance(this).getUserByRole(role);
         signIn(user, role);
     }
 
-    /**
-     * Lưu phiên và mở đúng dashboard. Nếu không tìm thấy tài khoản khớp thì
-     * dùng tài khoản khách hàng mẫu để vẫn vào được app.
-     */
-    private void signIn(User user, String fallbackRole) {
+    /** Lưu phiên và mở đúng dashboard theo vai trò. */
+    public static void completeSignIn(AppCompatActivity activity, User user, String fallbackRole) {
         if (user == null) {
-            user = AppDatabaseHelper.getInstance(this).getUserByRole(fallbackRole);
+            user = AppDatabaseHelper.getInstance(activity).getUserByRole(fallbackRole);
         }
         String role = (user != null && user.role != null) ? user.role : fallbackRole;
         if (user != null) {
-            SessionManager.setUserId(this, user.id);
-            Toast.makeText(this, "Xin chào " + user.name, Toast.LENGTH_SHORT).show();
-        }
-        SessionManager.setRole(this, role);
-
-        // Tài khoản bị Admin khóa / xóa (AD04) → không cho vào.
-        if (user != null) {
-            String st = AppDatabaseHelper.getInstance(this).getApprovalStatus(user.id);
+            String st = AppDatabaseHelper.getInstance(activity).getApprovalStatus(user.id);
             if ("LOCKED".equals(st) || "DELETED".equals(st)) {
-                Toast.makeText(this,
+                Toast.makeText(activity,
                         "LOCKED".equals(st) ? "Tài khoản đang bị tạm khóa. Liên hệ hỗ trợ." : "Tài khoản đã bị xóa.",
                         Toast.LENGTH_LONG).show();
-                SessionManager.setUserId(this, -1);
+                SessionManager.setUserId(activity, -1);
+                if ("LOCKED".equals(st)) Flow.openScreen(activity, "AUTH08");
                 return;
             }
+            SessionManager.setUserId(activity, user.id);
+            Toast.makeText(activity, "Xin chào " + user.name, Toast.LENGTH_SHORT).show();
         }
+        SessionManager.setRole(activity, role);
 
         // Đối tác (shipper/shop) chưa được duyệt → vào màn chờ duyệt, không vào dashboard.
         if (user != null && ("SHIPPER".equals(role) || "SHOP".equals(role))) {
-            String approval = AppDatabaseHelper.getInstance(this).getApprovalStatus(user.id);
+            String approval = AppDatabaseHelper.getInstance(activity).getApprovalStatus(user.id);
             if (!"APPROVED".equals(approval)) {
-                Toast.makeText(this,
+                Toast.makeText(activity,
                         "REJECTED".equals(approval)
                                 ? "Hồ sơ đối tác đã bị từ chối"
                                 : "Hồ sơ đang chờ admin duyệt",
                         Toast.LENGTH_SHORT).show();
-                Flow.openScreen(this, "SHIPPER".equals(role) ? "SP02" : "SHOP11");
+                Flow.openScreen(activity, "SHIPPER".equals(role) ? "SP02" : "SHOP11");
                 return;
             }
         }
 
-        // Màn hạ cánh theo vai trò PHẢI khớp với Flow.openRole() — giữ một nguồn duy nhất.
         switch (role) {
-            case "SHIPPER": Flow.openScreen(this, "SP03"); break;   // Trang chủ shipper
-            case "SHOP":    Flow.openScreen(this, "SHOP02"); break; // Tổng quan cửa hàng
-            case "STAFF":   Flow.openScreen(this, "NV01"); break;   // Hàng đợi công việc
-            case "ADMIN":   Flow.openScreen(this, "AD01"); break;   // Tổng quan quản trị
-            default:         Flow.openHome(this);                   // Khách hàng
+            case "SHIPPER": Flow.openScreen(activity, "SP03"); break;
+            case "SHOP":    Flow.openScreen(activity, "SHOP02"); break;
+            case "STAFF":   Flow.openScreen(activity, "NV01"); break;
+            case "ADMIN":   Flow.openScreen(activity, "AD01"); break;
+            default:        Flow.openHome(activity);
         }
+    }
+
+    private void signIn(User user, String fallbackRole) {
+        completeSignIn(this, user, fallbackRole);
     }
 }

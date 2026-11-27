@@ -117,7 +117,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
                 </TextView>
-                <TextView
+                <EditText
                     android:id="@+id/oNhapEmail"
                     android:layout_width="358dp"
                     android:layout_height="50dp"
@@ -126,13 +126,16 @@
                     android:textSize="14sp"
                     android:letterSpacing="0"
                     android:includeFontPadding="false"
-                    android:text="minhanh@example.com"
-                    android:textColor="@color/text_tertiary"
+                    android:inputType="textEmailAddress"
+                    android:maxLines="1"
+                    android:hint="diepnguyen hoặc ban@example.com"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_tertiary"
+                    android:autofillHints="username"
                     android:background="@drawable/bg_white_r0"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginTop="23dp">
-                </TextView>
+                    android:layout_marginTop="23dp" />
             </androidx.constraintlayout.widget.ConstraintLayout>
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/matKhau"
@@ -156,7 +159,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent">
                 </TextView>
-                <TextView
+                <EditText
                     android:id="@+id/oNhapMatKhau"
                     android:layout_width="358dp"
                     android:layout_height="50dp"
@@ -165,13 +168,16 @@
                     android:textSize="14sp"
                     android:letterSpacing="0"
                     android:includeFontPadding="false"
-                    android:text="••••••••    Hiện"
-                    android:textColor="@color/text_tertiary"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:hint="Nhập lại mật khẩu"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_tertiary"
+                    android:autofillHints="password"
                     android:background="@drawable/bg_white_r0"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginTop="23dp">
-                </TextView>
+                    android:layout_marginTop="23dp" />
             </androidx.constraintlayout.widget.ConstraintLayout>
             <TextView
                 android:id="@+id/quenMatKhau"

@@ -86,14 +86,14 @@
                 android:id="@+id/oNhapSoDienThoai"
                 style="@style/LoginField"
                 android:inputType="phone"
-                android:text="0912 345 678"
+                android:hint="0384 825 881"
                 android:autofillHints="phoneNumber" />
 
             <TextView
                 android:id="@+id/tiepTucVoiSoDienThoai"
                 style="@style/PrimaryButton"
                 android:layout_marginTop="14dp"
-                android:text="Tiếp tục với số điện thoại" />
+                android:text="Tiếp tục với số điện thoại (OTP)" />
 
             <!-- Phân cách -->
             <LinearLayout
@@ -110,20 +110,20 @@
                     android:paddingStart="12dp" android:paddingEnd="12dp"
                     android:fontFamily="@font/inter_medium"
                     android:textSize="12sp"
-                    android:text="Hoặc đăng nhập bằng email"
+                    android:text="Hoặc đăng nhập bằng tài khoản"
                     android:textColor="@color/text_tertiary" />
                 <View android:layout_width="0dp" android:layout_height="1dp"
                     android:layout_weight="1" android:background="@color/surface_border" />
             </LinearLayout>
 
-            <!-- Email -->
-            <TextView style="@style/FieldLabel" android:text="Email" android:layout_marginTop="16dp" />
+            <!-- Tên đăng nhập hoặc Email -->
+            <TextView style="@style/FieldLabel" android:text="Tên đăng nhập hoặc Email" android:layout_marginTop="16dp" />
             <EditText
                 android:id="@+id/oNhapEmail"
                 style="@style/LoginField"
                 android:inputType="textEmailAddress"
-                android:hint="ban@example.com"
-                android:autofillHints="emailAddress" />
+                android:hint="diepnguyen hoặc ban@example.com"
+                android:autofillHints="username" />
 
             <!-- Mật khẩu -->
             <TextView style="@style/FieldLabel" android:text="Mật khẩu" android:layout_marginTop="14dp" />
