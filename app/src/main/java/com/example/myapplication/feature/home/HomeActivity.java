@@ -31,8 +31,8 @@ import java.util.Locale;
 public class HomeActivity extends AppCompatActivity {
 
     private static final String PREF_ADDRESSES = "giathub_addresses";
-    private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-    private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+    private static final String DEFAULT_HOME_ADDR = "";
+    private static final String DEFAULT_WORK_ADDR = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,10 +55,21 @@ public class HomeActivity extends AppCompatActivity {
 
     private void refreshDynamicHomeData() {
         int userId = SessionManager.ensureCustomerSession(this);
+        clearGeneratedAddress(userId);
         refreshHeaderState(userId);
         refreshFilterChipVisuals();
         setupShopCards();
         refreshActiveOrder(userId);
+    }
+
+    private void clearGeneratedAddress(int userId) {
+        SharedPreferences p = getSharedPreferences(PREF_ADDRESSES, MODE_PRIVATE);
+        User user = AppDatabaseHelper.getInstance(this).getUser(userId);
+        if (user != null && !"diepnguyen".equalsIgnoreCase(user.username)
+                && "613 Âu Cơ, P. 10, Tân Bình, TP.HCM".equals(user.defaultAddress)
+                && !p.contains("home_addr_" + userId)) {
+            AppDatabaseHelper.getInstance(this).updateUserDefaultAddress(userId, "");
+        }
     }
 
     private void refreshHeaderState(int userId) {
@@ -83,7 +94,7 @@ public class HomeActivity extends AppCompatActivity {
         String activeAddr = resolveActiveAddress(userId, db);
         TextView addressText = findViewById(R.id.addressText);
         if (addressText != null) {
-            addressText.setText("Lấy đồ tại: " + shortenAddress(activeAddr));
+            addressText.setText(activeAddr.trim().isEmpty() ? "Chọn địa chỉ lấy đồ" : "Lấy đồ tại: " + shortenAddress(activeAddr));
         }
 
         TextView brandLocation = findViewById(R.id.brandLocation);
@@ -116,7 +127,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private String shortenAddress(String full) {
-        if (full == null || full.trim().isEmpty()) return "12 Nguyễn Gia Trí";
+        if (full == null || full.trim().isEmpty()) return "Chưa có địa chỉ";
         int comma = full.indexOf(',');
         return comma > 0 ? full.substring(0, comma).trim() : full.trim();
     }
@@ -149,15 +160,18 @@ public class HomeActivity extends AppCompatActivity {
 
         List<XanhModalSheet.OptionItem> items = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
-        int selectedIdx = 0;
+        int selectedIdx = -1;
 
+        if (!homeAddr.trim().isEmpty()) {
+        if ("HOME".equals(defaultKey)) selectedIdx = items.size();
         items.add(new XanhModalSheet.OptionItem(
                 R.drawable.ic_address_home,
                 "Nhà · " + shortenAddress(homeAddr),
                 homeAddr));
         actions.add(() -> selectSavedAddress(userId, "HOME", homeAddr, homeAddr));
+        }
 
-        if (!workDeleted) {
+        if (!workDeleted && !workAddr.trim().isEmpty()) {
             if ("WORK".equals(defaultKey)) selectedIdx = items.size();
             items.add(new XanhModalSheet.OptionItem(
                     R.drawable.ic_address_work,
@@ -178,8 +192,8 @@ public class HomeActivity extends AppCompatActivity {
         items.add(new XanhModalSheet.OptionItem(
                 R.drawable.ic_account_address,
                 "Chọn vị trí trên bản đồ Lavo Mini",
-                "Định vị GPS trực tiếp & đặt giao nhận xe điện"));
-        actions.add(() -> Flow.openScreen(this, "XANH_MAP"));
+                "Ghim và lưu địa chỉ lấy, trả đồ"));
+        actions.add(() -> Flow.openScreen(this, "KH07"));
 
         items.add(new XanhModalSheet.OptionItem(
                 R.drawable.ic_account_address,

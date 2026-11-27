@@ -28,8 +28,8 @@ import java.util.List;
 public class Kh06Activity extends AppCompatActivity {
 
     private static final String PREF_ADDRESSES = "giathub_addresses";
-    private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-    private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+    private static final String DEFAULT_HOME_ADDR = "";
+    private static final String DEFAULT_WORK_ADDR = "";
 
     private int activeUserId;
     private String contactSummary = "Nguyễn Minh Anh · 0912 345 678";
@@ -82,8 +82,8 @@ public class Kh06Activity extends AppCompatActivity {
         String workAddr = p.getString("work_addr_" + activeUserId, DEFAULT_WORK_ADDR);
         String fallbackHome = homeAddr.equalsIgnoreCase(workAddr) ? DEFAULT_HOME_ADDR : homeAddr;
         String savedHome = p.getString("home_addr_" + activeUserId, fallbackHome);
-        String homeNote = p.getString("home_note_" + activeUserId, "Hẻm xe hơi, gọi khi tới");
-        String workNote = p.getString("work_note_" + activeUserId, "Gửi lễ tân sảnh B");
+        String homeNote = p.getString("home_note_" + activeUserId, "Không có ghi chú");
+        String workNote = p.getString("work_note_" + activeUserId, "Không có ghi chú");
         boolean workDeleted = p.getBoolean("work_deleted_" + activeUserId, false);
         String customLabel = p.getString("custom_label_" + activeUserId, "");
         String customAddr = p.getString("custom_addr_" + activeUserId, "");
@@ -104,6 +104,8 @@ public class Kh06Activity extends AppCompatActivity {
         TextView badgeHome = findViewById(R.id.macDinh);
         View btnSetDefaultHome = findViewById(R.id.btnSetDefaultHome);
 
+        View homeCard = findViewById(R.id.nhaDiaChiMacDinh);
+        if (homeCard != null) homeCard.setVisibility(savedHome.trim().isEmpty() ? View.GONE : View.VISIBLE);
         if (tvHomeAddr != null) tvHomeAddr.setText(savedHome);
         if (tvHomeContact != null) tvHomeContact.setText(contactSummary + " · " + homeNote);
 
@@ -113,8 +115,8 @@ public class Kh06Activity extends AppCompatActivity {
 
         View workCard = findViewById(R.id.congTy);
         View btnRestoreWork = findViewById(R.id.btnRestoreWork);
-        if (workCard != null) workCard.setVisibility(workDeleted ? View.GONE : View.VISIBLE);
-        if (btnRestoreWork != null) btnRestoreWork.setVisibility(workDeleted ? View.VISIBLE : View.GONE);
+        if (workCard != null) workCard.setVisibility(workDeleted || workAddr.trim().isEmpty() ? View.GONE : View.VISIBLE);
+        if (btnRestoreWork != null) btnRestoreWork.setVisibility(workDeleted && !workAddr.trim().isEmpty() ? View.VISIBLE : View.GONE);
 
         TextView tvWorkAddr = findViewById(R.id.tvWorkAddress);
         TextView tvWorkContact = findViewById(R.id.tvWorkContact);
@@ -262,7 +264,7 @@ public class Kh06Activity extends AppCompatActivity {
                 : p.getString("work_addr_" + activeUserId, DEFAULT_WORK_ADDR);
         String currentNote = isHome
                 ? p.getString("home_note_" + activeUserId, "Hẻm xe hơi, gọi khi tới")
-                : p.getString("work_note_" + activeUserId, "Gửi lễ tân sảnh B");
+                : p.getString("work_note_" + activeUserId, "Không có ghi chú");
 
         List<XanhModalSheet.FormField> fields = Arrays.asList(
                 new XanhModalSheet.FormField(

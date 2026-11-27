@@ -18,7 +18,7 @@ public final class CheckoutState {
     private CheckoutState() {}
 
     public static CheckoutState load(Context context) {
-        SharedPreferences p = context.getSharedPreferences(PREF, Context.MODE_PRIVATE);
+        SharedPreferences p = context.getSharedPreferences(PREF + "_" + SessionManager.ensureCustomerSession(context), Context.MODE_PRIVATE);
         CheckoutState s = new CheckoutState();
         s.pickupByShipper = p.getBoolean("pickup_shipper", true);
         s.deliveryByShipper = p.getBoolean("delivery_shipper", true);
@@ -33,7 +33,7 @@ public final class CheckoutState {
     }
 
     public void save(Context context) {
-        context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
+        context.getSharedPreferences(PREF + "_" + SessionManager.ensureCustomerSession(context), Context.MODE_PRIVATE).edit()
                 .putBoolean("pickup_shipper", pickupByShipper)
                 .putBoolean("delivery_shipper", deliveryByShipper)
                 .putBoolean("return_to_pickup", returnToPickup)

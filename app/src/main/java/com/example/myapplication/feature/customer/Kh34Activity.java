@@ -55,8 +55,8 @@ public class Kh34Activity extends AppCompatActivity {
         User user = AppDatabaseHelper.getInstance(this).getUser(userId);
         homeAddress = addresses.getString("home_addr_" + userId,
                 user != null && user.defaultAddress != null && !user.defaultAddress.trim().isEmpty()
-                        ? user.defaultAddress : "12 Nguyễn Gia Trí, Bình Thạnh");
-        workAddress = addresses.getString("work_addr_" + userId, "720A Điện Biên Phủ, Bình Thạnh");
+                        ? user.defaultAddress : "");
+        workAddress = addresses.getString("work_addr_" + userId, "");
         state = CheckoutState.load(this);
         if (state.pickupAddress.isEmpty()) state.pickupAddress = homeAddress;
         if (state.deliveryAddress.isEmpty()) state.deliveryAddress = workAddress;
@@ -118,6 +118,12 @@ public class Kh34Activity extends AppCompatActivity {
         }
 
         findViewById(R.id.tiepTucChonLich).setOnClickListener(v -> {
+            if ((state.pickupByShipper && state.pickupAddress.trim().isEmpty())
+                    || (state.deliveryByShipper && state.resolvedReturnAddress().trim().isEmpty())) {
+                Toast.makeText(this, "Vui lòng thêm địa chỉ giao nhận", Toast.LENGTH_SHORT).show();
+                Flow.openScreen(this, "KH06");
+                return;
+            }
             if (state.pickupSlot < 0 || state.returnSlot < 0
                     || !validPickup(state.pickupDay, state.pickupSlot)
                     || !validReturn(state.returnDay, state.returnSlot)) {
@@ -137,6 +143,11 @@ public class Kh34Activity extends AppCompatActivity {
     }
 
     private void chooseAddress(boolean pickup) {
+        if (homeAddress.trim().isEmpty() && workAddress.trim().isEmpty()) {
+            Toast.makeText(this, "Vui lòng thêm địa chỉ", Toast.LENGTH_SHORT).show();
+            Flow.openScreen(this, "KH06");
+            return;
+        }
         String[] options = pickup
                 ? new String[]{"Nhà · " + homeAddress, "Công ty · " + workAddress}
                 : new String[]{"Trả cùng nơi lấy", "Nhà · " + homeAddress, "Công ty · " + workAddress};
@@ -260,6 +271,7 @@ public class Kh34Activity extends AppCompatActivity {
     }
 
     private String label(String address) {
+        if (address == null || address.trim().isEmpty()) return "Chưa chọn địa chỉ";
         String prefix = address.equals(homeAddress) ? "Nhà" : address.equals(workAddress) ? "Công ty" : "Địa chỉ";
         return prefix + " · " + address;
     }

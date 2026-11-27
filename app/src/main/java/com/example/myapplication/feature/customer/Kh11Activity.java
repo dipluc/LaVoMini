@@ -139,7 +139,9 @@ public class Kh11Activity extends AppCompatActivity {
         for (int i = 0; i < cards.length; i++) {
             View card = cards[i];
             if (card == null) continue;
-            if (tabIndex == 0) {
+            if (i >= loadedNotifications.size()) {
+                card.setVisibility(View.GONE);
+            } else if (tabIndex == 0) {
                 card.setVisibility(View.VISIBLE);
             } else {
                 String type = i < loadedNotifications.size()
@@ -178,8 +180,6 @@ public class Kh11Activity extends AppCompatActivity {
     private void loadNotificationsFromDatabase() {
         int userId = SessionManager.ensureCustomerSession(this);
         loadedNotifications = AppDatabaseHelper.getInstance(this).getNotificationsForUser(userId);
-        if (loadedNotifications.isEmpty()) return;
-
         bindAllCards();
         selectTab(currentTabIndex);
     }
@@ -203,9 +203,7 @@ public class Kh11Activity extends AppCompatActivity {
             ivIcon.setImageResource(iconRes);
         }
         if (tvTitle != null) tvTitle.setText(item.title);
-        if (tvDesc != null && item.content != null && !item.content.isEmpty()) {
-            tvDesc.setText(item.content);
-        }
+        if (tvDesc != null) tvDesc.setText(item.content == null ? "" : item.content);
 
         applyReadState(card, ivIcon, tvTitle, tvMeta, tvDesc, dot, item);
 

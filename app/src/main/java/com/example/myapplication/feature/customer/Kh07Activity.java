@@ -56,8 +56,8 @@ import java.util.Locale;
 public class Kh07Activity extends AppCompatActivity {
 
     private static final String PREF_ADDRESSES = "giathub_addresses";
-    private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-    private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+    private static final String DEFAULT_HOME_ADDR = "";
+    private static final String DEFAULT_WORK_ADDR = "";
     private static final GeoPoint DEFAULT_HOME_POINT = new GeoPoint(10.8031, 106.7147);
     private static final GeoPoint DEFAULT_WORK_POINT = new GeoPoint(10.7952, 106.7218);
 
@@ -98,6 +98,7 @@ public class Kh07Activity extends AppCompatActivity {
         loadInitialData();
         setupMap();
         setupInteractions();
+        if (!prefs().contains("home_lat_" + activeUserId) && !prefs().contains("work_lat_" + activeUserId)) requestGpsAndCenter();
     }
 
     private void bindViews() {
@@ -158,7 +159,7 @@ public class Kh07Activity extends AppCompatActivity {
         if ("WORK".equals(slot)) {
             if (etLabel != null) etLabel.setText("Công ty");
             if (etAddress != null) etAddress.setText(p.getString("work_addr_" + activeUserId, DEFAULT_WORK_ADDR));
-            if (etNote != null) etNote.setText(p.getString("work_note_" + activeUserId, "Gửi lễ tân sảnh B"));
+            if (etNote != null) etNote.setText(p.getString("work_note_" + activeUserId, ""));
             pinnedPoint = readSavedPoint("work", DEFAULT_WORK_POINT);
         } else if ("CUSTOM".equals(slot)) {
             String customLabel = p.getString("custom_label_" + activeUserId, "");
@@ -187,7 +188,7 @@ public class Kh07Activity extends AppCompatActivity {
             }
             if (etLabel != null) etLabel.setText("Nhà");
             if (etAddress != null) etAddress.setText(p.getString("home_addr_" + activeUserId, fallbackHome));
-            if (etNote != null) etNote.setText(p.getString("home_note_" + activeUserId, "Hẻm 12, cổng xanh. Gọi trước khi tới."));
+            if (etNote != null) etNote.setText(p.getString("home_note_" + activeUserId, ""));
             pinnedPoint = readSavedPoint("home", DEFAULT_HOME_POINT);
         }
 
@@ -396,18 +397,19 @@ public class Kh07Activity extends AppCompatActivity {
             }
 
             if (resolved == null || resolved.trim().isEmpty()) {
-                resolved = buildFallbackStreetAddress(point);
+                resolved = "";
             }
 
             String finalAddress = resolved;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
-                if (updateField && etAddress != null) {
+                if (distanceMeters(pinnedPoint, point) > 20) return;
+                if (updateField && etAddress != null && !finalAddress.isEmpty()) {
                     etAddress.setText(finalAddress);
                     etAddress.setError(null);
                 }
                 if (tvHintBanner != null) {
-                    tvHintBanner.setText("Vị trí ghim: " + finalAddress);
+                    tvHintBanner.setText(finalAddress.isEmpty() ? "Không xác định được địa chỉ. Hãy nhập địa chỉ chi tiết." : "Vị trí ghim: " + finalAddress);
                 }
             });
         }).start();
@@ -490,7 +492,7 @@ public class Kh07Activity extends AppCompatActivity {
             }
         } catch (Exception ignored) {
         }
-        movePinAndResolveAddress(DEFAULT_HOME_POINT, true);
+        Toast.makeText(this, "Không lấy được vị trí. Hãy bật GPS hoặc tự chọn trên bản đồ.", Toast.LENGTH_LONG).show();
     }
 
     private void savePinnedAddress() {

@@ -1733,8 +1733,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("name", name == null ? "" : name.trim());
         cv.put("phone", cleanPhone);
         cv.put("email", cleanEmail);
-        cv.put("default_address", address == null || address.trim().isEmpty()
-                ? "613 Âu Cơ, P. 10, Tân Bình, TP.HCM" : address.trim());
+        cv.put("default_address", address == null ? "" : address.trim());
         cv.put("wallet_balance", 0);
         cv.put("rating", 5.0);
         cv.put("total_orders", 0);
