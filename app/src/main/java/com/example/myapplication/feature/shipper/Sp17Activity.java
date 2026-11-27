@@ -2,15 +2,28 @@ package com.example.myapplication.feature.shipper;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.widget.NestedScrollView;
 
 import com.example.myapplication.R;
+import com.example.myapplication.core.database.AppDatabaseHelper;
+import com.example.myapplication.core.database.NotificationItem;
+import com.example.myapplication.core.database.Review;
+import com.example.myapplication.core.database.User;
 import com.example.myapplication.core.navigation.Flow;
+import com.example.myapplication.core.session.SessionManager;
 import com.example.myapplication.core.support.SupportDispatcher;
+import com.example.myapplication.core.ui.ReviewCardBinder;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * SP17 · Hồ sơ đối tác.
+ * Hiển thị thông tin thật, điểm sao trung bình cập nhật từ bảng reviews và các đánh giá khách gửi cho shipper.
  */
 public class Sp17Activity extends AppCompatActivity {
 
@@ -42,5 +55,71 @@ public class Sp17Activity extends AppCompatActivity {
         if (logout != null) {
             logout.setOnClickListener(v -> Flow.logout(this));
         }
+
+        View ratingRow = findViewById(R.id.danhGiaDoiTac);
+        if (ratingRow != null) {
+            ratingRow.setOnClickListener(v -> {
+                NestedScrollView scroll = findViewById(R.id.contentScroll);
+                View title = findViewById(R.id.danhGiaTuKhachHangTitle);
+                if (scroll != null && title != null) {
+                    scroll.smoothScrollTo(0, title.getTop());
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        bindProfileAndReviews();
+    }
+
+    private void bindProfileAndReviews() {
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        int userId = SessionManager.getUserId(this);
+        User me = db.getUser(userId);
+        if (me == null || !"SHIPPER".equalsIgnoreCase(me.role)) {
+            me = db.getUserByRole("SHIPPER");
+        }
+        if (me == null) return;
+
+        setText(R.id.tranQuocHuy, me.name);
+        setText(R.id.sp0018DoiTacGiaoNhan, String.format(Locale.US, "SP-%04d · Đối tác giao nhận", me.id));
+        if (me.phone != null && !me.phone.isEmpty()) setText(R.id.n0902345678, me.phone);
+        if (me.defaultAddress != null && !me.defaultAddress.isEmpty()) setText(R.id.binhThanh, me.defaultAddress);
+
+        int unread = 0;
+        for (NotificationItem n : db.getNotificationsForUser(me.id)) {
+            if (!n.isRead) unread++;
+        }
+        setText(R.id.n2TinMoi, unread > 0 ? unread + " tin mới  ›" : "Xem tất cả  ›");
+
+        List<Review> reviews = db.getReviewsForShipper(me.name);
+        TextView tvRating = findViewById(R.id.n49);
+        if (tvRating != null) {
+            double rating = me.rating > 0 ? me.rating : 5.0;
+            String label = !reviews.isEmpty()
+                    ? String.format(Locale.US, "★ %.1f (%d đánh giá)", rating, reviews.size()).replace('.', ',')
+                    : String.format(Locale.US, "★ %.1f (Chưa có lượt mới)", rating).replace('.', ',');
+            tvRating.setText(label);
+        }
+
+        LinearLayout container = findViewById(R.id.shipperReviewsContainer);
+        View emptyCard = findViewById(R.id.emptyShipperReviewsCard);
+        if (container == null) return;
+        container.removeAllViews();
+        if (reviews.isEmpty()) {
+            if (emptyCard != null) emptyCard.setVisibility(View.VISIBLE);
+            return;
+        }
+        if (emptyCard != null) emptyCard.setVisibility(View.GONE);
+        for (Review r : reviews) {
+            container.addView(ReviewCardBinder.inflateForShipper(this, container, r));
+        }
+    }
+
+    private void setText(int id, String value) {
+        TextView tv = findViewById(id);
+        if (tv != null && value != null) tv.setText(value);
     }
 }

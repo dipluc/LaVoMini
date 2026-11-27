@@ -54,5 +54,22 @@ public class Shop02Activity extends AppCompatActivity {
         Flow.bindScreen(this, R.id.donMoiGh23110049, "SHOP04");
         Flow.bindScreen(this, R.id.donMoiCanXacNhan, "SHOP03");
         Flow.bindScreen(this, R.id.doanhThuTienGiat, "SHOP09");
+        Flow.bindScreen(this, R.id.danhGiaCuaHangRow, "SHOP10");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        java.util.List<com.example.myapplication.core.database.Shop> shops = db.getAllShops();
+        if (!shops.isEmpty()) {
+            com.example.myapplication.core.database.Shop s = shops.get(0);
+            int reviews = db.getReviewsForShop(s.name).size();
+            int count = Math.max(s.reviewCount, reviews);
+            TextView tvRating = findViewById(R.id.tvShopRatingValue);
+            if (tvRating != null) {
+                tvRating.setText(String.format(java.util.Locale.US, "★ %.1f (%d)  ›", s.rating, count).replace('.', ','));
+            }
+        }
     }
 }

@@ -34,6 +34,8 @@ public class Shop07Activity extends AppCompatActivity {
             });
         }
 
+        Flow.bindScreen(this, R.id.xemDanhGiaCuaHang, "SHOP10");
+
         View logout = findViewById(R.id.dangXuatCuaHang);
         if (logout != null) {
             logout.setOnClickListener(v -> Flow.logout(this));

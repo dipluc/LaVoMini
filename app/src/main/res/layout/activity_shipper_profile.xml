@@ -326,6 +326,40 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView
+                android:id="@+id/danhGiaTuKhachHangTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/inter_semibold"
+                android:includeFontPadding="false"
+                android:text="Đánh giá từ khách hàng"
+                android:textColor="@color/text_strong"
+                android:textSize="14sp" />
+            <LinearLayout
+                android:id="@+id/shipperReviewsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+            <LinearLayout
+                android:id="@+id/emptyShipperReviewsCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_white_r15"
+                android:elevation="1dp"
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:visibility="gone">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_medium"
+                    android:gravity="center"
+                    android:text="Chưa có đánh giá nào từ khách hàng."
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+            <TextView
                 android:id="@+id/congCuDoiTac"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

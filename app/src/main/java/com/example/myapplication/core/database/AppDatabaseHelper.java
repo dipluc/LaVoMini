@@ -113,6 +113,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 ")");
 
         createSupportTicketsTable(db);
+        ensureReviewsTable(db);
 
         // Bộ dữ liệu TỐI THIỂU để kiểm thử: đúng 1 bản ghi mỗi loại (1 user/vai trò).
         seedInitialData(db);
@@ -1064,6 +1065,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 "order_id INTEGER, " +
                 "order_code TEXT, " +
                 "user_id INTEGER, " +
+                "customer_name TEXT, " +
                 "shop_name TEXT, " +
                 "shipper_name TEXT, " +
                 "shop_stars INTEGER, " +
@@ -1071,19 +1073,55 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 "tags TEXT, " +
                 "comment TEXT, " +
                 "photo_count INTEGER, " +
+                "photo_uris TEXT, " +
+                "shop_reply TEXT, " +
+                "shop_reply_at TEXT, " +
                 "created_at TEXT" +
                 ")");
+        String[] extraCols = {
+                "ALTER TABLE reviews ADD COLUMN customer_name TEXT",
+                "ALTER TABLE reviews ADD COLUMN photo_uris TEXT",
+                "ALTER TABLE reviews ADD COLUMN shop_reply TEXT",
+                "ALTER TABLE reviews ADD COLUMN shop_reply_at TEXT"
+        };
+        for (String sql : extraCols) {
+            try {
+                db.execSQL(sql);
+            } catch (Exception ignore) {
+                // cột đã tồn tại
+            }
+        }
     }
 
-    /** Đơn gần nhất của khách để đánh giá: ưu tiên đơn đã hoàn tất. */
+    /** Lấy đơn cụ thể theo id (nếu có) hoặc đơn gần nhất phù hợp để đánh giá. */
+    public Order getOrderToReview(int userId, int preferredOrderId) {
+        if (preferredOrderId > 0) {
+            Order target = getOrderById(preferredOrderId);
+            if (target != null && (userId <= 0 || target.userId == userId)) {
+                return target;
+            }
+        }
+        return getLatestOrderToReview(userId);
+    }
+
+    /** Đơn gần nhất của khách để đánh giá: ưu tiên đơn đã hoàn tất chưa đánh giá. */
     public Order getLatestOrderToReview(int userId) {
         List<Order> done = getOrdersByUserAndStatus(userId, "COMPLETED");
+        for (Order o : done) {
+            if (!hasReviewForOrder(o.id)) return o;
+        }
         if (!done.isEmpty()) return done.get(0);
+        Order latestUnreviewed = null;
         Order latest = null;
         for (Order o : getAllOrders()) {
-            if (o.userId == userId && (latest == null || o.id > latest.id)) latest = o;
+            if (o.userId == userId) {
+                if (latest == null || o.id > latest.id) latest = o;
+                if (!hasReviewForOrder(o.id) && (latestUnreviewed == null || o.id > latestUnreviewed.id)) {
+                    latestUnreviewed = o;
+                }
+            }
         }
-        return latest;
+        return latestUnreviewed != null ? latestUnreviewed : latest;
     }
 
     public boolean hasReviewForOrder(int orderId) {
@@ -1096,28 +1134,57 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         return has;
     }
 
-    /**
-     * Lưu đánh giá và cập nhật điểm trung bình + số lượt đánh giá của tiệm.
-     */
-    public long insertReview(Order order, int userId, int shopStars, int shipperStars,
-                             String tags, String comment, int photoCount, String createdAt) {
+    public Review getReviewByOrderId(int orderId) {
+        if (orderId <= 0) return null;
         SQLiteDatabase db = getWritableDatabase();
         ensureReviewsTable(db);
+        Cursor c = db.rawQuery(
+                "SELECT r.*, o.service_type, o.weight_kg FROM reviews r " +
+                        "LEFT JOIN orders o ON r.order_id = o.id WHERE r.order_id = ? LIMIT 1",
+                new String[]{String.valueOf(orderId)});
+        Review review = c.moveToFirst() ? cursorToReview(c) : null;
+        c.close();
+        return review;
+    }
+
+    /** Overload giữ tương thích với các caller không truyền danh sách ảnh. */
+    public long insertReview(Order order, int userId, int shopStars, int shipperStars,
+                             String tags, String comment, int photoCount, String createdAt) {
+        return insertReview(order, userId, shopStars, shipperStars, tags, comment, photoCount, "", createdAt);
+    }
+
+    /**
+     * Lưu đánh giá, cập nhật điểm trung bình + số lượt đánh giá của tiệm VÀ của shipper,
+     * đồng thời gửi thông báo cho Shop và Shipper.
+     */
+    public long insertReview(Order order, int userId, int shopStars, int shipperStars,
+                             String tags, String comment, int photoCount, String photoUris, String createdAt) {
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+
+        User customer = getUser(userId);
+        String customerName = (customer != null && customer.name != null && !customer.name.trim().isEmpty())
+                ? customer.name.trim() : "Khách hàng";
+
         ContentValues cv = new ContentValues();
         cv.put("order_id", order != null ? order.id : 0);
         cv.put("order_code", order != null ? order.orderCode : "");
         cv.put("user_id", userId);
+        cv.put("customer_name", customerName);
         cv.put("shop_name", order != null ? order.shopName : "");
         cv.put("shipper_name", order != null ? order.shipperName : "");
         cv.put("shop_stars", shopStars);
         cv.put("shipper_stars", shipperStars);
-        cv.put("tags", tags);
-        cv.put("comment", comment);
+        cv.put("tags", tags == null ? "" : tags);
+        cv.put("comment", comment == null ? "" : comment);
         cv.put("photo_count", photoCount);
+        cv.put("photo_uris", photoUris == null ? "" : photoUris);
+        cv.put("shop_reply", "");
+        cv.put("shop_reply_at", "");
         cv.put("created_at", createdAt);
         long id = db.insert("reviews", null, cv);
 
-        if (id > 0 && order != null && order.shopName != null) {
+        if (id > 0 && order != null && order.shopName != null && !order.shopName.trim().isEmpty()) {
             Cursor c = db.rawQuery("SELECT id, rating, review_count FROM shops WHERE name = ? LIMIT 1",
                     new String[]{order.shopName});
             if (c.moveToFirst()) {
@@ -1131,8 +1198,156 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 db.update("shops", sv, "id = ?", new String[]{String.valueOf(shopId)});
             }
             c.close();
+
+            int shopUserId = findFirstUserIdByRole(db, "SHOP");
+            if (shopUserId > 0) {
+                String msg = customerName + " vừa đánh giá " + shopStars + "★"
+                        + (comment != null && !comment.trim().isEmpty() ? ": \"" + comment.trim() + "\"" : "");
+                insertNotification(db, shopUserId,
+                        "Đánh giá mới cho " + order.shopName + " (" + order.orderCode + ")",
+                        msg, "REVIEW", 0, "Vừa xong");
+            }
+        }
+
+        if (id > 0 && order != null && order.shipperName != null
+                && !order.shipperName.trim().isEmpty()
+                && !"Chưa phân công".equalsIgnoreCase(order.shipperName.trim())) {
+            String shipName = order.shipperName.trim();
+            Cursor sc = db.rawQuery(
+                    "SELECT AVG(shipper_stars) FROM reviews WHERE shipper_name = ? AND shipper_stars > 0",
+                    new String[]{shipName});
+            if (sc.moveToFirst()) {
+                double avgShip = sc.getDouble(0);
+                ContentValues uv = new ContentValues();
+                uv.put("rating", Math.round(avgShip * 10) / 10.0);
+                db.update("users", uv, "role = 'SHIPPER' AND name = ?", new String[]{shipName});
+            }
+            sc.close();
+
+            Cursor su = db.rawQuery(
+                    "SELECT id FROM users WHERE role = 'SHIPPER' AND name = ? ORDER BY id ASC LIMIT 1",
+                    new String[]{shipName});
+            if (su.moveToFirst()) {
+                int shipperUserId = su.getInt(0);
+                String msg = customerName + " chấm " + shipperStars + "★ cho chuyến giao nhận"
+                        + (comment != null && !comment.trim().isEmpty() ? ": \"" + comment.trim() + "\"" : ".");
+                insertNotification(db, shipperUserId,
+                        "Bạn nhận được đánh giá " + shipperStars + "★ (" + order.orderCode + ")",
+                        msg, "REVIEW", 0, "Vừa xong");
+            }
+            su.close();
         }
         return id;
+    }
+
+    /** Danh sách đánh giá của một tiệm giặt (hoặc tất cả nếu shopName rỗng), mới nhất trước. */
+    public List<Review> getReviewsForShop(String shopName) {
+        List<Review> list = new ArrayList<>();
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+        Cursor c;
+        if (shopName == null || shopName.trim().isEmpty()) {
+            c = db.rawQuery(
+                    "SELECT r.*, o.service_type, o.weight_kg FROM reviews r " +
+                            "LEFT JOIN orders o ON r.order_id = o.id ORDER BY r.id DESC",
+                    null);
+        } else {
+            c = db.rawQuery(
+                    "SELECT r.*, o.service_type, o.weight_kg FROM reviews r " +
+                            "LEFT JOIN orders o ON r.order_id = o.id " +
+                            "WHERE r.shop_name = ? ORDER BY r.id DESC",
+                    new String[]{shopName.trim()});
+        }
+        while (c.moveToNext()) list.add(cursorToReview(c));
+        c.close();
+        return list;
+    }
+
+    /** Danh sách đánh giá mà một Shipper nhận được, mới nhất trước. */
+    public List<Review> getReviewsForShipper(String shipperName) {
+        List<Review> list = new ArrayList<>();
+        if (shipperName == null || shipperName.trim().isEmpty()) return list;
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+        Cursor c = db.rawQuery(
+                "SELECT r.*, o.service_type, o.weight_kg FROM reviews r " +
+                        "LEFT JOIN orders o ON r.order_id = o.id " +
+                        "WHERE r.shipper_name = ? AND r.shipper_stars > 0 ORDER BY r.id DESC",
+                new String[]{shipperName.trim()});
+        while (c.moveToNext()) list.add(cursorToReview(c));
+        c.close();
+        return list;
+    }
+
+    /** Chủ tiệm phản hồi công khai một đánh giá và gửi thông báo cho khách hàng. */
+    public boolean replyToShopReview(int reviewId, String replyText) {
+        String clean = replyText == null ? "" : replyText.trim();
+        if (reviewId <= 0 || clean.isEmpty()) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        ensureReviewsTable(db);
+        String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
+        ContentValues cv = new ContentValues();
+        cv.put("shop_reply", clean);
+        cv.put("shop_reply_at", now);
+        int rows = db.update("reviews", cv, "id = ?", new String[]{String.valueOf(reviewId)});
+        if (rows > 0) {
+            Cursor c = db.rawQuery("SELECT user_id, shop_name, order_code FROM reviews WHERE id = ?",
+                    new String[]{String.valueOf(reviewId)});
+            if (c.moveToFirst()) {
+                int customerId = c.getInt(0);
+                String shopName = c.getString(1);
+                String orderCode = c.getString(2);
+                if (customerId > 0) {
+                    insertNotification(db, customerId,
+                            (shopName != null && !shopName.isEmpty() ? shopName : "Cửa hàng")
+                                    + " đã phản hồi đánh giá " + (orderCode != null ? orderCode : ""),
+                            clean, "REVIEW", 0, "Vừa xong");
+                }
+            }
+            c.close();
+        }
+        return rows > 0;
+    }
+
+    private Review cursorToReview(Cursor c) {
+        Review r = new Review();
+        r.id = c.getInt(c.getColumnIndexOrThrow("id"));
+        r.orderId = c.getInt(c.getColumnIndexOrThrow("order_id"));
+        r.orderCode = c.getString(c.getColumnIndexOrThrow("order_code"));
+        r.userId = c.getInt(c.getColumnIndexOrThrow("user_id"));
+        int custIdx = c.getColumnIndex("customer_name");
+        r.customerName = custIdx >= 0 ? c.getString(custIdx) : null;
+        if (r.customerName == null || r.customerName.trim().isEmpty()) {
+            User u = r.userId > 0 ? getUser(r.userId) : null;
+            r.customerName = u != null ? u.name : "Khách hàng";
+        }
+        r.shopName = c.getString(c.getColumnIndexOrThrow("shop_name"));
+        r.shipperName = c.getString(c.getColumnIndexOrThrow("shipper_name"));
+        r.shopStars = c.getInt(c.getColumnIndexOrThrow("shop_stars"));
+        r.shipperStars = c.getInt(c.getColumnIndexOrThrow("shipper_stars"));
+        r.tags = c.getString(c.getColumnIndexOrThrow("tags"));
+        r.comment = c.getString(c.getColumnIndexOrThrow("comment"));
+        r.photoCount = c.getInt(c.getColumnIndexOrThrow("photo_count"));
+        int uriIdx = c.getColumnIndex("photo_uris");
+        r.photoUris = uriIdx >= 0 ? c.getString(uriIdx) : "";
+        int replyIdx = c.getColumnIndex("shop_reply");
+        r.shopReply = replyIdx >= 0 ? c.getString(replyIdx) : "";
+        int replyAtIdx = c.getColumnIndex("shop_reply_at");
+        r.shopReplyAt = replyAtIdx >= 0 ? c.getString(replyAtIdx) : "";
+        r.createdAt = c.getString(c.getColumnIndexOrThrow("created_at"));
+
+        int svcIdx = c.getColumnIndex("service_type");
+        int wIdx = c.getColumnIndex("weight_kg");
+        if (svcIdx >= 0) {
+            String svc = c.getString(svcIdx);
+            double w = wIdx >= 0 ? c.getDouble(wIdx) : 0;
+            if (svc != null && !svc.trim().isEmpty()) {
+                r.serviceSummary = w > 0
+                        ? String.format(Locale.US, "%s · %.1f kg", svc, w).replace('.', ',')
+                        : svc;
+            }
+        }
+        return r;
     }
 
     // ===================== BỔ SUNG KHIẾU NẠI =====================

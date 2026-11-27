@@ -374,6 +374,41 @@
                         android:textColor="@color/brand_800"
                         android:textSize="13sp" />
                 </LinearLayout>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/surface_border" />
+                <LinearLayout
+                    android:id="@+id/danhGiaCuaHangRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_medium"
+                        android:text="Đánh giá cửa hàng"
+                        android:textColor="@color/text_tertiary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tvShopRatingValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:gravity="end"
+                        android:text="★ 4,9  ›"
+                        android:textColor="@color/text_warning"
+                        android:textSize="13sp" />
+                </LinearLayout>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/congSuatHomNay"

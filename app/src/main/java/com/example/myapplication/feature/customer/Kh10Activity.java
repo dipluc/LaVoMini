@@ -1,6 +1,15 @@
 package com.example.myapplication.feature.customer;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.widget.EditText;
@@ -43,7 +52,19 @@ public class Kh10Activity extends AppCompatActivity {
     };
 
     private int issueIndex = 0;
-    private int photoCount = 0;
+    private final ArrayList<Uri> photos = new ArrayList<>();
+    private LinearLayout photoPreview;
+    private final ActivityResultLauncher<String[]> photoPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri == null || photos.size() >= 5) return;
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    photos.add(uri);
+                    refreshPhotos();
+                } catch (SecurityException e) {
+                    Toast.makeText(this, "Không thể truy cập ảnh đã chọn", Toast.LENGTH_SHORT).show();
+                }
+            });
     private Order selectedOrder;
     private List<Order> myOrders = new ArrayList<>();
 
@@ -77,13 +98,20 @@ public class Kh10Activity extends AppCompatActivity {
         });
 
         TextView btnPhoto = findViewById(R.id.btnAddPhoto);
+        photoPreview = new LinearLayout(this);
+        photoPreview.setOrientation(LinearLayout.HORIZONTAL);
+        ((android.view.ViewGroup) btnPhoto.getParent()).addView(photoPreview);
+        if (savedInstanceState != null) {
+            ArrayList<String> saved = savedInstanceState.getStringArrayList("photos");
+            if (saved != null) for (String uri : saved) photos.add(Uri.parse(uri));
+        }
+        refreshPhotos();
         btnPhoto.setOnClickListener(v -> {
-            if (photoCount >= 5) {
+            if (photos.size() >= 5) {
                 Toast.makeText(this, "Tối đa 5 ảnh minh chứng", Toast.LENGTH_SHORT).show();
-                return;
+            } else {
+                photoPicker.launch(new String[]{"image/*"});
             }
-            photoCount++;
-            btnPhoto.setText("＋  Thêm ảnh minh chứng (" + photoCount + "/5)");
         });
 
         findViewById(R.id.btnSubmit).setOnClickListener(v -> submit(etDesc.getText().toString().trim()));
@@ -97,6 +125,53 @@ public class Kh10Activity extends AppCompatActivity {
                         + "• Kết quả và phương án bồi hoàn được phản hồi ngay trong ứng dụng.",
                 "Đã hiểu",
                 null));
+    }
+
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        ArrayList<String> saved = new ArrayList<>();
+        for (Uri uri : photos) saved.add(uri.toString());
+        out.putStringArrayList("photos", saved);
+    }
+
+    private void refreshPhotos() {
+        ((TextView) findViewById(R.id.btnAddPhoto)).setText("＋  Thêm ảnh minh chứng (" + photos.size() + "/5)");
+        photoPreview.removeAllViews();
+        int size = (int) (64 * getResources().getDisplayMetrics().density);
+        for (Uri uri : new ArrayList<>(photos)) {
+            ImageView image = new ImageView(this);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
+            lp.setMargins(0, 12, 12, 0);
+            image.setLayoutParams(lp);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setImageURI(uri);
+            image.setContentDescription("Ảnh minh chứng, chạm để xóa");
+            image.setOnClickListener(v -> {
+                new androidx.appcompat.app.AlertDialog.Builder(this).setMessage("Xóa ảnh này?")
+                        .setNegativeButton("Hủy", null)
+                        .setPositiveButton("Xóa", (d, w) -> { photos.remove(uri); refreshPhotos(); }).show();
+            });
+            photoPreview.addView(image);
+        }
+    }
+
+    private boolean saveEvidence(long ticketId) {
+        File dir = new File(getFilesDir(), "support_evidence/" + ticketId);
+        if (!dir.mkdirs() && !dir.isDirectory()) return false;
+        try {
+            for (int i = 0; i < photos.size(); i++) {
+                try (InputStream in = getContentResolver().openInputStream(photos.get(i));
+                     FileOutputStream out = new FileOutputStream(new File(dir, i + ".img"))) {
+                    if (in == null) throw new java.io.IOException("Cannot open image");
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private void bindOrder() {
@@ -155,10 +230,13 @@ public class Kh10Activity extends AppCompatActivity {
         long id = SupportDispatcher.submitDirect(
                 this, "CUSTOMER", selectedOrder.orderCode, "Khiếu nại",
                 ISSUES[issueIndex] + " · " + selectedOrder.orderCode,
-                desc + (photoCount > 0 ? " (Kèm " + photoCount + " ảnh minh chứng)" : ""));
+                desc);
         if (id <= 0) {
             Toast.makeText(this, "Gửi không thành công, thử lại", Toast.LENGTH_SHORT).show();
             return;
+        }
+        if (!saveEvidence(id)) {
+            Toast.makeText(this, "Yêu cầu đã được gửi nhưng không lưu được ảnh", Toast.LENGTH_LONG).show();
         }
         ((TextView) findViewById(R.id.tvStatus)).setText("Đã gửi Admin");
         Toast.makeText(this, "Đã gửi khiếu nại tới Admin", Toast.LENGTH_SHORT).show();

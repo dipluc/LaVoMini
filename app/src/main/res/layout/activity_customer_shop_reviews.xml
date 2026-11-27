@@ -111,6 +111,7 @@
                             android:textSize="32sp" />
 
                         <TextView
+                            android:id="@+id/tvSummaryStars"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
@@ -431,289 +432,37 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Review Card 1 -->
+            <!-- Dynamic Real Reviews Container -->
             <LinearLayout
-                android:id="@+id/nguyenMinhAnh"
+                android:id="@+id/reviewsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:orientation="vertical" />
+
+            <!-- Empty State Card -->
+            <LinearLayout
+                android:id="@+id/emptyReviewsCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:background="@drawable/bg_white_r15"
                 android:elevation="1dp"
+                android:gravity="center"
                 android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/daDungDichVu"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_chip"
-                        android:fontFamily="@font/inter_semibold"
-                        android:includeFontPadding="false"
-                        android:paddingStart="8dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="8dp"
-                        android:paddingBottom="3dp"
-                        android:text="ĐÃ DÙNG DỊCH VỤ"
-                        android:textColor="@color/brand_800"
-                        android:textSize="10sp" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_regular"
-                        android:gravity="end"
-                        android:text="2 ngày trước"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/nguyenMinhAnh2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="Nguyễn Minh Anh"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14.5sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="★★★★★"
-                        android:textColor="@color/status_warning"
-                        android:textSize="13sp" />
-                </LinearLayout>
+                android:padding="24dp"
+                android:visibility="gone">
 
                 <TextView
+                    android:id="@+id/tvEmptyReviews"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingExtra="3dp"
-                    android:text="Quần áo giặt sạch sẽ, gấp gọn gàng và thơm dịu. Tài xế Xanh SM đến lấy và giao trả rất đúng giờ."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:fontFamily="@font/inter_medium"
-                    android:text="Dịch vụ: Giặt sấy quần áo · 4,5 kg"
+                    android:gravity="center"
+                    android:lineSpacingExtra="4dp"
+                    android:text="Chưa có bình luận chi tiết nào cho tiệm này."
                     android:textColor="@color/text_tertiary"
-                    android:textSize="11.5sp" />
-            </LinearLayout>
-
-            <!-- Review Card 2 -->
-            <LinearLayout
-                android:id="@+id/hNam"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_white_r15"
-                android:elevation="1dp"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/shopDaPhanHoi"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_chip"
-                        android:fontFamily="@font/inter_semibold"
-                        android:includeFontPadding="false"
-                        android:paddingStart="8dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="8dp"
-                        android:paddingBottom="3dp"
-                        android:text="SHOP ĐÃ PHẢN HỒI"
-                        android:textColor="@color/brand_800"
-                        android:textSize="10sp" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_regular"
-                        android:gravity="end"
-                        android:text="5 ngày trước"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/hNam2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="Hoàng Nam"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14.5sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="★★★★☆"
-                        android:textColor="@color/status_warning"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingExtra="3dp"
-                    android:text="Giặt hấp áo sơ mi phẳng đẹp, giữ phom tốt. Giờ cao điểm shipper giao trễ nhẹ 10 phút nhưng có gọi báo trước."
-                    android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_mint_soft_r12"
-                    android:orientation="vertical"
-                    android:padding="10dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="Phản hồi từ cửa hàng"
-                        android:textColor="@color/brand_800"
-                        android:textSize="11sp" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="3dp"
-                        android:fontFamily="@font/inter_regular"
-                        android:lineSpacingExtra="2dp"
-                        android:text="Cảm ơn anh Nam đã tin tưởng! Shop sẽ phối hợp điều phối sớm hơn vào khung giờ cao điểm ạ."
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <!-- Review Card 3 -->
-            <LinearLayout
-                android:id="@+id/ngocLinh"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_white_r15"
-                android:elevation="1dp"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/daDungDichVu2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_status_chip"
-                        android:fontFamily="@font/inter_semibold"
-                        android:includeFontPadding="false"
-                        android:paddingStart="8dp"
-                        android:paddingTop="3dp"
-                        android:paddingEnd="8dp"
-                        android:paddingBottom="3dp"
-                        android:text="ĐÃ DÙNG DỊCH VỤ"
-                        android:textColor="@color/brand_800"
-                        android:textSize="10sp" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_regular"
-                        android:gravity="end"
-                        android:text="1 tuần trước"
-                        android:textColor="@color/text_muted"
-                        android:textSize="11sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/ngocLinh2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="Ngọc Linh"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14.5sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_semibold"
-                        android:text="★★★★★"
-                        android:textColor="@color/status_warning"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingExtra="3dp"
-                    android:text="Chăn ga giặt xong khô ráo, thơm lâu và được bọc túi chống bụi cẩn thận. Giá cả minh bạch, rất đáng tin cậy."
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="Dịch vụ: Giặt chăn ga · 6,0 kg"
-                    android:textColor="@color/text_tertiary"
-                    android:textSize="11.5sp" />
             </LinearLayout>
 
         </LinearLayout>

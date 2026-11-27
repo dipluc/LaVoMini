@@ -147,7 +147,11 @@ public class Kh04Activity extends AppCompatActivity {
 
     private void openOrder(Order order) {
         if ("COMPLETED".equalsIgnoreCase(currentTab)) {
-            Flow.openScreen(this, "KH05");
+            Intent intent = Flow.intentFor(this, "KH05");
+            if (intent != null) {
+                intent.putExtra("order_id", order.id);
+                startActivity(intent);
+            }
         } else {
             startActivity(new Intent(this, Kh22Activity.class));
         }
