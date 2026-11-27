@@ -116,7 +116,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:textSize="16sp"
                         android:includeFontPadding="false"
-                        android:text="Đưa cửa hàng lên GiặtHub"
+                        android:text="Đưa cửa hàng lên Lavo Mini"
                         android:textColor="@color/text_strong" />
 
                     <TextView

@@ -168,7 +168,7 @@
                     android:textSize="13sp"
                     android:lineSpacingExtra="2dp"
                     android:includeFontPadding="false"
-                    android:text="GiặtHub chỉ dùng số điện thoại để xác thực và cập nhật tiến trình đơn."
+                    android:text="Lavo Mini chỉ dùng số điện thoại để xác thực và cập nhật tiến trình đơn."
                     android:textColor="@color/text_tertiary" />
             </LinearLayout>
 
@@ -191,7 +191,7 @@
                 android:fontFamily="@font/inter_medium"
                 android:textSize="13sp"
                 android:includeFontPadding="false"
-                android:text="Cần hỗ trợ? Liên hệ GiặtHub"
+                android:text="Cần hỗ trợ? Liên hệ Lavo Mini"
                 android:textColor="@color/brand_800" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

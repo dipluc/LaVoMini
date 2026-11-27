@@ -60,7 +60,7 @@ public class Kh12Activity extends AppCompatActivity {
                     this,
                     R.drawable.ic_info_circle_blue,
                     "Thông tin ứng dụng",
-                    "GiặtHub · Áo Sạch (Phiên bản 0.1)\n\n"
+                    "Lavo Mini (Phiên bản 0.1)\n\n"
                             + "• Nền tảng kết nối dịch vụ giặt ủi & giao nhận thông minh.\n"
                             + "• Thanh toán hỗ trợ Tiền mặt (COD) và Chuyển khoản VietQR.\n"
                             + "• Tổng đài CSKH: 1900 1234 (07:00 – 22:00 hằng ngày).",

@@ -177,7 +177,7 @@ public class HomeActivity extends AppCompatActivity {
 
         items.add(new XanhModalSheet.OptionItem(
                 R.drawable.ic_account_address,
-                "Chọn vị trí trên bản đồ Xanh SM",
+                "Chọn vị trí trên bản đồ Lavo Mini",
                 "Định vị GPS trực tiếp & đặt giao nhận xe điện"));
         actions.add(() -> Flow.openScreen(this, "XANH_MAP"));
 
@@ -352,8 +352,8 @@ public class HomeActivity extends AppCompatActivity {
 
     private void showRoleSwitcherDialog() {
         String[][] entries = {
-                {"Xanh SM - Bản đồ đặt giao xe điện (XanhMap)", "CUSTOMER", "XANH_MAP"},
-                {"Xanh SM - Theo dõi shipper đang giao (KH22)", "CUSTOMER", "KH22"},
+                {"Lavo Mini - Bản đồ đặt giao xe điện (XanhMap)", "CUSTOMER", "XANH_MAP"},
+                {"Lavo Mini - Theo dõi shipper đang giao (KH22)", "CUSTOMER", "KH22"},
                 {"Khách hàng - Tìm shop (KH01)", "CUSTOMER", "KH01"},
                 {"Khách hàng - Đặt giặt tạo đơn (KH31)", "CUSTOMER", "KH31"},
                 {"Shipper - Trang chủ nhận chuyến (SP03)", "SHIPPER", "SP03"},
@@ -394,7 +394,7 @@ public class HomeActivity extends AppCompatActivity {
                 this,
                 R.drawable.ic_people_three_outline,
                 "Chuyển vai trò trải nghiệm",
-                "Chọn nhanh luồng màn hình để kiểm thử theo từng vai trò GiặtHub.",
+                "Chọn nhanh luồng màn hình để kiểm thử theo từng vai trò Lavo Mini.",
                 items,
                 -1,
                 which -> Flow.openRoleScreen(this, entries[which][1], entries[which][2])

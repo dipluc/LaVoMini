@@ -116,7 +116,7 @@
                         android:paddingTop="3dp"
                         android:paddingEnd="8dp"
                         android:paddingBottom="3dp"
-                        android:text="GIẶTHUB ĐỐI TÁC"
+                        android:text="LAVO MINI ĐỐI TÁC"
                         android:textColor="@color/brand_800"
                         android:textSize="10sp" />
                         <TextView

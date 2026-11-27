@@ -272,7 +272,7 @@
                             android:fontFamily="@font/inter_semibold"
                             android:textSize="13sp"
                             android:textColor="@color/brand_800"
-                            android:text="Đối tác vận chuyển Xanh SM" />
+                            android:text="Đối tác vận chuyển Lavo Mini" />
 
                         <TextView
                             android:layout_width="wrap_content"

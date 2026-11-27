@@ -245,7 +245,7 @@
                     android:textSize="11sp"
                     android:letterSpacing="0"
                     android:includeFontPadding="false"
-                    android:text="GiặtHub không yêu cầu bạn cung cấp mật khẩu hoặc OTP cho nhân viên."
+                    android:text="Lavo Mini không yêu cầu bạn cung cấp mật khẩu hoặc OTP cho nhân viên."
                     android:textColor="@color/text_tertiary"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"

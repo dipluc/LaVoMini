@@ -268,12 +268,12 @@ public final class MockDataGenerator {
     private static String uniqueEmail(DeterministicRandom rnd, String role, int index, Set<String> used) {
         String base = role.toLowerCase(Locale.ROOT) + "." + index + "."
                 + Math.abs(rnd.nextInt(100000, 999999));
-        String email = base + "@giathub.vn";
+        String email = base + "@lavomini.vn";
         if (used.add(email)) return email;
         String candidate;
         int suffix = 1;
         do {
-            candidate = base + "+" + (suffix++) + "@giathub.vn";
+            candidate = base + "+" + (suffix++) + "@lavomini.vn";
         } while (!used.add(candidate));
         return candidate;
     }
@@ -405,14 +405,14 @@ public final class MockDataGenerator {
         Set<String> usedTitles = new HashSet<>();
 
         String[] titles = {
-                "Tài xế Xanh SM đang giao đồ đến bạn",
+                "Tài xế Lavo Mini đang giao đồ đến bạn",
                 "Tiệm đã nhận đồ của bạn",
                 "Đơn giặt đã hoàn thành",
                 "Voucher 20.000đ đón tuần mới",
                 "Đơn hàng đã được hoàn tiền",
                 "Bạn đã tiết kiệm 1.2kg khí thải CO2",
                 "Shop đã cập nhật trạng thái đơn",
-                "Giao nhận Xanh SM đang vào cuộc",
+                "Giao nhận Lavo Mini đang vào cuộc",
                 "Đơn giặt của bạn đang được xử lý",
                 "Bạn đã thanh toán thành công",
                 "Tài xế đã lấy đồ và đang trên đường tới tiệm",

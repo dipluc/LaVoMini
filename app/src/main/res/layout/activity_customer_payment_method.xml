@@ -36,7 +36,7 @@
       </LinearLayout>
       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="14dp" android:background="@drawable/bg_mint_soft_r14">
         <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_shield_check_teal" android:contentDescription="@null" app:tint="@color/brand_800" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:fontFamily="@font/inter_medium" android:textSize="12.5sp" android:lineSpacingExtra="3dp" android:text="Số tài khoản chỉ lưu trên máy này và được che khi hiển thị. GiặtHub không bao giờ hỏi mật khẩu hay mã OTP." android:textColor="@color/brand_800" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:fontFamily="@font/inter_medium" android:textSize="12.5sp" android:lineSpacingExtra="3dp" android:text="Số tài khoản chỉ lưu trên máy này và được che khi hiển thị. Lavo Mini không bao giờ hỏi mật khẩu hay mã OTP." android:textColor="@color/brand_800" />
       </LinearLayout>
     </LinearLayout>
   </androidx.core.widget.NestedScrollView>

@@ -122,7 +122,7 @@
                         android:fontFamily="@font/inter_regular"
                         android:textSize="12sp"
                         android:lineSpacingExtra="2dp"
-                        android:text="Tìm nhanh câu trả lời hoặc gửi yêu cầu trực tiếp cho đội ngũ GiặtHub."
+                        android:text="Tìm nhanh câu trả lời hoặc gửi yêu cầu trực tiếp cho đội ngũ Lavo Mini."
                         android:textColor="@color/brand_800" />
                 </LinearLayout>
             </LinearLayout>

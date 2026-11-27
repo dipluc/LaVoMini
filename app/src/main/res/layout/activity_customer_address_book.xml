@@ -95,7 +95,7 @@
                 android:layout_marginBottom="14dp"
                 android:fontFamily="@font/inter_regular"
                 android:textSize="12sp"
-                android:text="Chọn địa chỉ mặc định để tài xế GiặtHub lấy và giao đồ nhanh hơn."
+                android:text="Chọn địa chỉ mặc định để tài xế Lavo Mini lấy và giao đồ nhanh hơn."
                 android:textColor="@color/text_tertiary" />
 
             <!-- Card 1: Nhà -->

@@ -128,7 +128,7 @@
                 android:fontFamily="@font/inter_medium"
                 android:textSize="11sp"
                 android:textColor="@color/brand_800"
-                android:text="⚡ Giặt sấy · Giao Xanh SM" />
+                android:text="⚡ Giặt sấy · Giao Lavo Mini" />
 
             <View
                 android:layout_width="0dp"

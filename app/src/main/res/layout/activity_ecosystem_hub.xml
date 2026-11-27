@@ -48,7 +48,7 @@
             android:fontFamily="@font/inter_semibold"
             android:textSize="18sp"
             android:includeFontPadding="false"
-            android:text="Không gian GiặtHub"
+            android:text="Không gian Lavo Mini"
             android:textColor="@color/text_primary"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -117,7 +117,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:textSize="17sp"
                         android:includeFontPadding="false"
-                        android:text="GiặtHub của Minh Anh"
+                        android:text="Lavo Mini của Minh Anh"
                         android:textColor="@color/text_strong" />
 
                     <TextView

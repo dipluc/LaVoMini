@@ -103,7 +103,7 @@ public class Auth02Activity extends AppCompatActivity {
                 R.id.canHoTroLienHeGiathub,
                 "AUTH",
                 "Hỗ trợ đăng nhập & OTP",
-                "Gửi vấn đề nhận mã OTP hoặc đăng nhập tới Admin GiặtHub.",
+                "Gửi vấn đề nhận mã OTP hoặc đăng nhập tới Admin Lavo Mini.",
                 "Tài khoản",
                 ""
         );

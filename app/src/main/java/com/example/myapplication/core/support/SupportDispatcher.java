@@ -221,7 +221,7 @@ public final class SupportDispatcher {
                 activity,
                 role,
                 "Gửi hỗ trợ tới Admin (" + roleTitle + ")",
-                "Tin nhắn sẽ chuyển trực tiếp tới hộp thư quản trị viên GiặtHub.",
+                "Tin nhắn sẽ chuyển trực tiếp tới hộp thư quản trị viên Lavo Mini.",
                 defaultCategory,
                 "",
                 "",

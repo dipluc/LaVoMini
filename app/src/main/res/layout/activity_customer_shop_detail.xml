@@ -520,7 +520,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/inter_medium"
                     android:lineSpacingExtra="3dp"
-                    android:text="Dịch vụ nổi bật: Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Xanh SM"
+                    android:text="Dịch vụ nổi bật: Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Lavo Mini"
                     android:textColor="@color/brand_800"
                     android:textSize="13sp" />
             </LinearLayout>

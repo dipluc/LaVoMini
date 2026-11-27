@@ -188,7 +188,7 @@ public class XanhMapActivity extends AppCompatActivity {
             GeoPoint pos = initialPositions.get(i);
             Marker vehicle = new Marker(mapView);
             vehicle.setPosition(pos);
-            vehicle.setTitle("Xe máy điện Xanh SM #" + (i + 1) + " (Sẵn sàng)");
+            vehicle.setTitle("Xe máy điện Lavo Mini #" + (i + 1) + " (Sẵn sàng)");
             vehicle.setIcon(XanhMapManager.createXanhVehicleIcon(this, R.drawable.ic_support_shipper,
                     Color.parseColor("#00D2B4"), 64));
             vehicle.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER);
@@ -382,7 +382,7 @@ public class XanhMapActivity extends AppCompatActivity {
      */
     private void showMapLayerDialog() {
         java.util.List<XanhModalSheet.OptionItem> items = java.util.Arrays.asList(
-                new XanhModalSheet.OptionItem(R.drawable.ic_map_folded_outline_dark, "Xanh SM Hiện Đại", "Carto Voyager · Tinh gọn, dễ nhìn"),
+                new XanhModalSheet.OptionItem(R.drawable.ic_map_folded_outline_dark, "Lavo Mini Hiện Đại", "Carto Voyager · Tinh gọn, dễ nhìn"),
                 new XanhModalSheet.OptionItem(R.drawable.ic_map_layers_circle_button, "Đường Phố Chi Tiết", "OpenStreetMap France · Hiển thị số nhà, ngõ"),
                 new XanhModalSheet.OptionItem(R.drawable.ic_map_lollipop_pin, "Ảnh Vệ Tinh Trực Quan", "Esri Satellite · Quan sát thực địa"),
                 new XanhModalSheet.OptionItem(R.drawable.ic_map_folded_outline_gray, "Chế Độ Ban Đêm", "Carto Dark · Dịu mắt buổi tối")
@@ -400,7 +400,7 @@ public class XanhMapActivity extends AppCompatActivity {
                     switch (which) {
                         case 0:
                             mapView.setTileSource(XanhMapManager.CARTO_VOYAGER);
-                            Toast.makeText(this, "Đã chọn: Xanh SM Hiện Đại", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Đã chọn: Lavo Mini Hiện Đại", Toast.LENGTH_SHORT).show();
                             break;
                         case 1:
                             mapView.setTileSource(XanhMapManager.OSM_FR);
@@ -477,7 +477,7 @@ public class XanhMapActivity extends AppCompatActivity {
             });
 
             btnBook.setOnClickListener(v -> {
-                String serviceName = isExpressSelected ? "Xanh SM Hỏa Tốc (25.000đ)" : "Xanh SM Giao Nhanh (16.000đ)";
+                String serviceName = isExpressSelected ? "Lavo Mini Hỏa Tốc (25.000đ)" : "Lavo Mini Giao Nhanh (16.000đ)";
                 int fee = isExpressSelected ? 25000 : 16000;
                 TextView tvSubtitle = findViewById(R.id.tvLocationSubtitle);
                 String currentAddr = tvSubtitle != null ? tvSubtitle.getText().toString() : "12 Nguyễn Gia Trí, Phường 25, Bình Thạnh";
@@ -502,7 +502,7 @@ public class XanhMapActivity extends AppCompatActivity {
                 XanhModalSheet.showInfo(
                         this,
                         R.drawable.ic_support_shipper,
-                        "Đã kết nối tài xế Xanh SM",
+                        "Đã kết nối tài xế Lavo Mini",
                         "• Dịch vụ: " + serviceName
                                 + "\n• Tài xế: Trần Quốc Huy · 0908 123 456"
                                 + "\n• Phương tiện: VinFast Feliz (59-G1 123.45)"

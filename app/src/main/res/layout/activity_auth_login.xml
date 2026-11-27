@@ -56,7 +56,7 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="32dp"
                 android:src="@drawable/ic_washing_machine_lg"
-                android:contentDescription="GiặtHub" />
+                android:contentDescription="Lavo Mini" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -66,7 +66,7 @@
                 android:textSize="28sp"
                 android:includeFontPadding="false"
                 android:letterSpacing="-0.01"
-                android:text="GiặtHub"
+                android:text="Lavo Mini"
                 android:textColor="@color/text_primary" />
             <TextView
                 android:layout_width="wrap_content"

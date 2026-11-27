@@ -238,9 +238,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     /** Adds operational demo records when upgrading an existing v1 database. */
     private void seedOperationalData(SQLiteDatabase db) {
-        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@giathub.vn",
+        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@lavomini.vn",
                 "12 Nguyễn Gia Trí, Phường 25, Bình Thạnh", 3200000, 4.8, 486);
-        insertUser(db, "STAFF", "Phạm Minh Khoa", "0906 444 555", "minhkhoa@giathub.vn",
+        insertUser(db, "STAFF", "Phạm Minh Khoa", "0906 444 555", "minhkhoa@lavomini.vn",
                 "48 Ung Văn Khiêm, Phường 25, Bình Thạnh", 2800000, 4.7, 391);
 
         insertOrder(db, "GH-202611-009", 1, 5, "Eco Laundry Ung Văn Khiêm", "Giặt sấy đồ thể thao",
@@ -272,8 +272,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
 
         // 2. Quản trị viên: admin
         insertUserWithCredentials(db, "ADMIN", "admin", PasswordHasher.hash("admin123"),
-                "Quản Trị Viên Hệ Thống", "0901000001", "admin@giathub.vn",
-                "Văn phòng GiặtHub, Tân Bình", 0, 5.0, 0);
+                "Quản Trị Viên Hệ Thống", "0901000001", "admin@lavomini.vn",
+                "Văn phòng Lavo Mini, Tân Bình", 0, 5.0, 0);
 
         // 3. Shop: ticonht@gmail.com
         insertUserWithCredentials(db, "SHOP", "ticonht", PasswordHasher.hash("123456"),
@@ -291,7 +291,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         // Cửa hàng của ticonht@gmail.com để đặt đơn
         insertShop(db, "Giặt Sạch 24h", "601 Âu Cơ, P. 10, Tân Bình, TP.HCM", "02838999999",
                 5.0, 0, 18000, 0.3, "OPEN", 10.79480, 106.72050,
-                "Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Xanh SM");
+                "Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Lavo Mini");
 
         // Dịch vụ cơ bản của tiệm
         insertService(db, "Giặt sấy thông thường",

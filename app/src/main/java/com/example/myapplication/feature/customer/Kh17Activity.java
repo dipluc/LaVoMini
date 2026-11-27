@@ -128,7 +128,7 @@ public class Kh17Activity extends AppCompatActivity {
             cardNoShipper.setOnClickListener(v -> showFaqDetail(
                     R.drawable.ic_support_shipper,
                     "Không tìm được shipper?",
-                    "• Hệ thống tự động tìm lại tài xế GiặtHub mỗi 3 phút.\n"
+                    "• Hệ thống tự động tìm lại tài xế Lavo Mini mỗi 3 phút.\n"
                             + "• Bạn có thể chuyển sang hình thức Tự mang đến shop hoặc đổi khung giờ lấy đồ trong Chi tiết đơn.\n"
                             + "• Nếu cần gấp, bấm Nhắn hỗ trợ để điều phối viên hỗ trợ gán chuyến ngay."
             ));
@@ -237,7 +237,7 @@ public class Kh17Activity extends AppCompatActivity {
         XanhModalSheet.showForm(
                 this,
                 R.drawable.ic_support_3d,
-                "Nhắn hỗ trợ GiặtHub",
+                "Nhắn hỗ trợ Lavo Mini",
                 "Đội ngũ CSKH sẽ phản hồi trong vòng 15 phút.",
                 fields,
                 "Gửi yêu cầu",
@@ -286,7 +286,7 @@ public class Kh17Activity extends AppCompatActivity {
                 this,
                 R.drawable.ic_warning_triangle_amber,
                 "Gửi khiếu nại đơn giặt",
-                "Cung cấp mã đơn và mô tả chi tiết để GiặtHub xử lý bồi hoàn nhanh chóng.",
+                "Cung cấp mã đơn và mô tả chi tiết để Lavo Mini xử lý bồi hoàn nhanh chóng.",
                 fields,
                 "Gửi khiếu nại",
                 (values, inputs) -> {

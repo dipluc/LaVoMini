@@ -186,7 +186,7 @@ public class Kh01Activity extends AppCompatActivity {
             if (tvTag != null) {
                 String firstService = (s.servicesList != null && !s.servicesList.isEmpty())
                         ? s.servicesList.split(",")[0].trim() : "Giặt sấy";
-                tvTag.setText("⚡ " + firstService + " · Giao Xanh SM");
+                tvTag.setText("⚡ " + firstService + " · Giao Lavo Mini");
             }
 
             card.setOnClickListener(v -> {

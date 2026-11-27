@@ -72,12 +72,12 @@
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
           <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="@font/inter_medium" android:textSize="13sp" android:text="Chủ tài khoản" android:textColor="@color/text_tertiary" />
-          <TextView android:id="@+id/bankHolder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_semibold" android:textSize="13sp" android:text="CONG TY AO SACH" android:textColor="@color/text_primary" />
+          <TextView android:id="@+id/bankHolder" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_semibold" android:textSize="13sp" android:text="CONG TY LAVO MINI" android:textColor="@color/text_primary" />
         </LinearLayout>
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/surface_border" android:layout_marginTop="12dp" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="12dp">
           <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="@font/inter_medium" android:textSize="13sp" android:text="Nội dung CK" android:textColor="@color/text_tertiary" />
-          <TextView android:id="@+id/bankContent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_semibold" android:textSize="13sp" android:text="AOSACH000000" android:textColor="@color/brand_800" />
+          <TextView android:id="@+id/bankContent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/inter_semibold" android:textSize="13sp" android:text="LAVO000000" android:textColor="@color/brand_800" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="10dp">
           <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:fontFamily="@font/inter_medium" android:textSize="13sp" android:text="Số tiền" android:textColor="@color/text_tertiary" />

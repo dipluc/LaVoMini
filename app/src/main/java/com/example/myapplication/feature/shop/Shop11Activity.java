@@ -37,7 +37,7 @@ public class Shop11Activity extends AppCompatActivity {
                 R.id.lienHeBoPhanDoiTac,
                 "SHOP",
                 "Liên hệ bộ phận đối tác (Admin)",
-                "Gửi thắc mắc hoặc bổ sung hồ sơ mở cửa hàng tới Admin GiặtHub.",
+                "Gửi thắc mắc hoặc bổ sung hồ sơ mở cửa hàng tới Admin Lavo Mini.",
                 "Hỗ trợ đối tác",
                 ""
         );

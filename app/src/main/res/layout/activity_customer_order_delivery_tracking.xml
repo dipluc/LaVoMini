@@ -255,7 +255,7 @@
                                 android:fontFamily="@font/inter_medium"
                                 android:textSize="12sp"
                                 android:includeFontPadding="false"
-                                android:text="4.9 · Xe máy điện Xanh SM"
+                                android:text="4.9 · Xe máy điện Lavo Mini"
                                 android:textColor="@color/text_tertiary" />
                         </LinearLayout>
                     </LinearLayout>

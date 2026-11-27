@@ -285,7 +285,7 @@ public class Kh06Activity extends AppCompatActivity {
                 this,
                 isHome ? R.drawable.ic_address_home : R.drawable.ic_address_work,
                 isHome ? "Chỉnh sửa địa chỉ Nhà" : "Chỉnh sửa địa chỉ Công ty",
-                "Cập nhật địa chỉ chính xác giúp tài xế GiặtHub đến nhận đồ nhanh hơn.",
+                "Cập nhật địa chỉ chính xác giúp tài xế Lavo Mini đến nhận đồ nhanh hơn.",
                 fields,
                 "Lưu địa chỉ",
                 (values, inputs) -> {

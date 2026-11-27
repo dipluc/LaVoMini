@@ -68,7 +68,7 @@ public class Eco01Activity extends AppCompatActivity {
         String[] parts = customer.name == null ? new String[0] : customer.name.trim().split("\\s+");
         String shortName = parts.length >= 2 ? parts[parts.length - 2] + " " + parts[parts.length - 1]
                 : (parts.length == 1 ? parts[0] : "bạn");
-        text(R.id.giathubCuaHuy, "GiặtHub của " + shortName);
+        text(R.id.giathubCuaHuy, "Lavo Mini của " + shortName);
         text(R.id.tranQuocHuy0902345678, customer.name + " · " + customer.phone);
 
         shipperProfile = db.findPartnerByPhone("SHIPPER", customer.phone);

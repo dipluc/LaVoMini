@@ -24,7 +24,7 @@ public class Kh40Activity extends AppCompatActivity {
                 R.id.huyDonVaKhieuNai,
                 "CUSTOMER",
                 "Hỗ trợ hủy đơn & khiếu nại",
-                "Gửi thắc mắc hoặc yêu cầu khiếu nại tới Admin GiặtHub.",
+                "Gửi thắc mắc hoặc yêu cầu khiếu nại tới Admin Lavo Mini.",
                 "Khiếu nại",
                 ""
         );

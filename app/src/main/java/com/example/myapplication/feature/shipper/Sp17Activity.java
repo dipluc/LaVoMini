@@ -47,7 +47,7 @@ public class Sp17Activity extends AppCompatActivity {
                 R.id.anToanVaHoTro,
                 "SHIPPER",
                 "An toàn & Hỗ trợ Shipper",
-                "Gửi báo cáo an toàn hoặc yêu cầu hỗ trợ tới Admin GiặtHub.",
+                "Gửi báo cáo an toàn hoặc yêu cầu hỗ trợ tới Admin Lavo Mini.",
                 "Hỗ trợ shipper",
                 ""
         );

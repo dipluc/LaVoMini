@@ -114,7 +114,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_regular"
-                        android:text="Quy chuẩn minh bạch về cân nặng, thời gian xử lý và giao nhận Xanh SM."
+                        android:text="Quy chuẩn minh bạch về cân nặng, thời gian xử lý và giao nhận Lavo Mini."
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -261,7 +261,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="3dp"
-                        android:text="Phí vận chuyển xe điện Xanh SM được tính và hiển thị rõ ràng cho từng chiều lấy và giao trả."
+                        android:text="Phí vận chuyển xe điện Lavo Mini được tính và hiển thị rõ ràng cho từng chiều lấy và giao trả."
                         android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
                 </LinearLayout>

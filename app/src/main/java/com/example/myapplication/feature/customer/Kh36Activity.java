@@ -35,7 +35,7 @@ public class Kh36Activity extends AppCompatActivity {
     // Tài khoản nhận chuyển khoản (demo) — khớp với thẻ hiển thị trong layout.
     private static final String BANK_CODE = "VCB";
     private static final String BANK_ACCOUNT = "0071000123456";
-    private static final String BANK_HOLDER = "CONG TY AO SACH";
+    private static final String BANK_HOLDER = "CONG TY LAVO MINI";
     private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
     private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
 
@@ -68,7 +68,7 @@ public class Kh36Activity extends AppCompatActivity {
         int totalAmount = laundrySubtotal + deliveryFee;
 
         bindSummary(shopName, draft, pickupAddr, deliveryAddr, checkout, laundrySubtotal, deliveryFee, totalAmount);
-        payRef = "AOSACH" + String.format(Locale.US, "%06d", (System.currentTimeMillis() / 1000L) % 1000000L);
+        payRef = "LAVO" + String.format(Locale.US, "%06d", (System.currentTimeMillis() / 1000L) % 1000000L);
         bindBankInfo(totalAmount);
         setupPaymentToggle();
         // Chọn sẵn phương thức mặc định của tài khoản (cài ở Tài khoản › Thanh toán).

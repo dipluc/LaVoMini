@@ -563,7 +563,7 @@
                     android:layout_weight="1"
                     android:fontFamily="@font/inter_medium"
                     android:lineSpacingExtra="2dp"
-                    android:text="Một tài khoản GiặtHub có thể chuyển linh hoạt giữa các không gian theo quyền được cấp."
+                    android:text="Một tài khoản Lavo Mini có thể chuyển linh hoạt giữa các không gian theo quyền được cấp."
                     android:textColor="@color/brand_800"
                     android:textSize="12sp" />
             </LinearLayout>

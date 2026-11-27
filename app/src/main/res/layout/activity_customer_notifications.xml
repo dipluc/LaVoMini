@@ -409,7 +409,7 @@
                         android:fontFamily="@font/inter_medium"
                         android:textSize="12sp"
                         android:textColor="@color/text_tertiary"
-                        android:text="GH-2111-0031 · Cảm ơn bạn đã dùng GiặtHub. Chia sẻ đánh giá của bạn nhé!" />
+                        android:text="GH-2111-0031 · Cảm ơn bạn đã dùng Lavo Mini. Chia sẻ đánh giá của bạn nhé!" />
                 </LinearLayout>
             </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -459,7 +459,7 @@
                             android:fontFamily="@font/inter_semibold"
                             android:textSize="15sp"
                             android:includeFontPadding="false"
-                            android:text="Không gian GiặtHub"
+                            android:text="Không gian Lavo Mini"
                             android:textColor="@color/text_primary" />
 
                         <TextView
@@ -751,7 +751,7 @@
                         android:layout_marginEnd="8dp"
                         android:fontFamily="@font/inter_medium"
                         android:textSize="12sp"
-                        android:text="GiặtHub 0.1"
+                        android:text="Lavo Mini 0.1"
                         android:textColor="@color/text_tertiary" />
 
                     <ImageView

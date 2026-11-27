@@ -135,7 +135,7 @@
                 android:fontFamily="@font/inter_semibold"
                 android:textSize="14sp"
                 android:includeFontPadding="false"
-                android:text="Bạn sử dụng GiặtHub với vai trò"
+                android:text="Bạn sử dụng Lavo Mini với vai trò"
                 android:textColor="@color/text_primary" />
 
             <LinearLayout
