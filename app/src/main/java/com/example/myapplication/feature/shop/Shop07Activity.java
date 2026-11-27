@@ -53,6 +53,7 @@ public class Shop07Activity extends AppCompatActivity {
                     android.content.ContentValues orderName = new android.content.ContentValues();
                     orderName.put("shop_name", newName);
                     db.getWritableDatabase().update("orders", orderName, "shop_id = ?", new String[]{String.valueOf(shop.id)});
+                    db.notifyLocalMutation();
                     shop.name = newName;
                     android.content.SharedPreferences.Editor editor = settings.edit();
                     for (int i = 0; i < fields.length; i++) editor.putString(keys[i], ((android.widget.EditText) findViewById(fields[i])).getText().toString().trim());
@@ -75,6 +76,7 @@ public class Shop07Activity extends AppCompatActivity {
                 android.content.ContentValues status = new android.content.ContentValues();
                 status.put("status", accepting[0] ? "OPEN" : "CLOSED");
                 db.getWritableDatabase().update("shops", status, "id = ?", new String[]{String.valueOf(matches.get(0).id)});
+                db.notifyLocalMutation();
                 badge.setText(accepting[0] ? "✓ ĐANG BẬT" : "TẠM NGƯNG");
                 badge.setTextColor(getColor(accepting[0] ? R.color.status_success : R.color.status_warning));
             });

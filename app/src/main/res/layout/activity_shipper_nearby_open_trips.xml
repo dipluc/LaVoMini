@@ -282,6 +282,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
+                        android:id="@+id/trip1Sub"
                         android:text="GH-2311-0042 · 12 Nguyễn Gia Trí → Giặt Sạch 24h · COD 0đ"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
@@ -347,6 +348,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
+                        android:id="@+id/trip2Sub"
                         android:text="GH-2311-0045 · Giặt Sạch 24h → 45 D2 · COD 108.000đ"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
@@ -414,6 +416,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
+                        android:id="@+id/trip3Sub"
                         android:text="GH-2311-0048 · Vinhomes Central Park → Giặt Sạch 24h"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />

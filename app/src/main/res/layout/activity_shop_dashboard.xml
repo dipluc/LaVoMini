@@ -471,6 +471,7 @@
                 </LinearLayout>
             </LinearLayout>
             <LinearLayout
+                android:id="@+id/bannerPending"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -670,7 +671,7 @@
                         android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:text="Nhân viên"
+                        android:text="Xử lý đơn"
                         android:textColor="@color/brand_800"
                         android:textSize="11.5sp" />
                 </LinearLayout>

@@ -134,6 +134,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
+                        android:id="@+id/tripAcceptedLine"
                         android:text="GH-2311-0042 · Chặng lấy đồ · Hãy di chuyển tới điểm lấy."
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
@@ -297,6 +298,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_regular"
+                        android:id="@+id/pickupAddr"
                         android:text="12 Nguyễn Gia Trí, Bình Thạnh · 1 túi (~5 kg)"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
@@ -353,6 +355,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_regular"
+                        android:id="@+id/shopAddr"
                         android:text="86 Nguyễn Gia Trí, Bình Thạnh · Cách 1,7 km"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />

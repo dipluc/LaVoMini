@@ -88,8 +88,8 @@ public class XanhMapActivity extends AppCompatActivity {
     private void applySavedPickupAddress() {
         int userId = com.example.myapplication.core.session.SessionManager.ensureCustomerSession(this);
         android.content.SharedPreferences p = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
-        String defaultHome = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-        String defaultWork = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+        String defaultHome = "";
+        String defaultWork = "";
         String workAddr = p.getString("work_addr_" + userId, defaultWork);
         String homeAddr = p.getString("home_addr_" + userId, defaultHome);
         boolean workDeleted = p.getBoolean("work_deleted_" + userId, false);
@@ -477,36 +477,42 @@ public class XanhMapActivity extends AppCompatActivity {
             });
 
             btnBook.setOnClickListener(v -> {
+                com.example.myapplication.core.database.AppDatabaseHelper db =
+                        com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
+                com.example.myapplication.core.database.Shop nearestShop = db.getNearestOpenShop();
+                if (nearestShop == null) {
+                    android.widget.Toast.makeText(this, "Hiện chưa có cửa hàng nào đang mở nhận đơn.", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 String serviceName = isExpressSelected ? "Lavo Mini Hỏa Tốc (25.000đ)" : "Lavo Mini Giao Nhanh (16.000đ)";
                 int fee = isExpressSelected ? 25000 : 16000;
                 TextView tvSubtitle = findViewById(R.id.tvLocationSubtitle);
-                String currentAddr = tvSubtitle != null ? tvSubtitle.getText().toString() : "12 Nguyễn Gia Trí, Phường 25, Bình Thạnh";
+                String currentAddr = tvSubtitle != null ? tvSubtitle.getText().toString() : "";
 
                 // Lưu đơn giặt vào cơ sở dữ liệu SQLite
                 int userId = com.example.myapplication.core.session.SessionManager.getUserId(this);
-                com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this).insertNewOrder(
+                db.insertNewOrder(
                         userId,
-                        "Giặt Sạch 24h",
+                        nearestShop.id,
+                        nearestShop.name,
                         serviceName,
                         4.0,
-                        fee + 54000,
+                        fee + (int) (nearestShop.pricePerKg * 4L),
                         fee,
                         currentAddr,
                         currentAddr,
                         "Ví Lavo Mini",
-                        "Trần Quốc Huy",
-                        "0908 123 456",
-                        "VinFast Feliz (59-G1 123.45)"
+                        "",
+                        "",
+                        ""
                 );
 
                 XanhModalSheet.showInfo(
                         this,
                         R.drawable.ic_support_shipper,
-                        "Đã kết nối tài xế Lavo Mini",
+                        "Đã tạo đơn tại " + nearestShop.name,
                         "• Dịch vụ: " + serviceName
-                                + "\n• Tài xế: Trần Quốc Huy · 0908 123 456"
-                                + "\n• Phương tiện: VinFast Feliz (59-G1 123.45)"
-                                + "\n• Dự kiến đến lấy đồ trong 3 phút tại: " + currentAddr,
+                                + "\n• Điểm lấy đồ: " + (currentAddr.isEmpty() ? "Chưa chọn địa chỉ" : currentAddr),
                         "Xem lộ trình trực tiếp",
                         () -> {
                             Intent intent = new Intent(this, Kh22Activity.class);

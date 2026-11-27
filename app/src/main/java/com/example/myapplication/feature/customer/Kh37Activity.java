@@ -27,8 +27,8 @@ public class Kh37Activity extends AppCompatActivity {
 
     private Order latestOrder;
     private static final String PREF_ADDRESSES = "giathub_addresses";
-    private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-    private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+    private static final String DEFAULT_HOME_ADDR = "";
+    private static final String DEFAULT_WORK_ADDR = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,7 +75,7 @@ public class Kh37Activity extends AppCompatActivity {
         Shop shop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
         String shopName = latestOrder != null && latestOrder.shopName != null && !latestOrder.shopName.isEmpty()
                 ? latestOrder.shopName
-                : (shop != null ? shop.name : "Giặt Sạch 24h");
+                : (shop != null ? shop.name : "Chưa chọn tiệm");
         String orderCode = latestOrder != null && latestOrder.orderCode != null && !latestOrder.orderCode.isEmpty()
                 ? latestOrder.orderCode
                 : "Chưa có mã đơn";
@@ -138,7 +138,7 @@ public class Kh37Activity extends AppCompatActivity {
                 ? latestOrder.deliveryAddress
                 : pickupAddr;
 
-        String contact = user != null ? (user.name + " · " + user.phone) : "Nguyễn Minh Anh · 0912 345 678";
+        String contact = user != null ? (user.name + " · " + user.phone) : "Chưa có thông tin liên hệ";
         String pickupNote = "WORK".equals(defaultKey)
                 ? p.getString("work_note_" + userId, "Gửi lễ tân sảnh B")
                 : p.getString("home_note_" + userId, "Hẻm xe hơi, gọi khi tới");

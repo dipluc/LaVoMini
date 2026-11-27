@@ -47,7 +47,6 @@ public class Ad07Activity extends AppCompatActivity {
             {"CUSTOMER", "Khách hàng"},
             {"SHIPPER", "Shipper"},
             {"SHOP", "Chủ tiệm"},
-            {"STAFF", "Nhân viên"},
             {"AUTH", "Tài khoản"}
     };
 
@@ -427,8 +426,6 @@ public class Ad07Activity extends AppCompatActivity {
                 return new int[]{Color.parseColor("#0B6E4F"), Color.parseColor("#E6F7F0")};
             case "SHOP":
                 return new int[]{Color.parseColor("#795315"), Color.parseColor("#FFF4DD")};
-            case "STAFF":
-                return new int[]{Color.parseColor("#3B499F"), Color.parseColor("#ECEEFF")};
             case "AUTH":
                 return new int[]{Color.parseColor("#8B2635"), Color.parseColor("#FDECEF")};
             case "CUSTOMER":

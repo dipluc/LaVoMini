@@ -127,16 +127,17 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Yêu cầu bàn giao COD từ Huy"
+                            android:text="Chưa có COD chờ bàn giao"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/moTaBanGiaoCod"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Trần Quốc Huy · Bàn giao tiền thu hộ cuối ca"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -192,16 +193,17 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="246.000đ"
+                            android:text="0đ"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/moTaTongTienCod"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Gồm 2 đơn giao trả thu tiền mặt trong ca"
+                        android:text="0 đơn giao trả thu tiền mặt chờ đối soát"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -239,7 +241,7 @@
                         android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
-                        android:text="GH-2311-0042"
+                        android:text="—"
                         android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
 
@@ -249,7 +251,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="123.600đ"
+                        android:text="0đ"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -273,7 +275,7 @@
                         android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
-                        android:text="GH-2311-0041"
+                        android:text="—"
                         android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
 
@@ -283,7 +285,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="122.400đ"
+                        android:text="0đ"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -434,10 +436,9 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
                         android:minHeight="84dp"
-                        android:text="Đã nhận đủ 246.000đ, hai khoản COD đã khớp."
                         android:background="@null"
                         android:gravity="top|start"
-                        android:hint="Đã nhận đủ 246.000đ, hai khoản COD đã khớp."
+                        android:hint="Nhập ghi chú đối soát COD..."
                         android:inputType="textMultiLine"
                         android:paddingTop="12dp"
                         android:paddingBottom="12dp"

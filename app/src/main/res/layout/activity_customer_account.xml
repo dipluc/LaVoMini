@@ -597,6 +597,63 @@
                 android:background="@drawable/bg_white_r15"
                 android:elevation="1dp">
 
+                <!-- Row 0: Giao diện (Sáng/Tối) -->
+                <LinearLayout
+                    android:id="@+id/giaoDienHienThi"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:padding="8dp"
+                        android:background="@drawable/bg_icon_tile"
+                        android:src="@drawable/ic_check_dark"
+                        android:contentDescription="@null"
+                        app:tint="@color/brand_800" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="12dp"
+                        android:fontFamily="@font/inter_medium"
+                        android:textSize="14sp"
+                        android:text="Giao diện"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/cheDoHienThi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:fontFamily="@font/inter_medium"
+                        android:textSize="12sp"
+                        android:text="Theo hệ thống"
+                        android:textColor="@color/text_tertiary" />
+
+                    <ImageView
+                        android:layout_width="12dp"
+                        android:layout_height="12dp"
+                        android:src="@drawable/ic_chevron_right_gray"
+                        android:contentDescription="@null"
+                        app:tint="@color/text_tertiary" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="62dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@color/surface_border" />
+
                 <!-- Row 1: Bảo mật và quyền riêng tư -->
                 <LinearLayout
                     android:id="@+id/baoMatVaQuyenRiengTu"

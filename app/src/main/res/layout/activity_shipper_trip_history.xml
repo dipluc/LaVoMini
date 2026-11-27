@@ -269,6 +269,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tripSub1"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -335,6 +336,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tripSub2"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -401,6 +403,7 @@
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/tripSub3"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"

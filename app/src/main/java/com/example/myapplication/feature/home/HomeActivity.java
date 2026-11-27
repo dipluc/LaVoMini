@@ -53,23 +53,13 @@ public class HomeActivity extends AppCompatActivity {
         refreshDynamicHomeData();
     }
 
+
     private void refreshDynamicHomeData() {
         int userId = SessionManager.ensureCustomerSession(this);
-        clearGeneratedAddress(userId);
         refreshHeaderState(userId);
         refreshFilterChipVisuals();
         setupShopCards();
         refreshActiveOrder(userId);
-    }
-
-    private void clearGeneratedAddress(int userId) {
-        SharedPreferences p = getSharedPreferences(PREF_ADDRESSES, MODE_PRIVATE);
-        User user = AppDatabaseHelper.getInstance(this).getUser(userId);
-        if (user != null && !"diepnguyen".equalsIgnoreCase(user.username)
-                && "613 Âu Cơ, P. 10, Tân Bình, TP.HCM".equals(user.defaultAddress)
-                && !p.contains("home_addr_" + userId)) {
-            AppDatabaseHelper.getInstance(this).updateUserDefaultAddress(userId, "");
-        }
     }
 
     private void refreshHeaderState(int userId) {
@@ -230,8 +220,9 @@ public class HomeActivity extends AppCompatActivity {
 
     private void setupShopCards() {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        List<Shop> allShops = db.getAllShops();
         ShopFilterPrefs.FilterState filter = ShopFilterPrefs.load(this);
-        List<Shop> shops = ShopFilterPrefs.apply(db.getAllShops(), filter);
+        List<Shop> shops = ShopFilterPrefs.apply(allShops, filter);
 
         TextView tvSection = findViewById(R.id.shopsTitle);
         if (tvSection != null) {
@@ -243,7 +234,33 @@ public class HomeActivity extends AppCompatActivity {
         View cardOne = findViewById(R.id.shopCardOne);
         View cardTwo = findViewById(R.id.shopCardTwo);
 
-        if (shops.isEmpty()) {
+        if (allShops.isEmpty()) {
+            if (cardOne != null) {
+                cardOne.setVisibility(View.VISIBLE);
+                boolean signedIn = SessionManager.getUserId(this) > 0;
+                String role = SessionManager.getRole(this);
+                ((TextView) cardOne.findViewById(R.id.shopBadge)).setText("Trống");
+                ((TextView) cardOne.findViewById(R.id.shopName)).setText("Chưa có cửa hàng nào");
+                if (signedIn) {
+                    if ("SHOP".equalsIgnoreCase(role)) {
+                        ((TextView) cardOne.findViewById(R.id.shopRating)).setText("Chạm để hoàn tất / mở cửa hàng của bạn");
+                        ((TextView) cardOne.findViewById(R.id.shopPrice)).setText("Mở cửa hàng");
+                        cardOne.setOnClickListener(v -> Flow.openScreen(this, "SHOP02"));
+                    } else {
+                        ((TextView) cardOne.findViewById(R.id.shopRating)).setText("Chưa có tiệm đang hoạt động gần bạn");
+                        ((TextView) cardOne.findViewById(R.id.shopPrice)).setText("Khám phá");
+                        cardOne.setOnClickListener(v -> Flow.openScreen(this, "KH01"));
+                    }
+                } else {
+                    ((TextView) cardOne.findViewById(R.id.shopRating)).setText("Đăng ký chủ tiệm để tạo cửa hàng");
+                    ((TextView) cardOne.findViewById(R.id.shopPrice)).setText("Đăng nhập");
+                    cardOne.setOnClickListener(v -> Flow.openScreen(this, "AUTH01"));
+                }
+                View unit = cardOne.findViewById(R.id.shopPriceUnit);
+                if (unit != null) unit.setVisibility(View.GONE);
+            }
+            if (cardTwo != null) cardTwo.setVisibility(View.GONE);
+        } else if (shops.isEmpty()) {
             if (cardOne != null) {
                 cardOne.setVisibility(View.VISIBLE);
                 ((TextView) cardOne.findViewById(R.id.shopBadge)).setText("Bộ lọc");
@@ -375,7 +392,7 @@ public class HomeActivity extends AppCompatActivity {
                 {"Shipper - Bàn giao đồ tại shop (SP13)", "SHIPPER", "SP13"},
                 {"Chủ tiệm - Tổng quan cửa hàng (SHOP02)", "SHOP", "SHOP02"},
                 {"Chủ tiệm - Đăng ký cửa hàng (SHOP01)", "SHOP", "SHOP01"},
-                {"Nhân viên - Tiếp nhận giặt sấy (NV01)", "STAFF", "NV01"},
+                {"Chủ tiệm - Hàng đợi xử lý (NV01)", "SHOP", "NV01"},
                 {"Quản trị - Bảng điều khiển Admin (AD01)", "ADMIN", "AD01"},
                 {"Tài khoản - Đăng nhập / Đăng ký (AUTH01)", "AUTH", "AUTH01"},
                 {"Hệ sinh thái - Mạng lưới sống xanh (ECO01)", "ECO", "ECO01"}

@@ -22,7 +22,6 @@ import com.example.myapplication.core.session.SessionManager;
  * <p>Hỗ trợ đăng nhập thật bằng:
  * 1) Tên đăng nhập / Email / SĐT + Mật khẩu (kiểm tra hash trong SQLite).
  * 2) Số điện thoại + mã OTP 6 chữ số (AUTH02).
- * 3) Hàng chip "Trải nghiệm nhanh theo vai trò" giữ lại để kiểm thử nhanh 5 vai trò.
  */
 public class Auth01Activity extends AppCompatActivity {
 
@@ -50,13 +49,6 @@ public class Auth01Activity extends AppCompatActivity {
             startActivity(i);
         });
         bind(R.id.chuaCoTaiKhoanDangKy, v -> Flow.openScreen(this, "AUTH03"));
-
-        // Chip chọn vai trò trải nghiệm nhanh (demo / kiểm thử).
-        bind(R.id.roleKhach, v -> loginAs("CUSTOMER"));
-        bind(R.id.roleShipper, v -> loginAs("SHIPPER"));
-        bind(R.id.roleShop, v -> loginAs("SHOP"));
-        bind(R.id.roleNhanVien, v -> loginAs("STAFF"));
-        bind(R.id.roleAdmin, v -> loginAs("ADMIN"));
     }
 
     private void bind(int id, View.OnClickListener l) {
@@ -159,18 +151,13 @@ public class Auth01Activity extends AppCompatActivity {
         });
     }
 
-    /** Vào nhanh theo vai trò bằng tài khoản seed đầu tiên của vai trò đó (giữ để kiểm thử). */
-    private void loginAs(String role) {
-        User user = AppDatabaseHelper.getInstance(this).getUserByRole(role);
-        signIn(user, role);
-    }
-
     /** Lưu phiên và mở đúng dashboard theo vai trò. */
     public static void completeSignIn(AppCompatActivity activity, User user, String fallbackRole) {
         if (user == null) {
-            user = AppDatabaseHelper.getInstance(activity).getUserByRole(fallbackRole);
+            Toast.makeText(activity, "Chưa có tài khoản nào. Vui lòng đăng ký tài khoản mới.", Toast.LENGTH_SHORT).show();
+            return;
         }
-        String role = (user != null && user.role != null) ? user.role : fallbackRole;
+        String role = user.role != null ? user.role : fallbackRole;
         if (user != null) {
             String st = AppDatabaseHelper.getInstance(activity).getApprovalStatus(user.id);
             if ("LOCKED".equals(st) || "DELETED".equals(st)) {
@@ -186,13 +173,25 @@ public class Auth01Activity extends AppCompatActivity {
         }
         SessionManager.setRole(activity, role);
 
-        // Đối tác (shipper/shop) chưa được duyệt → vào màn chờ duyệt, không vào dashboard.
+        // Đối tác (shipper/shop) chưa được duyệt → hoàn tất hồ sơ (nếu còn trống) hoặc vào màn chờ duyệt.
         if (user != null && ("SHIPPER".equals(role) || "SHOP".equals(role))) {
             String approval = AppDatabaseHelper.getInstance(activity).getApprovalStatus(user.id);
             if (!"APPROVED".equals(approval)) {
+                boolean hasProfile = user.defaultAddress != null && !user.defaultAddress.trim().isEmpty();
+                if ("PENDING".equals(approval) && !hasProfile) {
+                    Toast.makeText(activity,
+                            "SHIPPER".equals(role)
+                                    ? "Vui lòng hoàn tất thông tin phương tiện & giấy tờ shipper để gửi duyệt."
+                                    : "Vui lòng hoàn tất thông tin cửa hàng & giấy tờ kinh doanh để gửi duyệt.",
+                            Toast.LENGTH_LONG).show();
+                    Flow.openScreen(activity, "SHIPPER".equals(role) ? "SP01" : "SHOP01");
+                    return;
+                }
                 Toast.makeText(activity,
                         "REJECTED".equals(approval)
                                 ? "Hồ sơ đối tác đã bị từ chối"
+                                : "NEED_INFO".equals(approval)
+                                ? "Hồ sơ cần bổ sung thông tin"
                                 : "Hồ sơ đang chờ admin duyệt",
                         Toast.LENGTH_SHORT).show();
                 Flow.openScreen(activity, "SHIPPER".equals(role) ? "SP02" : "SHOP11");
@@ -203,7 +202,6 @@ public class Auth01Activity extends AppCompatActivity {
         switch (role) {
             case "SHIPPER": Flow.openScreen(activity, "SP03"); break;
             case "SHOP":    Flow.openScreen(activity, "SHOP02"); break;
-            case "STAFF":   Flow.openScreen(activity, "NV01"); break;
             case "ADMIN":   Flow.openScreen(activity, "AD01"); break;
             default:        Flow.openHome(activity);
         }

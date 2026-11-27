@@ -176,10 +176,9 @@
                         android:gravity="center_vertical"
                         android:fontFamily="@font/inter_medium"
                         android:textSize="14sp"
-                        android:text="Giặt Sạch 24h"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_tertiary"
-                        android:hint="Nhập tên tiệm giặt"
+                        android:hint="Nhập tên tiệm giặt (ví dụ: Giặt Sạch 24h)"
                         android:inputType="text"
                         android:maxLines="1"
                         android:imeOptions="actionNext" />
@@ -258,15 +257,16 @@
 
                 <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="52dp"
                     android:layout_marginTop="6dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/bg_input_field"
                     android:paddingStart="14dp"
-                    android:paddingEnd="14dp">
+                    android:paddingEnd="10dp">
 
                     <ImageView
+                        android:id="@+id/ivShopPinIcon"
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_location_pin_outline_dark"
@@ -279,18 +279,44 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
+                        android:layout_marginEnd="8dp"
                         android:background="@null"
                         android:gravity="center_vertical"
                         android:fontFamily="@font/inter_medium"
                         android:textSize="14sp"
-                        android:text="86 Nguyễn Gia Trí, Bình Thạnh, TP.HCM"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_tertiary"
                         android:hint="Số nhà, tên đường, quận/huyện"
                         android:inputType="text"
                         android:maxLines="1"
                         android:imeOptions="actionNext" />
+
+                    <TextView
+                        android:id="@+id/btnPinShopLocation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:gravity="center"
+                        android:background="@drawable/bg_status_chip"
+                        android:paddingStart="11dp"
+                        android:paddingEnd="11dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11.5sp"
+                        android:includeFontPadding="false"
+                        android:text="Ghim bản đồ"
+                        android:textColor="@color/brand_800"
+                        android:clickable="true"
+                        android:focusable="true" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvShopPinCoords"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:textSize="11.5sp"
+                    android:text="Chưa ghim tọa độ · Chạm 'Ghim bản đồ' để chọn vị trí chính xác"
+                    android:textColor="@color/text_tertiary" />
             </LinearLayout>
 
             <!-- Field 4: Giờ mở cửa · Bán kính giao nhận -->
@@ -311,14 +337,17 @@
                     android:textColor="@color/text_secondary" />
 
                 <LinearLayout
+                    android:id="@+id/rowHoursRadius"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
+                    android:layout_height="52dp"
                     android:layout_marginTop="6dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:background="@drawable/bg_input_field"
                     android:paddingStart="14dp"
-                    android:paddingEnd="14dp">
+                    android:paddingEnd="10dp"
+                    android:clickable="true"
+                    android:focusable="true">
 
                     <ImageView
                         android:layout_width="20dp"
@@ -333,17 +362,35 @@
                         android:layout_height="match_parent"
                         android:layout_weight="1"
                         android:layout_marginStart="10dp"
+                        android:layout_marginEnd="8dp"
                         android:background="@null"
                         android:gravity="center_vertical"
                         android:fontFamily="@font/inter_medium"
                         android:textSize="14sp"
-                        android:text="07:00–21:00 · 5 km"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_tertiary"
-                        android:hint="Khung giờ hoạt động · Bán kính (km)"
-                        android:inputType="text"
-                        android:maxLines="1"
-                        android:imeOptions="actionNext" />
+                        android:hint="Chạm để chọn khung giờ &amp; bán kính (km)"
+                        android:focusable="false"
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:inputType="none"
+                        android:maxLines="1" />
+
+                    <TextView
+                        android:id="@+id/btnPickHoursRadius"
+                        android:layout_width="wrap_content"
+                        android:layout_height="34dp"
+                        android:gravity="center"
+                        android:background="@drawable/bg_status_chip"
+                        android:paddingStart="11dp"
+                        android:paddingEnd="11dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="11.5sp"
+                        android:includeFontPadding="false"
+                        android:text="Chọn giờ · km"
+                        android:textColor="@color/brand_800"
+                        android:clickable="true"
+                        android:focusable="true" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -351,35 +398,57 @@
             <LinearLayout
                 android:id="@+id/giayToKinhDoanh"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:background="@drawable/bg_chip"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
                     android:id="@+id/ivBusinessDocStatus"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:padding="7dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
                     android:background="@drawable/bg_icon_tile"
                     android:src="@drawable/ic_camera_add_outline"
                     android:contentDescription="@null"
                     app:tint="@color/brand_800" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="13sp"
-                    android:text="Giấy tờ kinh doanh"
-                    android:textColor="@color/text_primary" />
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvBusinessDocTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="13sp"
+                        android:text="Giấy tờ kinh doanh"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvBusinessDocSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="11sp"
+                        android:text="Chọn ảnh từ thư viện hoặc chụp trực tiếp"
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvBusinessDocBadge"
@@ -400,35 +469,57 @@
             <LinearLayout
                 android:id="@+id/anhMatTienVaThietBiGiat"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
                 android:layout_marginTop="10dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:background="@drawable/bg_chip"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
                     android:id="@+id/ivStorePhotoStatus"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:padding="7dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
                     android:background="@drawable/bg_icon_tile"
                     android:src="@drawable/ic_camera_add_outline"
                     android:contentDescription="@null"
                     app:tint="@color/brand_800" />
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="13sp"
-                    android:text="Ảnh mặt tiền và thiết bị giặt"
-                    android:textColor="@color/text_primary" />
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvStorePhotoTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="13sp"
+                        android:text="Ảnh mặt tiền và thiết bị giặt"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvStorePhotoSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="11sp"
+                        android:text="Chọn ảnh từ thư viện hoặc chụp trực tiếp"
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvStorePhotoBadge"
@@ -488,10 +579,9 @@
                         android:gravity="center_vertical"
                         android:fontFamily="@font/inter_medium"
                         android:textSize="14sp"
-                        android:text="3 máy giặt, 2 máy sấy · 180 kg/ngày"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_tertiary"
-                        android:hint="Số lượng máy · Công suất (kg/ngày)"
+                        android:hint="Số lượng máy · Công suất (ví dụ: 3 máy giặt, 2 máy sấy)"
                         android:inputType="text"
                         android:maxLines="1"
                         android:imeOptions="actionDone" />

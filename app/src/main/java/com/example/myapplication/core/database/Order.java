@@ -16,6 +16,8 @@ public class Order {
     public int deliveryFee;
     public String paymentMethod;
     public String paymentStatus; // PAID, UNPAID
+    /** Id tài khoản shipper được gán (0 nếu chưa gán). Khớp chuyến theo id, không theo tên. */
+    public int shipperId;
     public String shipperName;
     public String shipperPhone;
     public String shipperVehicle;

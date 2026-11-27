@@ -127,16 +127,17 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Hỗ trợ chuyến chưa có người nhận"
+                            android:text="Không có sự cố chuyến đang mở"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/moTaSuCoChuyen"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Đơn GH-2311-0049 · Đang tìm tài xế nhận lấy đồ"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -272,7 +273,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Đã gửi lời mời tới Trần Quốc Huy"
+                            android:text="Chưa gửi lời mời nào"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -281,7 +282,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Còn 32 giây để tài xế phản hồi nhận chuyến"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>

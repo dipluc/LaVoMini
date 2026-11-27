@@ -63,13 +63,17 @@ public final class ShopTask {
             String role = SessionManager.getRole(activity);
             com.example.myapplication.core.database.Shop shop =
                     "SHOP".equals(role) ? db.getShopOfOwner(SessionManager.getUserId(activity)) : null;
-            Order o = db.findOrderForStep(stage, shop != null ? shop.id : 0, null);
+            if (shop == null && !"ADMIN".equals(role)) {
+                Toast.makeText(activity, "Chưa xác định được tiệm của tài khoản này.", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Order o = db.findOrderForStep(stage, shop != null ? shop.id : 0, 0);
             if (o == null) {
                 Toast.makeText(activity, "Không có đơn nào đang chờ bước \"" +
                         com.example.myapplication.core.database.OrderFlow.shortLabel(stage) + "\"", Toast.LENGTH_SHORT).show();
                 return;
             }
-            AppDatabaseHelper.AdvanceResult r = db.advanceOrder(o.id, stage, "SHOP".equals(role) || "STAFF".equals(role) ? role : "SHOP");
+            AppDatabaseHelper.AdvanceResult r = db.advanceOrder(o.id, stage, "SHOP".equals(role) ? role : "SHOP");
             Toast.makeText(activity, r.ok ? o.orderCode + " · " + r.message : r.message, Toast.LENGTH_SHORT).show();
             if (r.ok && next != null) Flow.openScreen(activity, next);
         });

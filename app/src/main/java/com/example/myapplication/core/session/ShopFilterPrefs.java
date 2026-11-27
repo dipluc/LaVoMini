@@ -72,7 +72,7 @@ public final class ShopFilterPrefs {
     }
 
     private static SharedPreferences prefs(Context ctx) {
-        return ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return ctx.getSharedPreferences(PREF_NAME + "_" + SessionManager.getUserId(ctx), Context.MODE_PRIVATE);
     }
 
     public static FilterState load(Context ctx) {
@@ -195,8 +195,8 @@ public final class ShopFilterPrefs {
     private static final String KEY_DRAFT_WASH_PRICE = "draft_wash_price";
 
     public static class DraftOrder {
-        public int washKg = 5;
-        public int ironCount = 1;
+        public int washKg = 0;
+        public int ironCount = 0;
         public int beddingCount = 0;
         public int washPricePerKg = 18000;
         public int ironPricePerItem = 35000;
@@ -259,8 +259,8 @@ public final class ShopFilterPrefs {
     public static DraftOrder loadDraftOrder(Context ctx) {
         SharedPreferences p = prefs(ctx);
         DraftOrder d = new DraftOrder();
-        d.washKg = p.getInt(KEY_DRAFT_WASH_KG, 5);
-        d.ironCount = p.getInt(KEY_DRAFT_IRON_COUNT, 1);
+        d.washKg = p.getInt(KEY_DRAFT_WASH_KG, 0);
+        d.ironCount = p.getInt(KEY_DRAFT_IRON_COUNT, 0);
         d.beddingCount = p.getInt(KEY_DRAFT_BEDDING_COUNT, 0);
         d.washPricePerKg = p.getInt(KEY_DRAFT_WASH_PRICE, 18000);
         return d;

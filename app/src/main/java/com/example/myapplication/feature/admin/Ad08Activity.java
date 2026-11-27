@@ -93,13 +93,18 @@ public class Ad08Activity extends AppCompatActivity {
     private void bindTicket(AppDatabaseHelper db) {
         TextView header = findViewById(R.id.kn0008Gh211100302);
         TextView badge = findViewById(R.id.dangXacMinh);
+        TextView desc = findViewById(R.id.moTaKhieuNai);
         if (ticket == null) {
             header.setText("Không có khiếu nại đang mở");
             badge.setText("TRỐNG");
+            if (desc != null) desc.setText("Hiện chưa có phiếu khiếu nại cần xử lý bồi thường.");
+            ((TextView) findViewById(R.id.n70000d)).setText("—");
+            ((TextView) findViewById(R.id.n200000d)).setText("—");
             return;
         }
         header.setText(ticket.ticketCode + " · " + ticket.title);
         badge.setText(ticket.getStatusLabel());
+        if (desc != null) desc.setText(ticket.category != null ? ticket.category : "");
         Order order = null;
         for (Order o : db.getAllOrders()) {
             if (o.orderCode != null && o.orderCode.equals(ticket.orderCode)) { order = o; break; }

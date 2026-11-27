@@ -36,12 +36,21 @@ public final class SessionManager {
 
     public static int getUserId(Context ctx) {
         return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-                .getInt(KEY_USER_ID, 1);
+                .getInt(KEY_USER_ID, -1);
+    }
+
+    /** Kiểm tra có tài khoản khách gốc (khi chuyển từ Khách -> Đối tác) hay không. */
+    public static boolean hasHomeCustomer(Context ctx) {
+        int home = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_HOME_CUSTOMER, -1);
+        if (home <= 0) return false;
+        User homeUser = AppDatabaseHelper.getInstance(ctx).getUser(home);
+        return homeUser != null && "CUSTOMER".equalsIgnoreCase(homeUser.role);
     }
 
     /**
      * Đồng bộ user_id trong session khớp với vai trò đang chọn.
-     * Nếu user_id hiện tại không thuộc vai trò mục tiêu, tự động chuyển sang tài khoản mặc định của vai trò đó.
+     * Tuyệt đối KHÔNG tự đăng nhập vào tài khoản CUSTOMER của người khác (như Diep) sau khi đã đăng xuất
+     * hoặc khi đang đăng nhập bằng tài khoản đối tác độc lập.
      */
     public static int syncUserForRole(Context ctx, String role) {
         String normalized = role == null ? "CUSTOMER" : role.toUpperCase();
@@ -50,8 +59,6 @@ public final class SessionManager {
         String targetDbRole = normalized;
         if ("AUTH".equals(normalized) || "ECO".equals(normalized)) {
             targetDbRole = "CUSTOMER";
-        } else if ("STAFF".equals(normalized)) {
-            targetDbRole = "SHOP";
         }
 
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
@@ -62,35 +69,39 @@ public final class SessionManager {
                 setUserId(ctx, homeUser.id);
                 return homeUser.id;
             }
+            User current = db.getUser(getUserId(ctx));
+            if (current != null && "CUSTOMER".equalsIgnoreCase(current.role)) {
+                return current.id;
+            }
+            setUserId(ctx, -1);
+            return -1;
         }
         User current = db.getUser(getUserId(ctx));
         if (current != null && targetDbRole.equalsIgnoreCase(current.role)) {
             return current.id;
         }
-        User roleUser = db.getUserByRole(targetDbRole);
-        if (roleUser != null) {
-            setUserId(ctx, roleUser.id);
-            return roleUser.id;
-        }
         return getUserId(ctx);
     }
 
     /**
-     * Đảm bảo các màn hình Khách hàng luôn sử dụng user_id của tài khoản CUSTOMER.
+     * Trả về user_id của tài khoản CUSTOMER hiện tại (nếu đang đăng nhập đúng vai trò Khách
+     * hoặc có tài khoản Khách gốc). Trả về -1 nếu chưa đăng nhập để không tự nhảy về tài khoản người khác.
      */
     public static int ensureCustomerSession(Context ctx) {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
-        User current = db.getUser(getUserId(ctx));
+        int currentId = getUserId(ctx);
+        User current = currentId > 0 ? db.getUser(currentId) : null;
         if (current != null && "CUSTOMER".equalsIgnoreCase(current.role)) {
             return current.id;
         }
-        User customer = db.getUserByRole("CUSTOMER");
-        if (customer != null) {
-            setUserId(ctx, customer.id);
+        int home = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_HOME_CUSTOMER, -1);
+        User homeUser = home > 0 ? db.getUser(home) : null;
+        if (homeUser != null && "CUSTOMER".equalsIgnoreCase(homeUser.role)) {
+            setUserId(ctx, homeUser.id);
             setRole(ctx, "CUSTOMER");
-            return customer.id;
+            return homeUser.id;
         }
-        return 1;
+        return -1;
     }
 
     public static void setProfileExtra(Context ctx, int userId, String gender, String dob, String language) {
@@ -104,12 +115,12 @@ public final class SessionManager {
 
     public static String getGender(Context ctx, int userId) {
         return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-                .getString("gender_" + userId, "Nữ");
+                .getString("gender_" + userId, "");
     }
 
     public static String getDob(Context ctx, int userId) {
         return ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE)
-                .getString("dob_" + userId, "12 / 08 / 2003");
+                .getString("dob_" + userId, "");
     }
 
     public static String getLanguage(Context ctx, int userId) {

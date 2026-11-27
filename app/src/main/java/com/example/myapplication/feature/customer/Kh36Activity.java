@@ -36,9 +36,10 @@ public class Kh36Activity extends AppCompatActivity {
     private static final String BANK_CODE = "VCB";
     private static final String BANK_ACCOUNT = "0071000123456";
     private static final String BANK_HOLDER = "CONG TY LAVO MINI";
-    private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
-    private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
+    private static final String DEFAULT_HOME_ADDR = "";
+    private static final String DEFAULT_WORK_ADDR = "";
 
+    private String renderedConfigRevision;
     private boolean isBankTransfer = false;
     private String payRef = "";
 
@@ -48,6 +49,7 @@ public class Kh36Activity extends AppCompatActivity {
         setContentView(R.layout.activity_customer_checkout_review);
 
         Flow.bindCommon(this);
+        renderedConfigRevision = com.example.myapplication.core.session.OperatingConfigStore.revision(this);
 
         View back = findViewById(R.id.back);
         if (back != null) {
@@ -55,9 +57,14 @@ public class Kh36Activity extends AppCompatActivity {
         }
 
         int userId = SessionManager.ensureCustomerSession(this);
+        if (userId <= 0) {
+            Flow.openScreen(this, "AUTH01");
+            finish();
+            return;
+        }
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
         Shop shop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
-        String shopName = shop != null ? shop.name : "Giặt Sạch 24h";
+        String shopName = shop != null ? shop.name : "Chưa chọn tiệm";
         ShopFilterPrefs.DraftOrder draft = ShopFilterPrefs.loadDraftOrder(this);
 
         CheckoutState checkout = CheckoutState.load(this);
@@ -81,8 +88,29 @@ public class Kh36Activity extends AppCompatActivity {
         View btnConfirm = findViewById(R.id.xacNhanDat159000d);
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
+                if (refreshChangedConfig()) return;
+                if (draft.getSelectedTypeCount() == 0 || draft.getLaundrySubtotal() <= 0) {
+                    android.widget.Toast.makeText(this, "Vui lòng chọn dịch vụ trước khi đặt đơn.", android.widget.Toast.LENGTH_LONG).show();
+                    Flow.openScreen(this, "KH31");
+                    return;
+                }
+                Shop latestShop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
+                if (latestShop == null || !"OPEN".equalsIgnoreCase(latestShop.status)) {
+                    android.widget.Toast.makeText(this, "Tiệm không còn nhận đơn. Vui lòng chọn tiệm khác.", android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
                 if (shop == null) {
                     android.widget.Toast.makeText(this, "Vui lòng chọn tiệm giặt", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                String deliveryError = checkout.deliveryValidationError();
+                if (deliveryError != null) {
+                    android.widget.Toast.makeText(this, deliveryError, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (checkout.deliveryFee() != deliveryFee) {
+                    android.widget.Toast.makeText(this, "Phí giao nhận đã thay đổi. Vui lòng kiểm tra lại đơn.", android.widget.Toast.LENGTH_LONG).show();
+                    recreate();
                     return;
                 }
                 long orderId = db.insertNewOrder(
@@ -111,6 +139,21 @@ public class Kh36Activity extends AppCompatActivity {
                 finish();
             });
         }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        refreshChangedConfig();
+    }
+
+    private boolean refreshChangedConfig() {
+        if (renderedConfigRevision == null || renderedConfigRevision.equals(
+                com.example.myapplication.core.session.OperatingConfigStore.revision(this))) return false;
+        android.widget.Toast.makeText(this, "Cấu hình đã thay đổi. Vui lòng kiểm tra lại phí và lịch giao nhận.",
+                android.widget.Toast.LENGTH_LONG).show();
+        Flow.openScreen(this, "KH34");
+        finish();
+        return true;
     }
 
     private void bindSummary(String shopName, ShopFilterPrefs.DraftOrder draft,
@@ -187,10 +230,10 @@ public class Kh36Activity extends AppCompatActivity {
         if (checkout.pickupDay > 0 && checkout.returnDay > 0) {
             java.util.Calendar pickup = java.util.Calendar.getInstance();
             pickup.setTimeInMillis(checkout.pickupDay);
-            pickup.set(java.util.Calendar.HOUR_OF_DAY, new int[]{8, 10, 14, 18}[Math.max(0, Math.min(3, checkout.pickupSlot))]);
+            pickup.set(java.util.Calendar.HOUR_OF_DAY, com.example.myapplication.core.session.OperatingConfigStore.load(this).parseSlots()[Math.max(0, Math.min(3, checkout.pickupSlot))][0]);
             java.util.Calendar delivery = java.util.Calendar.getInstance();
             delivery.setTimeInMillis(checkout.returnDay);
-            delivery.set(java.util.Calendar.HOUR_OF_DAY, checkout.returnSlot == 1 ? 18 : 14);
+            delivery.set(java.util.Calendar.HOUR_OF_DAY, com.example.myapplication.core.session.OperatingConfigStore.load(this).parseSlots()[checkout.returnSlot == 1 ? 3 : 2][0]);
             text(R.id.ghiChuDuocGiuTheoTungLoai2, "Lấy " + date.format(pickup.getTime()) + " · Trả " + date.format(delivery.getTime()));
         }
 
@@ -206,7 +249,7 @@ public class Kh36Activity extends AppCompatActivity {
         if (tvContent != null) tvContent.setText(payRef);
         TextView tvAmount = findViewById(R.id.bankAmount);
         if (tvAmount != null) tvAmount.setText(formatVnd(totalAmount));
-        loadVietQr(totalAmount);
+        // Chưa có tài khoản nhận tiền đã xác minh: không dựng QR từ dữ liệu mẫu.
     }
 
     /** Tải mã VietQR thật từ img.vietqr.io (đã nhúng sẵn số tiền + nội dung CK). */
@@ -252,12 +295,9 @@ public class Kh36Activity extends AppCompatActivity {
         });
 
         btnBank.setOnClickListener(v -> {
-            isBankTransfer = true;
-            btnBank.setBackgroundResource(R.drawable.bg_teal_dark_r15);
-            btnBank.setTextColor(getColor(R.color.surface_card));
-            btnCod.setBackgroundResource(R.drawable.bg_segmented_unselected);
-            btnCod.setTextColor(getColor(R.color.text_secondary));
-            if (bankCard != null) bankCard.setVisibility(View.VISIBLE);
+            isBankTransfer = false;
+            if (bankCard != null) bankCard.setVisibility(View.GONE);
+            android.widget.Toast.makeText(this, "Chưa cấu hình tài khoản nhận chuyển khoản. Vui lòng chọn COD.", android.widget.Toast.LENGTH_LONG).show();
         });
     }
 

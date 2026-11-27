@@ -253,7 +253,7 @@
                         android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
-                        android:text="Hoa hồng tiền giặt (12%)"
+                        android:text="Hoa hồng theo từng đơn"
                         android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
 
@@ -355,7 +355,7 @@
                         android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
-                        android:text="Shipper được nhận (80%)"
+                        android:text="Shipper được nhận theo từng đơn"
                         android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
 

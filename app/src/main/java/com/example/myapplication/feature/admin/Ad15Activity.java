@@ -27,18 +27,44 @@ public class Ad15Activity extends AppCompatActivity {
 
         Flow.bindCommon(this);
 
-        View btnUpdate = findViewById(R.id.capNhatTheoDoiHoTro);
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
+        SupportTicket target = findTripTicket(db);
+
+        TextView badge = findViewById(R.id.donChuaCoShipper);
+        TextView title = findViewById(R.id.hoTroChuyenChuaCoNguoiNhan2);
+        TextView desc = findViewById(R.id.moTaSuCoChuyen);
+        TextView btnUpdate = findViewById(R.id.capNhatTheoDoiHoTro);
+
+        if (target == null) {
+            if (badge != null) badge.setText("TRỐNG");
+            if (title != null) title.setText("Không có sự cố chuyến nào đang mở");
+            if (desc != null) desc.setText("Hiện chưa có phiếu sự cố chuyến cần xử lý.");
+            for (int id : new int[]{R.id.boChon, R.id.daGuiLoiMoiToiTranQuocHuy, R.id.chiTiet,
+                    R.id.hoTroDoiGioTuMangToi, R.id.moRongPhamViTheoChinhSach}) {
+                View v = findViewById(id);
+                if (v != null) v.setVisibility(View.GONE);
+            }
+            if (btnUpdate != null) {
+                btnUpdate.setText("Quay lại");
+                btnUpdate.setOnClickListener(v -> finish());
+            }
+            return;
+        }
+
+        if (badge != null) badge.setText(target.getStatusLabel());
+        if (title != null) title.setText(target.ticketCode + " · " + target.title);
+        if (desc != null) {
+            String orderPart = target.orderCode != null && !target.orderCode.isEmpty() ? "Đơn " + target.orderCode + " · " : "";
+            desc.setText(orderPart + "Người gửi: " + target.senderName);
+        }
+        View inviteCard = findViewById(R.id.daGuiLoiMoiToiTranQuocHuy);
+        if (inviteCard != null) inviteCard.setVisibility(View.GONE);
+
         if (btnUpdate != null) {
             btnUpdate.setOnClickListener(v -> {
                 TextView tvNote = findViewById(R.id.oNhapGhiChuXuLySuCo);
                 String note = tvNote != null ? tvNote.getText().toString().trim() : "";
                 if (note.isEmpty()) note = "Admin đã cập nhật theo dõi xử lý sự cố chuyến.";
-                AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
-                SupportTicket target = findTripTicket(db);
-                if (target == null) {
-                    Toast.makeText(this, "Không có sự cố chuyến nào đang mở", Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 db.replySupportTicket(target.id, SupportTicket.STATUS_IN_PROGRESS, note);
                 db.addAdminLog("SUPPORT", "Cập nhật sự cố " + target.ticketCode, note);
                 Toast.makeText(this, "Đã cập nhật " + target.ticketCode + " & báo " + target.senderName, Toast.LENGTH_LONG).show();

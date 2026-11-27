@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bảng màu CHẾ ĐỘ TỐI. Chỉ ghi đè các token nền/chữ/viền để UI dựa trên token
+  tự lật sang tối; token thương hiệu (brand_*) giữ nguyên để nhận diện.
+-->
+<resources>
+    <!-- Chữ: đảo sáng trên nền tối -->
+    <color name="text_strong">#FFF3F7F6</color>
+    <color name="text_primary">#FFE7EDEC</color>
+    <color name="text_secondary">#FFA9B8B9</color>
+    <color name="text_muted">#FF8C9A9B</color>
+    <color name="text_tertiary">#FF8EA0A1</color>
+
+    <!-- Nền / thẻ -->
+    <color name="surface_page">#FF0E1516</color>
+    <color name="surface_card">#FF17201F</color>
+    <color name="surface_nav">#FF131B1B</color>
+    <color name="surface_border">#FF27322F</color>
+    <color name="surface_input_border">#FF2C3835</color>
+    <color name="surface_input_fill">#FF17201F</color>
+    <color name="surface_field">#FF131B1B</color>
+
+    <!-- Nhấn sáng hơn một chút cho thương hiệu trên nền tối -->
+    <color name="brand_050">#FF14201F</color>
+    <color name="brand_100">#FF123230</color>
+
+    <!-- Gradient thẻ hero (Đặt giặt / Tìm shop…) -> tông tối để chữ sáng đọc được -->
+    <color name="gradient_mint_start">#FF143230</color>
+    <color name="gradient_mint_end">#FF102826</color>
+    <color name="gradient_sand_start">#FF24221A</color>
+    <color name="gradient_sand_end">#FF17201F</color>
+    <color name="gradient_nav_start">#FF0E2B2C</color>
+    <color name="gradient_nav_end">#FF0A4046</color>
+</resources>

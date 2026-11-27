@@ -59,6 +59,16 @@ public class Ad01Activity extends AppCompatActivity {
         Flow.bindScreen(this, R.id.cauHinh, "AD09");
         Flow.bindScreen(this, R.id.hoSoCanDuyet, "AD02");
 
+        View.OnClickListener openLiveMap = v -> {
+            android.content.Intent intent = new android.content.Intent(this, AdminOperationsMapActivity.class);
+            intent.putExtra(AdminOperationsMapActivity.EXTRA_PERIOD, period);
+            startActivity(intent);
+        };
+        View mapCard = findViewById(R.id.cardBanDoVanHanh);
+        if (mapCard != null) mapCard.setOnClickListener(openLiveMap);
+        View mapImg = findViewById(R.id.banDoVanHanhMinhHoa);
+        if (mapImg != null) mapImg.setOnClickListener(openLiveMap);
+
         Flow.bindSegmentedBar(this,
                 new int[]{R.id.homNay, R.id.n7Ngay, R.id.binhThanh},
                 new int[]{R.id.homNay2, R.id.n7Ngay2, R.id.binhThanh2},
@@ -73,6 +83,7 @@ public class Ad01Activity extends AppCompatActivity {
         super.onResume();
         refreshDashboard();
     }
+
 
     private void attachTopBarInboxButton() {
         View topBarView = findViewById(R.id.topBar);
@@ -139,8 +150,8 @@ public class Ad01Activity extends AppCompatActivity {
         TextView btnQueue = findViewById(R.id.moHangDoiDieuPhoi);
         if (btnQueue != null) {
             btnQueue.setText(openTickets > 0
-                    ? ("Mở hộp thư hỗ trợ (" + openTickets + " chờ xử lý)")
-                    : "Mở hộp thư hỗ trợ & khiếu nại");
+                    ? ("Mở hộp thư · " + openTickets + " chờ xử lý")
+                    : "Mở hộp thư hỗ trợ");
         }
 
         // Cập nhật thẻ "Cần xử lý ngay" với tin mới nhất từ các vai trò
@@ -148,9 +159,20 @@ public class Ad01Activity extends AppCompatActivity {
         TextView tvWarnTitle = findViewById(R.id.canXuLyNgay2);
         if (tvWarnMeta != null) {
             tvWarnMeta.setText(newTickets > 0
-                    ? ("TIN HỖ TRỢ MỚI · " + newTickets + " CHỜ TIẾP NHẬN")
-                    : "HỘP THƯ HỖ TRỢ ĐÃ CẬP NHẬT");
+                    ? ("HỖ TRỢ · " + newTickets + " TIN MỚI")
+                    : (openTickets > 0 ? "HỖ TRỢ · ĐANG XỬ LÝ" : "HỘP THƯ HỖ TRỢ"));
         }
+        View supportCard = findViewById(R.id.canXuLyNgay);
+        if (supportCard != null) supportCard.setBackgroundResource(openTickets > 0
+                ? R.drawable.bg_amber_soft_r15 : R.drawable.bg_mint_soft_r15);
+        ImageView supportIcon = findViewById(R.id.adminSupportIcon);
+        if (supportIcon != null) {
+            supportIcon.setImageResource(openTickets > 0
+                    ? R.drawable.ic_warning_triangle_amber : R.drawable.ic_account_mailbox);
+            supportIcon.setImageTintList(null);
+        }
+        if (tvWarnMeta != null) tvWarnMeta.setTextColor(ContextCompat.getColor(this,
+                openTickets > 0 ? R.color.text_warning : R.color.brand_800));
         if (tvWarnTitle != null) {
             SupportTicket latest = null;
             for (SupportTicket t : tickets) {
@@ -159,13 +181,10 @@ public class Ad01Activity extends AppCompatActivity {
                     break;
                 }
             }
-            if (latest == null && !tickets.isEmpty()) {
-                latest = tickets.get(0);
-            }
-            if (latest != null) {
+                        if (latest != null) {
                 tvWarnTitle.setText("[" + latest.getRoleLabel() + "] " + latest.title);
             } else {
-                tvWarnTitle.setText("Chưa có tin hỗ trợ nào cần xử lý");
+                tvWarnTitle.setText("Không có yêu cầu chờ xử lý");
             }
         }
 
@@ -197,6 +216,9 @@ public class Ad01Activity extends AppCompatActivity {
         String[] heroes = {"Vận hành ngày " + today, "Tổng hợp 7 ngày gần nhất", "Khu vực Bình Thạnh"};
         setText(R.id.vanHanhNgay2311, heroes[period]);
         setText(R.id.n60Don5CuaHangHoatDong, scoped.size() + " đơn · " + openShops + "/" + totalShops + " cửa hàng đang mở");
+        setText(R.id.moTaBanDoVanHanh, scoped.isEmpty() && totalShops == 0
+                ? "Chưa có dữ liệu · Chạm để mở bản đồ"
+                : scoped.size() + " đơn · " + openShops + " tiệm · Chạm xem bản đồ");
         setText(R.id.n42162, completed + " / " + running + " / " + cancelled);
         setText(R.id.n4410000d, String.format(java.util.Locale.US, "%,dđ", revenue).replace(',', '.'));
         setText(R.id.shipperTrucTuyen2, "Shipper đang hoạt động");

@@ -32,7 +32,7 @@ public class Kh06Activity extends AppCompatActivity {
     private static final String DEFAULT_WORK_ADDR = "";
 
     private int activeUserId;
-    private String contactSummary = "Nguyễn Minh Anh · 0912 345 678";
+    private String contactSummary = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -240,7 +240,6 @@ public class Kh06Activity extends AppCompatActivity {
             ed.putString("home_addr_" + activeUserId,
                     dbAddr.equalsIgnoreCase(workAddr) ? DEFAULT_HOME_ADDR : dbAddr);
         }
-        ed.apply();
         String newDefault;
         if ("WORK".equals(key)) {
             newDefault = workAddr;
@@ -249,6 +248,9 @@ public class Kh06Activity extends AppCompatActivity {
         } else {
             newDefault = p.getString("home_addr_" + activeUserId, DEFAULT_HOME_ADDR);
         }
+        ed.putString("last_saved_addr_" + activeUserId, newDefault);
+        ed.putLong("last_saved_ts_" + activeUserId, System.currentTimeMillis());
+        ed.apply();
         AppDatabaseHelper.getInstance(this).updateUserDefaultAddress(activeUserId, newDefault);
         renderAddresses();
         String msg = "WORK".equals(key)
@@ -301,14 +303,20 @@ public class Kh06Activity extends AppCompatActivity {
                         p.edit()
                                 .putString("home_addr_" + activeUserId, newAddr)
                                 .putString("home_note_" + activeUserId, newNote.isEmpty() ? "Không có ghi chú" : newNote)
+                                .putString("last_saved_addr_" + activeUserId, newAddr)
+                                .putLong("last_saved_ts_" + activeUserId, System.currentTimeMillis())
                                 .apply();
-                        if (!"WORK".equals(p.getString("default_key_" + activeUserId, "HOME"))) {
+                        if (!"WORK".equals(p.getString("default_key_" + activeUserId, "HOME"))
+                                && !"CUSTOM".equals(p.getString("default_key_" + activeUserId, "HOME"))) {
                             AppDatabaseHelper.getInstance(this).updateUserDefaultAddress(activeUserId, newAddr);
                         }
                     } else {
                         p.edit()
                                 .putString("work_addr_" + activeUserId, newAddr)
                                 .putString("work_note_" + activeUserId, newNote.isEmpty() ? "Không có ghi chú" : newNote)
+                                .putBoolean("work_deleted_" + activeUserId, false)
+                                .putString("last_saved_addr_" + activeUserId, newAddr)
+                                .putLong("last_saved_ts_" + activeUserId, System.currentTimeMillis())
                                 .apply();
                         if ("WORK".equals(p.getString("default_key_" + activeUserId, "HOME"))) {
                             AppDatabaseHelper.getInstance(this).updateUserDefaultAddress(activeUserId, newAddr);

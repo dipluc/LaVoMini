@@ -70,6 +70,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="vertical"
             android:paddingStart="16dp"
             android:paddingTop="16dp"
@@ -171,6 +173,7 @@
                     android:orientation="horizontal">
 
                     <ImageView
+                        android:id="@+id/adminSupportIcon"
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:background="@drawable/bg_icon_tile"
@@ -205,7 +208,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Vận hành ngày 23/11"
+                            android:text="Vận hành hôm nay"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -215,7 +218,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="60 đơn · 5 cửa hàng hoạt động"
+                        android:text="0 đơn · 0 cửa hàng đang mở"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -263,7 +266,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="42 / 16 / 2"
+                        android:text="0 / 0 / 0"
                         android:textColor="@color/brand_800"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -297,7 +300,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="4.410.000đ"
+                        android:text="0đ"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -321,7 +324,7 @@
                         android:layout_marginEnd="12dp"
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
-                        android:text="Shipper trực tuyến"
+                        android:text="Shipper đang hoạt động"
                         android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
 
@@ -331,7 +334,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="4 / 5"
+                        android:text="0 / 0"
                         android:textColor="@color/status_success"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -365,15 +368,19 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="3 hồ sơ"
+                        android:text="0 hồ sơ"
                         android:textColor="@color/text_warning"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardBanDoVanHanh"
                 android:layout_width="match_parent"
                 android:layout_height="176dp"
                 android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="2dp"
                 app:strokeColor="@color/surface_border"
@@ -426,15 +433,33 @@
                                 android:textColor="@color/text_primary"
                                 android:textSize="12sp" />
                     <TextView
+                        android:id="@+id/moTaBanDoVanHanh"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:fontFamily="@font/inter_regular"
-                        android:text="60 đơn đang theo dõi theo khu vực"
+                        android:text="Chưa có dữ liệu · Chạm để mở bản đồ"
                         android:textColor="@color/text_tertiary"
                         android:textSize="11sp" />
                         </LinearLayout>
                     </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|end"
+                        android:layout_margin="12dp"
+                        android:background="@drawable/bg_teal_dark_r16"
+                        android:elevation="3dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:text="Mở bản đồ trực tiếp ›"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp" />
                 </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
             <LinearLayout
@@ -498,7 +523,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Chạm để mở hộp thư hỗ trợ &amp; cảnh báo vận hành"
+                        android:text="Xem tin nhắn và yêu cầu hỗ trợ"
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -509,59 +534,94 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="horizontal"
+                android:paddingTop="2dp"
+                android:paddingBottom="4dp"
                 android:weightSum="3">
+
                 <LinearLayout
                     android:id="@+id/duyetDoiTac"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/bg_white_r15"
                     android:clickable="true"
                     android:elevation="1dp"
                     android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp">
+                    android:orientation="vertical"
+                    android:paddingStart="8dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="14dp">
+
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_tile"
                         android:contentDescription="@null"
+                        android:padding="6dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/ic_shop_staff" />
+                        android:src="@drawable/ic_person_add_outline"
+                        app:tint="@color/brand_800" />
 
                     <TextView
                         android:id="@+id/duyetDoiTac2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="10dp"
                         android:ellipsize="end"
                         android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
                         android:includeFontPadding="false"
-                        android:singleLine="true"
+                        android:maxLines="1"
                         android:text="Duyệt đối tác"
-                        android:textColor="@color/brand_800"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="Hồ sơ mới"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="11sp" />
                 </LinearLayout>
+
                 <LinearLayout
                     android:id="@+id/doiSoat"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_white_r15"
                     android:clickable="true"
                     android:elevation="1dp"
                     android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp">
+                    android:orientation="vertical"
+                    android:paddingStart="8dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="14dp">
+
                     <ImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_tile"
                         android:contentDescription="@null"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
                         android:src="@drawable/ic_banknote_outline"
                         app:tint="@color/brand_800" />
 
@@ -569,50 +629,94 @@
                         android:id="@+id/doiSoat2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="10dp"
                         android:ellipsize="end"
                         android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
                         android:includeFontPadding="false"
-                        android:singleLine="true"
+                        android:maxLines="1"
                         android:text="Đối soát"
-                        android:textColor="@color/brand_800"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="Thu chi &amp; phí"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="11sp" />
                 </LinearLayout>
+
                 <LinearLayout
                     android:id="@+id/cauHinh"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_white_r15"
                     android:clickable="true"
                     android:elevation="1dp"
                     android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="4dp"
-                    android:paddingEnd="4dp">
+                    android:orientation="vertical"
+                    android:paddingStart="8dp"
+                    android:paddingTop="14dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="14dp">
+
                     <ImageView
-                        android:layout_width="14dp"
-                        android:layout_height="14dp"
+                        android:layout_width="42dp"
+                        android:layout_height="42dp"
+                        android:background="@drawable/bg_icon_tile"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_shield_check_outline_gray"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_sliders_dark"
                         app:tint="@color/brand_800" />
 
                     <TextView
                         android:id="@+id/cauHinh2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
+                        android:layout_marginTop="10dp"
                         android:ellipsize="end"
                         android:fontFamily="@font/inter_semibold"
+                        android:gravity="center"
                         android:includeFontPadding="false"
-                        android:singleLine="true"
+                        android:maxLines="1"
                         android:text="Cấu hình"
-                        android:textColor="@color/brand_800"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:ellipsize="end"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="center"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="Hệ thống"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
+            <TextView
+                android:id="@+id/moHangDoiDieuPhoi"
+                style="@style/PrimaryButton"
+                android:layout_height="wrap_content"
+                android:minHeight="52dp"
+                android:layout_marginTop="14dp"
+                android:padding="14dp"
+                android:text="Mở hộp thư hỗ trợ" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -626,29 +730,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="6dp">
-            <TextView
-                android:id="@+id/moHangDoiDieuPhoi"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_cyan_primary_r13"
-                android:clickable="true"
-                android:focusable="true"
-                android:elevation="2dp"
-                android:fontFamily="@font/inter_semibold"
-                android:gravity="center"
-                android:includeFontPadding="false"
-                android:text="Mở hộp thư hỗ trợ"
-                android:textColor="@color/brand_800"
-                android:textSize="14sp" />
-        </LinearLayout>
+
 
         <include layout="@layout/view_nav_admin" />
     </LinearLayout>

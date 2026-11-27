@@ -23,8 +23,7 @@ import java.util.Set;
  */
 public class Ad10Activity extends AppCompatActivity {
 
-    private static final double COMMISSION = 0.12;
-    private static final double SHIPPER_SHARE = 0.80;
+
 
     private int scope = 0; // 0 khu vực Bình Thạnh, 1 toàn khu vực
 
@@ -69,7 +68,7 @@ public class Ad10Activity extends AppCompatActivity {
 
     private void render() {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
-        int laundry = 0, delivery = 0, count = 0;
+        int laundry = 0, delivery = 0, count = 0, commission = 0, shipperGets = 0;
         Set<String> shops = new HashSet<>();
         for (Order o : db.getAllOrders()) {
             if (!"COMPLETED".equals(o.status)) continue;
@@ -80,10 +79,12 @@ public class Ad10Activity extends AppCompatActivity {
             count++;
             delivery += o.deliveryFee;
             laundry += Math.max(0, o.totalPrice - o.deliveryFee);
+            int[] rates = com.example.myapplication.core.session.OperatingConfigStore.rates(this, o.id);
+            commission += (int) Math.round(Math.max(0, o.totalPrice - o.deliveryFee) * rates[0] / 100d);
+            shipperGets += (int) Math.round(o.deliveryFee * rates[1] / 100d);
             if (o.shopName != null) shops.add(o.shopName);
         }
-        int commission = (int) Math.round(laundry * COMMISSION);
-        int shipperGets = (int) Math.round(delivery * SHIPPER_SHARE);
+
 
         set(R.id.n37800000d, AdminList.money(laundry));
         set(R.id.tienGiat360DonHoanTat5Shop, "Tiền giặt · " + count + " đơn hoàn tất · " + shops.size() + " tiệm");

@@ -137,9 +137,10 @@ public class Kh31Activity extends AppCompatActivity {
             ironCount = 0;
             beddingCount = 1;
         } else {
-            washKg = 5;
-            ironCount = 1;
-            beddingCount = 0;
+            ShopFilterPrefs.DraftOrder savedDraft = ShopFilterPrefs.loadDraftOrder(this);
+            washKg = savedDraft.washKg;
+            ironCount = savedDraft.ironCount;
+            beddingCount = savedDraft.beddingCount;
         }
 
         persistDraft();
@@ -207,11 +208,16 @@ public class Kh31Activity extends AppCompatActivity {
     }
 
     private void bindShopCard(Shop shop) {
-        if (shop == null) return;
         TextView tvName = findViewById(R.id.tvTenTiemTiepNhan);
         TextView tvMeta = findViewById(R.id.tvThongTinTiemTiepNhan);
         TextView tvAddress = findViewById(R.id.tvDiaChiTiemTiepNhan);
         View dotStatus = findViewById(R.id.dotTrangThaiTiem);
+        if (shop == null) {
+            if (tvName != null) tvName.setText("Chưa có cửa hàng");
+            if (tvMeta != null) tvMeta.setText("Hiện chưa có tiệm giặt nào hoạt động");
+            if (tvAddress != null) tvAddress.setText("");
+            return;
+        }
 
         if (tvName != null) {
             tvName.setText(shop.name != null && !shop.name.trim().isEmpty() ? shop.name : "Tiệm giặt đối tác");

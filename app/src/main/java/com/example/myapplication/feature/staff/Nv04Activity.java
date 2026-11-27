@@ -20,10 +20,10 @@ public class Nv04Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_staff_quality_check);
-        if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHOP", "ADMIN")) return;
 
         ShopTask.bindStep(this, R.id.datQcSanSangTra, com.example.myapplication.core.database.OrderFlow.READY);
-        SupportDispatcher.attachTopBarSupport(this, "STAFF", "Sự cố QC");
+        SupportDispatcher.attachTopBarSupport(this, "SHOP", "Sự cố QC");
         Flow.bindToast(this, R.id.chuaDatYeuCauXuLyLai, "Đã gửi yêu cầu xử lý lại mẻ giặt tới bộ phận giặt");
 
         View addPhoto = findViewById(R.id.chupAnhSauGiatDongGoi);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   AUTH07 · Đăng nhập chưa thành công
-  Generated from the Figma frame; offsets are logical pixels.
+  Giao diện responsive: ô nhập bo góc có icon, nối đăng nhập thật qua DB.
 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12,10 +12,12 @@
     android:layout_height="match_parent"
     android:background="@color/surface_page"
     tools:context=".auth.Auth07Activity">
+
+    <!-- Top bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="64dp"
         android:background="@color/surface_card"
         app:layout_constraintTop_toTopOf="parent">
         <ImageView
@@ -27,27 +29,28 @@
             android:src="@drawable/ic_arrow_left_dark"
             android:scaleType="centerInside"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_marginStart="10dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="16dp">
-        </ImageView>
+            app:layout_constraintBottom_toBottomOf="parent" />
         <TextView
             android:id="@+id/dangNhapChuaThanhCong"
-            android:layout_width="270dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:fontFamily="@font/inter_semibold"
-            android:textSize="16sp"
-            android:letterSpacing="0"
+            android:textSize="17sp"
             android:includeFontPadding="false"
             android:text="Đăng nhập chưa thành công"
             android:textColor="@color/text_primary"
-            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="16dp"
+            app:layout_constraintStart_toEndOf="@id/back"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="56dp"
-            android:layout_marginTop="24dp">
-        </TextView>
+            app:layout_constraintBottom_toBottomOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Scrollable content -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentScroll"
         android:layout_width="0dp"
@@ -59,252 +62,245 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar">
-        <androidx.constraintlayout.widget.ConstraintLayout
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <TextView
-                android:id="@+id/chuaTheDangNhap"
-                android:layout_width="358dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="18dp"
+            android:paddingBottom="20dp">
+
+            <!-- Warning banner -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_medium"
-                android:textSize="12sp"
-                android:letterSpacing="0"
-                android:includeFontPadding="false"
-                android:text="Chưa thể đăng nhập"
-                android:textColor="@color/text_primary"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="20dp">
-            </TextView>
-            <TextView
-                android:id="@+id/thongTinTrangThai"
-                android:layout_width="358dp"
-                android:layout_height="62dp"
-                android:gravity="center"
-                android:fontFamily="@font/inter_medium"
-                android:textSize="14sp"
-                android:letterSpacing="0"
-                android:includeFontPadding="false"
-                    android:lineSpacingExtra="2dp"
-                android:text="Thông tin đăng nhập chưa đúng."
-                android:textColor="#FF79551A"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:background="@drawable/bg_cream_soft_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="66dp">
-            </TextView>
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/email"
-                android:layout_width="358dp"
-                android:layout_height="73dp"
-                android:background="@drawable/bg_white_r0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="140dp">
-                <TextView
-                    android:id="@+id/email2"
-                    android:layout_width="358dp"
+                android:padding="16dp">
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/ic_warning_triangle_filled_amber"
+                    android:contentDescription="Cảnh báo" />
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_medium"
-                    android:textSize="12sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Email"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-                </TextView>
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="14sp"
+                        android:includeFontPadding="false"
+                        android:text="Thông tin đăng nhập chưa đúng"
+                        android:textColor="#FF79551A" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_medium"
+                        android:textSize="12sp"
+                        android:includeFontPadding="false"
+                        android:layout_marginTop="3dp"
+                        android:text="Kiểm tra lại tài khoản và mật khẩu rồi thử lại."
+                        android:textColor="#FF8A6A2E" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Account field -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
+                android:includeFontPadding="false"
+                android:layout_marginTop="24dp"
+                android:text="Tài khoản / Email / SĐT"
+                android:textColor="@color/text_primary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_input_field"
+                android:paddingHorizontal="14dp"
+                android:layout_marginTop="8dp">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_person_filled_gray"
+                    android:contentDescription="Tài khoản" />
                 <EditText
                     android:id="@+id/oNhapEmail"
-                    android:layout_width="358dp"
-                    android:layout_height="50dp"
-                    android:gravity="center"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:background="@android:color/transparent"
                     android:fontFamily="@font/inter_medium"
                     android:textSize="14sp"
-                    android:letterSpacing="0"
+                    android:gravity="center_vertical"
                     android:includeFontPadding="false"
-                    android:inputType="textEmailAddress"
+                    android:inputType="text"
                     android:maxLines="1"
-                    android:hint="diepnguyen hoặc ban@example.com"
+                    android:hint="Nhập tên đăng nhập, email hoặc số điện thoại"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_tertiary"
-                    android:autofillHints="username"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginTop="23dp" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/matKhau"
-                android:layout_width="358dp"
-                android:layout_height="73dp"
-                android:background="@drawable/bg_white_r0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="225dp">
-                <TextView
-                    android:id="@+id/matKhau2"
-                    android:layout_width="358dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_medium"
-                    android:textSize="12sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Mật khẩu"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-                </TextView>
+                    android:autofillHints="username" />
+            </LinearLayout>
+
+            <!-- Password field -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
+                android:includeFontPadding="false"
+                android:layout_marginTop="16dp"
+                android:text="Mật khẩu"
+                android:textColor="@color/text_primary" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_input_field"
+                android:paddingHorizontal="14dp"
+                android:layout_marginTop="8dp">
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_lock_outline_dark"
+                    android:contentDescription="Mật khẩu" />
                 <EditText
                     android:id="@+id/oNhapMatKhau"
-                    android:layout_width="358dp"
-                    android:layout_height="50dp"
-                    android:gravity="center"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:background="@android:color/transparent"
                     android:fontFamily="@font/inter_medium"
                     android:textSize="14sp"
-                    android:letterSpacing="0"
+                    android:gravity="center_vertical"
                     android:includeFontPadding="false"
                     android:inputType="textPassword"
                     android:maxLines="1"
                     android:hint="Nhập lại mật khẩu"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_tertiary"
-                    android:autofillHints="password"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginTop="23dp" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    android:autofillHints="password" />
+            </LinearLayout>
+
+            <!-- Forgot password -->
             <TextView
                 android:id="@+id/quenMatKhau"
-                android:layout_width="358dp"
-                android:layout_height="50dp"
-                android:gravity="center"
-                android:fontFamily="@font/inter_medium"
-                android:textSize="14sp"
-                android:letterSpacing="0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="13sp"
                 android:includeFontPadding="false"
+                android:padding="8dp"
+                android:layout_marginTop="6dp"
                 android:text="Quên mật khẩu?"
                 android:textColor="@color/brand_800"
-                android:background="@drawable/bg_white_r0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="310dp">
-            </TextView>
+                android:background="?attr/selectableItemBackgroundBorderless" />
+
+            <!-- OTP login (secondary) -->
             <TextView
                 android:id="@+id/dangNhapBangSoDienThoaiOtp"
-                android:layout_width="358dp"
-                android:layout_height="50dp"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
                 android:gravity="center"
-                android:fontFamily="@font/inter_medium"
+                android:fontFamily="@font/inter_semibold"
                 android:textSize="14sp"
-                android:letterSpacing="0"
                 android:includeFontPadding="false"
+                android:layout_marginTop="8dp"
                 android:text="Đăng nhập bằng số điện thoại / OTP"
                 android:textColor="@color/brand_800"
-                android:background="@drawable/bg_white_r0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="372dp">
-            </TextView>
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/baoVeTaiKhoan"
-                android:layout_width="358dp"
-                android:layout_height="91dp"
+                android:background="@drawable/bg_input_field" />
+
+            <!-- Security note -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:background="@drawable/bg_white_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="434dp">
-                <TextView
-                    android:id="@+id/baoVeTaiKhoan2"
-                    android:layout_width="326dp"
+                android:padding="16dp"
+                android:layout_marginTop="20dp">
+                <ImageView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:src="@drawable/ic_shield_check_filled_teal"
+                    android:contentDescription="Bảo mật" />
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Bảo vệ tài khoản"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="16dp">
-                </TextView>
-                <TextView
-                    android:id="@+id/giathubKhongYeuCauBanCungCapMatKhauHoacO"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_medium"
-                    android:textSize="11sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Lavo Mini không yêu cầu bạn cung cấp mật khẩu hoặc OTP cho nhân viên."
-                    android:textColor="@color/text_tertiary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="45dp">
-                </TextView>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="14sp"
+                        android:includeFontPadding="false"
+                        android:text="Bảo vệ tài khoản"
+                        android:textColor="@color/text_primary" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_medium"
+                        android:textSize="12sp"
+                        android:includeFontPadding="false"
+                        android:layout_marginTop="3dp"
+                        android:text="Lavo Mini không bao giờ yêu cầu bạn cung cấp mật khẩu hoặc mã OTP."
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-    <androidx.constraintlayout.widget.ConstraintLayout
+
+    <!-- Bottom action bar -->
+    <LinearLayout
         android:id="@+id/actionBar"
         android:layout_width="0dp"
-        android:layout_height="100dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:background="@color/surface_card"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="16dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
         <TextView
             android:id="@+id/thuDangNhapLai"
-            android:layout_width="358dp"
-            android:layout_height="48dp"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
             android:gravity="center"
-            android:fontFamily="@font/inter_medium"
-            android:textSize="14sp"
-            android:letterSpacing="0"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="15sp"
             android:includeFontPadding="false"
             android:text="Thử đăng nhập lại"
-            android:textColor="@color/brand_800"
-            android:background="@drawable/bg_cyan_primary_r13"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="14dp">
-        </TextView>
+            android:textColor="@color/white"
+            android:background="@drawable/bg_cyan_primary_r13" />
         <TextView
             android:id="@+id/canHoTroTruyCapTaiKhoan"
-            android:layout_width="358dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:fontFamily="@font/inter_medium"
-            android:textSize="11sp"
-            android:letterSpacing="0"
+            android:textSize="12sp"
             android:includeFontPadding="false"
+            android:padding="8dp"
+            android:layout_marginTop="4dp"
             android:text="Cần hỗ trợ truy cập tài khoản"
             android:textColor="@color/brand_800"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="70dp">
-        </TextView>
-        <View
-            android:id="@+id/thanhCuChiAndroid"
-            android:layout_width="108dp"
-            android:layout_height="4dp"
-            android:background="@drawable/bg_home_indicator"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="141dp"
-            android:layout_marginTop="88dp">
-        </View>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:background="?attr/selectableItemBackgroundBorderless" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
-

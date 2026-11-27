@@ -46,13 +46,9 @@ public class Auth02Activity extends AppCompatActivity {
         userId = getIntent().getIntExtra("user_id", -1);
 
         if (target == null || target.trim().isEmpty()) {
-            User fallback = AppDatabaseHelper.getInstance(this).getUserByRole("CUSTOMER");
-            if (fallback != null) {
-                target = fallback.phone;
-                userId = fallback.id;
-            } else {
-                target = "";
-            }
+            Toast.makeText(this, "Vui lòng yêu cầu mã OTP từ màn đăng nhập hoặc đăng ký.", Toast.LENGTH_LONG).show();
+            finish();
+            return;
         }
         if (channel == null) channel = target.contains("@") ? "EMAIL" : "PHONE";
         if (purpose == null) purpose = "LOGIN";

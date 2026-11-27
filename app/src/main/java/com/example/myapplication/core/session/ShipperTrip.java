@@ -27,10 +27,10 @@ public final class ShipperTrip {
         return u != null ? u.name : null;
     }
 
-    /** Đơn RUNNING đang được gán cho shipper hiện tại (null nếu không có). */
+    /** Đơn RUNNING đang được gán cho shipper hiện tại (null nếu không có). Khớp theo id. */
     public static Order active(Activity activity) {
         return AppDatabaseHelper.getInstance(activity)
-                .getActiveTripForShipper(currentShipperName(activity));
+                .getActiveTripForShipper(SessionManager.getUserId(activity));
     }
 
     /** Đẩy đơn đang giao sang trạng thái mới. Trả về true nếu cập nhật được. */
@@ -62,7 +62,7 @@ public final class ShipperTrip {
 
     /** Số liệu tổng hợp của shipper hiện tại. */
     public static AppDatabaseHelper.ShipperStats stats(Activity activity) {
-        return AppDatabaseHelper.getInstance(activity).getShipperStats(currentShipperName(activity));
+        return AppDatabaseHelper.getInstance(activity).getShipperStats(SessionManager.getUserId(activity));
     }
 
     /** Định dạng tiền VND: 97000 -> "97.000". */
@@ -81,13 +81,13 @@ public final class ShipperTrip {
         String next = Flow.nextScreen(Flow.screenKeyOf(activity));
         v.setOnClickListener(x -> {
             AppDatabaseHelper db = AppDatabaseHelper.getInstance(activity);
-            String me = currentShipperName(activity);
-            Order o = db.findOrderForStep(stage, 0, me);
+            int meId = SessionManager.getUserId(activity);
+            Order o = db.findOrderForStep(stage, 0, meId);
             if (o == null && com.example.myapplication.core.database.OrderFlow.PICKING_UP.equals(stage)) {
-                o = db.findOrderForStep(stage, 0, null);
-                if (o != null && me != null) {
-                    User u = db.getUser(SessionManager.getUserId(activity));
-                    db.assignShipper(o.id, me, u != null ? u.phone : "");
+                o = db.findOrderForStep(stage, 0, 0);
+                if (o != null && meId > 0) {
+                    User u = db.getUser(meId);
+                    db.assignShipper(o.id, meId, u != null ? u.name : "", u != null ? u.phone : "");
                 }
             }
             if (o == null) {

@@ -22,9 +22,9 @@ public class Nv01Activity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_staff_work_queue);
 
-        if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHOP", "ADMIN")) return;
         Flow.bindActions(this, R.id.quetMaDeTiepNhan);
-        SupportDispatcher.attachTopBarSupport(this, "STAFF", "Sự cố cửa hàng");
+        SupportDispatcher.attachTopBarSupport(this, "SHOP", "Sự cố cửa hàng");
 
         Flow.bindScreen(this, R.id.gh231100495KgUocTinh, "NV02");
         Flow.bindScreen(this, R.id.gh2311004252Kg, "NV03");

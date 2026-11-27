@@ -126,7 +126,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Trần Quốc Huy"
+                            android:text="Đối tác Shipper"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -184,8 +184,8 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="✓ Đã nộp"
-                        android:textColor="@color/status_success"
+                        android:text="Chưa cập nhật"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
                 </LinearLayout>
                 <View
@@ -218,8 +218,8 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="✓ Đã nộp"
-                        android:textColor="@color/status_success"
+                        android:text="Chưa nộp"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
                 </LinearLayout>
                 <View
@@ -252,8 +252,8 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="✓ Đã nộp"
-                        android:textColor="@color/status_success"
+                        android:text="Chưa nộp"
+                        android:textColor="@color/text_tertiary"
                         android:textSize="13sp" />
                 </LinearLayout>
                 <View

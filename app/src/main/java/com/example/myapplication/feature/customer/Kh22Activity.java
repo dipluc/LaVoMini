@@ -17,20 +17,48 @@ import java.util.Locale;
 
 public class Kh22Activity extends AppCompatActivity {
     private Order order;
-    @Override protected void onCreate(Bundle state) {
+
+    @Override
+    protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_customer_order_delivery_tracking);
         Flow.bindCommon(this);
+        findViewById(R.id.back).setOnClickListener(v -> finish());
+        findViewById(R.id.goiShipper).setOnClickListener(v -> contact(false));
+        findViewById(R.id.nhanTin).setOnClickListener(v -> contact(true));
+        findViewById(R.id.xemThongTinGiaoNhan).setOnClickListener(v -> {
+            if (order == null || !"COMPLETED".equalsIgnoreCase(order.status)) {
+                Toast.makeText(this, "Đơn đang xử lý; chưa có chi tiết hoàn tất.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            Intent intent = Flow.intentFor(this, "KH05");
+            if (intent != null) {
+                intent.putExtra("order_id", order.id);
+                startActivity(intent);
+            }
+        });
+        findViewById(R.id.baoSuCoGiaoTra).setOnClickListener(v -> Flow.openScreen(this, "KH10"));
+        refreshOrderUi();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshOrderUi();
+    }
+
+
+    private void refreshOrderUi() {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
         int userId = SessionManager.ensureCustomerSession(this);
         int id = getIntent().getIntExtra("order_id", -1);
         Order candidate = id > 0 ? db.getOrderById(id) : null;
+        order = null;
         if (candidate != null && candidate.userId == userId) order = candidate;
         if (order == null) {
             List<Order> orders = db.getOrdersByUser(userId);
             if (!orders.isEmpty()) order = orders.get(0);
         }
-        findViewById(R.id.back).setOnClickListener(v -> finish());
         findViewById(R.id.mapContainer).setVisibility(View.GONE);
         findViewById(R.id.tranQuocHuy59G112345).setVisibility(View.GONE);
         ((TextView) findViewById(R.id.chiCungCapMaKhiDaNhanDuTuiNeuChuyenKhoan)).setText("Thông tin giao nhận sẽ được cập nhật khi đơn được xử lý.");
@@ -49,6 +77,7 @@ public class Kh22Activity extends AppCompatActivity {
             driver.setText("Chưa phân công shipper");
             findViewById(R.id.chiTiet).setVisibility(View.GONE);
         } else {
+            findViewById(R.id.chiTiet).setVisibility(View.VISIBLE);
             status.setText(order.statusLabel == null ? "ĐANG CẬP NHẬT" : order.statusLabel);
             destination.setText("Địa chỉ trả: " + order.deliveryAddress);
             summary.setText(order.shopName + " · " + order.orderCode);
@@ -58,21 +87,8 @@ public class Kh22Activity extends AppCompatActivity {
             ((TextView) findViewById(R.id.n123600d)).setText(String.format(Locale.US, "%,dđ", paid ? 0 : order.totalPrice).replace(',', '.'));
             ((TextView) findViewById(R.id.chuaThanhToan)).setText(paid ? "Đã thanh toán" : "Chưa thanh toán");
         }
-        findViewById(R.id.goiShipper).setOnClickListener(v -> contact(false));
-        findViewById(R.id.nhanTin).setOnClickListener(v -> contact(true));
-        findViewById(R.id.xemThongTinGiaoNhan).setOnClickListener(v -> {
-            if (order == null || !"COMPLETED".equalsIgnoreCase(order.status)) {
-                Toast.makeText(this, "Đơn đang xử lý; chưa có chi tiết hoàn tất.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            Intent intent = Flow.intentFor(this, "KH05");
-            if (intent != null) {
-                if (order != null) intent.putExtra("order_id", order.id);
-                startActivity(intent);
-            }
-        });
-        findViewById(R.id.baoSuCoGiaoTra).setOnClickListener(v -> Flow.openScreen(this, "KH10"));
     }
+
     private void contact(boolean sms) {
         if (order == null || order.shipperPhone == null || order.shipperPhone.trim().isEmpty()) {
             Toast.makeText(this, "Chưa có thông tin liên hệ shipper", Toast.LENGTH_SHORT).show();

@@ -18,8 +18,10 @@ import com.example.myapplication.core.session.SessionManager;
 import com.example.myapplication.core.session.ShopFilterPrefs;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -28,8 +30,9 @@ import java.util.Locale;
  */
 public class Kh34Activity extends AppCompatActivity {
     private static final long DAY = 86400000L;
-    private static final int[] PICKUP_START = {8, 10, 14, 18};
-    private static final int[] RETURN_START = {14, 18};
+    private int[] PICKUP_START = {8, 10, 14, 18};
+    private int[] RETURN_START = {14, 18};
+    private com.example.myapplication.core.session.OperatingConfig config;
     private static final int[] PICKUP_DAYS = {R.id.n2311, R.id.n2411, R.id.n2511};
     private static final int[] PICKUP_LABELS = {R.id.n23112, R.id.n24112, R.id.n25112};
     private static final int[] RETURN_DAYS = {R.id.n2611, R.id.n2711, R.id.n2811};
@@ -40,8 +43,12 @@ public class Kh34Activity extends AppCompatActivity {
     private static final int[] RETURN_STATUS = {R.id.conNhanDon2, R.id.dangChon2};
 
     private CheckoutState state;
-    private String homeAddress;
-    private String workAddress;
+    private String homeAddress = "";
+    private String workAddress = "";
+    private String customLabel = "";
+    private String customAddress = "";
+    private String defaultAddress = "";
+    private String pendingAddressTarget = "";
     private long firstPickupDay;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -50,16 +57,9 @@ public class Kh34Activity extends AppCompatActivity {
         Flow.bindCommon(this);
         findViewById(R.id.back).setOnClickListener(v -> Flow.navigateBack(this));
 
-        int userId = SessionManager.ensureCustomerSession(this);
-        SharedPreferences addresses = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
-        User user = AppDatabaseHelper.getInstance(this).getUser(userId);
-        homeAddress = addresses.getString("home_addr_" + userId,
-                user != null && user.defaultAddress != null && !user.defaultAddress.trim().isEmpty()
-                        ? user.defaultAddress : "");
-        workAddress = addresses.getString("work_addr_" + userId, "");
+        loadConfig();
         state = CheckoutState.load(this);
-        if (state.pickupAddress.isEmpty()) state.pickupAddress = homeAddress;
-        if (state.deliveryAddress.isEmpty()) state.deliveryAddress = workAddress;
+        reloadSavedAddresses();
 
         // --- Địa chỉ lấy / trả ---
         findViewById(R.id.shipperDenLay2).setOnClickListener(v -> { state.pickupByShipper = true; update(); });
@@ -130,6 +130,11 @@ public class Kh34Activity extends AppCompatActivity {
                 Toast.makeText(this, "Vui lòng chọn giờ lấy và trả hợp lệ", Toast.LENGTH_SHORT).show();
                 return;
             }
+            String error = state.deliveryValidationError();
+            if (error != null) {
+                Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+                return;
+            }
             state.save(this);
             Flow.openScreen(this, "KH36");
         });
@@ -139,24 +144,147 @@ public class Kh34Activity extends AppCompatActivity {
 
     @Override protected void onResume() {
         super.onResume();
-        if (state != null) { state = CheckoutState.load(this); enforceReturnDay(); update(); }
+        if (state != null) {
+            loadConfig();
+            state = CheckoutState.load(this);
+            reloadSavedAddresses();
+            enforceReturnDay();
+            update();
+        }
     }
 
+    private void reloadSavedAddresses() {
+        int userId = SessionManager.ensureCustomerSession(this);
+        SharedPreferences p = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
+        User user = AppDatabaseHelper.getInstance(this).getUser(userId);
+        String dbDefault = (user != null && user.defaultAddress != null) ? user.defaultAddress.trim() : "";
+
+        homeAddress = p.getString("home_addr_" + userId, dbDefault).trim();
+        boolean workDeleted = p.getBoolean("work_deleted_" + userId, false);
+        workAddress = workDeleted ? "" : p.getString("work_addr_" + userId, "").trim();
+        boolean customDeleted = p.getBoolean("custom_deleted_" + userId, true);
+        String rawCustomAddr = p.getString("custom_addr_" + userId, "").trim();
+        customAddress = customDeleted ? "" : rawCustomAddr;
+        customLabel = p.getString("custom_label_" + userId, "Địa chỉ mới").trim();
+        if (customLabel.isEmpty()) customLabel = "Địa chỉ mới";
+
+        String defaultKey = p.getString("default_key_" + userId, "HOME");
+        if ("WORK".equals(defaultKey) && !workAddress.isEmpty()) {
+            defaultAddress = workAddress;
+        } else if ("CUSTOM".equals(defaultKey) && !customAddress.isEmpty()) {
+            defaultAddress = customAddress;
+        } else if (!homeAddress.isEmpty()) {
+            defaultAddress = homeAddress;
+        } else if (!workAddress.isEmpty()) {
+            defaultAddress = workAddress;
+        } else {
+            defaultAddress = customAddress;
+        }
+
+        String lastSavedAddr = p.getString("last_saved_addr_" + userId, "").trim();
+        long lastSavedTs = p.getLong("last_saved_ts_" + userId, 0L);
+
+        if (lastSavedTs > state.addressSyncTs) {
+            String updatedAddr = !lastSavedAddr.isEmpty() ? lastSavedAddr : defaultAddress;
+            if (!updatedAddr.isEmpty()) {
+                if ("DELIVERY".equals(pendingAddressTarget)) {
+                    state.returnToPickup = false;
+                    state.deliveryAddress = updatedAddr;
+                } else {
+                    state.pickupAddress = updatedAddr;
+                }
+            }
+            pendingAddressTarget = "";
+        } else {
+            if (state.pickupAddress == null || state.pickupAddress.trim().isEmpty()
+                    || !isKnownSavedAddress(state.pickupAddress)) {
+                state.pickupAddress = (!lastSavedAddr.isEmpty() && isKnownSavedAddress(lastSavedAddr))
+                        ? lastSavedAddr : defaultAddress;
+            }
+            if (!state.returnToPickup && (state.deliveryAddress == null
+                    || state.deliveryAddress.trim().isEmpty()
+                    || !isKnownSavedAddress(state.deliveryAddress))) {
+                state.deliveryAddress = state.pickupAddress;
+            }
+        }
+        state.addressSyncTs = lastSavedTs;
+    }
+
+    private boolean isKnownSavedAddress(String address) {
+        if (address == null || address.trim().isEmpty()) return false;
+        String trimmed = address.trim();
+        return trimmed.equals(homeAddress)
+                || trimmed.equals(workAddress)
+                || trimmed.equals(customAddress);
+    }
+
+    private void loadConfig() {
+        config = com.example.myapplication.core.session.OperatingConfigStore.load(this);
+        int[][] slots = config.parseSlots();
+        for (int i = 0; i < 4; i++) PICKUP_START[i] = slots[i][0];
+        RETURN_START[0] = slots[2][0]; RETURN_START[1] = slots[3][0];
+        for (int i = 0; i < PICKUP_SLOTS.length; i++) slotTitle(findViewById(PICKUP_SLOTS[i]), config.slotLabel(i));
+        for (int i = 0; i < RETURN_SLOTS.length; i++) slotTitle(findViewById(RETURN_SLOTS[i]), config.slotLabel(i + 2));
+    }
+    private void slotTitle(View view, String value) {
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            if (group.getChildCount() > 0 && group.getChildAt(0) instanceof TextView)
+                ((TextView) group.getChildAt(0)).setText(value);
+        }
+    }
     private void chooseAddress(boolean pickup) {
-        if (homeAddress.trim().isEmpty() && workAddress.trim().isEmpty()) {
-            Toast.makeText(this, "Vui lòng thêm địa chỉ", Toast.LENGTH_SHORT).show();
-            Flow.openScreen(this, "KH06");
+        List<String> labels = new ArrayList<>();
+        List<String> values = new ArrayList<>();
+        if (!pickup) {
+            labels.add("Trả cùng nơi lấy");
+            values.add("__SAME__");
+        }
+        if (!homeAddress.isEmpty()) {
+            labels.add("Nhà · " + homeAddress);
+            values.add(homeAddress);
+        }
+        if (!workAddress.isEmpty()) {
+            labels.add("Công ty · " + workAddress);
+            values.add(workAddress);
+        }
+        if (!customAddress.isEmpty()) {
+            labels.add(customLabel + " · " + customAddress);
+            values.add(customAddress);
+        }
+
+        if ((pickup && values.isEmpty()) || (!pickup && values.size() == 1)) {
+            pendingAddressTarget = pickup ? "PICKUP" : "DELIVERY";
+            Toast.makeText(this, "Vui lòng ghim hoặc thêm địa chỉ", Toast.LENGTH_SHORT).show();
+            Flow.openScreen(this, "KH07");
             return;
         }
-        String[] options = pickup
-                ? new String[]{"Nhà · " + homeAddress, "Công ty · " + workAddress}
-                : new String[]{"Trả cùng nơi lấy", "Nhà · " + homeAddress, "Công ty · " + workAddress};
+
+        labels.add("+ Ghim / thêm địa chỉ mới");
+        values.add("__ADD_NEW__");
+        labels.add("Quản lý sổ địa chỉ");
+        values.add("__MANAGE__");
+
         new AlertDialog.Builder(this).setTitle(pickup ? "Địa chỉ lấy đồ" : "Địa chỉ trả đồ")
-                .setItems(options, (dialog, which) -> {
-                    if (pickup) state.pickupAddress = which == 0 ? homeAddress : workAddress;
-                    else {
-                        state.returnToPickup = which == 0;
-                        if (which > 0) state.deliveryAddress = which == 1 ? homeAddress : workAddress;
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> {
+                    String selected = values.get(which);
+                    if ("__ADD_NEW__".equals(selected)) {
+                        pendingAddressTarget = pickup ? "PICKUP" : "DELIVERY";
+                        Flow.openScreen(this, "KH07");
+                        return;
+                    }
+                    if ("__MANAGE__".equals(selected)) {
+                        pendingAddressTarget = pickup ? "PICKUP" : "DELIVERY";
+                        Flow.openScreen(this, "KH06");
+                        return;
+                    }
+                    if (pickup) {
+                        state.pickupAddress = selected;
+                    } else if ("__SAME__".equals(selected)) {
+                        state.returnToPickup = true;
+                    } else {
+                        state.returnToPickup = false;
+                        state.deliveryAddress = selected;
                     }
                     update();
                 }).show();
@@ -226,9 +354,9 @@ public class Kh34Activity extends AppCompatActivity {
         text(R.id.n19000d, money(state.returnFee()));
         text(R.id.n34000d, money(state.deliveryFee()));
         text(R.id.cuLyDuKien08KmPhiLay15000d, state.pickupByShipper
-                ? "Phí lấy dự kiến " + money(state.pickupFee()) : "Tự mang đến tiệm · Miễn phí lấy");
+                ? (Double.isNaN(state.distanceKm(state.pickupAddress)) ? "Chưa ghim vị trí · Phí tạm tính từ " : "Phí lấy dự kiến ") + money(state.pickupFee()) : "Tự mang đến tiệm · Miễn phí lấy");
         text(R.id.cuLyDuKien40KmPhiTra19000d, state.deliveryByShipper
-                ? "Phí trả dự kiến " + money(state.returnFee()) : "Tự lấy tại tiệm · Miễn phí trả");
+                ? (Double.isNaN(state.distanceKm(state.resolvedReturnAddress())) ? "Chưa ghim vị trí · Phí tạm tính từ " : "Phí trả dự kiến ") + money(state.returnFee()) : "Tự lấy tại tiệm · Miễn phí trả");
         findViewById(R.id.luuY).setVisibility(state.returnToPickup ? View.GONE : View.VISIBLE);
 
         // Lịch
@@ -272,8 +400,12 @@ public class Kh34Activity extends AppCompatActivity {
 
     private String label(String address) {
         if (address == null || address.trim().isEmpty()) return "Chưa chọn địa chỉ";
-        String prefix = address.equals(homeAddress) ? "Nhà" : address.equals(workAddress) ? "Công ty" : "Địa chỉ";
-        return prefix + " · " + address;
+        String trimmed = address.trim();
+        String prefix = trimmed.equals(homeAddress) ? "Nhà"
+                : trimmed.equals(workAddress) ? "Công ty"
+                : trimmed.equals(customAddress) ? customLabel
+                : "Địa chỉ";
+        return prefix + " · " + trimmed;
     }
     private void text(int id, String value) { ((TextView) findViewById(id)).setText(value); }
     private String money(int value) { return String.format(Locale.US, "%,dđ", value).replace(',', '.'); }

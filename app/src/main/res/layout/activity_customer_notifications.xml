@@ -53,6 +53,23 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent" />
+
+        <ImageView
+            android:id="@+id/menuThongBao"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:contentDescription="Tùy chọn"
+            android:src="@drawable/ic_more_dots_horizontal_dark"
+            android:scaleType="centerInside"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            app:tint="@color/text_primary"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginEnd="12dp" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Scrollable Content -->
@@ -151,9 +168,19 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Card 1: Shop chốt giá đơn -->
+            <!-- Danh sách thông báo thật (RecyclerView + Adapter) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/notifRecycler"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never" />
+
+            <!-- Thẻ tĩnh cũ (ẩn, thay bằng RecyclerView ở trên) -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/shopDaChotGiaDonCuaBan"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
@@ -241,6 +268,7 @@
             <!-- Card 2: Shipper đã lấy đồ -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/shipperDaLayDo"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -328,6 +356,7 @@
             <!-- Card 3: Đồ đã giao thành công -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/doDaGiaoThanhCong"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
@@ -416,6 +445,7 @@
             <!-- Card 4: Cập nhật quyền riêng tư -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/capNhatQuyenRiengTu"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"

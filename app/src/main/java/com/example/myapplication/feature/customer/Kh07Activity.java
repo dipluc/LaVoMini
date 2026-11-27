@@ -13,8 +13,11 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -73,6 +76,7 @@ public class Kh07Activity extends AppCompatActivity {
     private TextView chipHome;
     private TextView chipWork;
     private TextView chipOther;
+    private EditText etSearchAddress;
     private EditText etLabel;
     private EditText etAddress;
     private EditText etContact;
@@ -103,6 +107,7 @@ public class Kh07Activity extends AppCompatActivity {
 
     private void bindViews() {
         mapView = findViewById(R.id.mapView);
+        etSearchAddress = findViewById(R.id.etSearchPinAddress);
         tvPinCoords = findViewById(R.id.tvPinCoords);
         tvHintBanner = findViewById(R.id.thongTin);
         chipHome = findViewById(R.id.chipHome);
@@ -128,7 +133,7 @@ public class Kh07Activity extends AppCompatActivity {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
         User user = db.getUser(activeUserId);
 
-        String contact = "Nguyễn Minh Anh · 090 123 4567";
+        String contact = "";
         if (user != null) {
             contact = user.name + " · " + user.phone;
         }
@@ -327,10 +332,81 @@ public class Kh07Activity extends AppCompatActivity {
             });
         }
 
+        View btnSearch = findViewById(R.id.btnSearchPinAddress);
+        if (btnSearch != null) {
+            btnSearch.setOnClickListener(v -> searchAndMovePin());
+        }
+        if (etSearchAddress != null) {
+            etSearchAddress.setOnEditorActionListener((v, actionId, event) -> {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH
+                        || actionId == EditorInfo.IME_ACTION_DONE
+                        || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && event.getAction() == KeyEvent.ACTION_DOWN)) {
+                    searchAndMovePin();
+                    return true;
+                }
+                return false;
+            });
+        }
+
         View saveBtn = findViewById(R.id.luuDiaChi);
         if (saveBtn != null) {
             saveBtn.setOnClickListener(v -> savePinnedAddress());
         }
+    }
+
+    private void searchAndMovePin() {
+        String query = etSearchAddress != null ? etSearchAddress.getText().toString().trim() : "";
+        if (query.isEmpty() && etAddress != null) {
+            query = etAddress.getText().toString().trim();
+        }
+        if (query.isEmpty()) {
+            Toast.makeText(this, "Vui lòng nhập địa chỉ cần tìm trên bản đồ", Toast.LENGTH_SHORT).show();
+            if (etSearchAddress != null) etSearchAddress.requestFocus();
+            return;
+        }
+        if (etSearchAddress != null) {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (imm != null) imm.hideSoftInputFromWindow(etSearchAddress.getWindowToken(), 0);
+        }
+        if (tvHintBanner != null) {
+            tvHintBanner.setText("Đang tìm vị trí: " + query + "...");
+        }
+        final String rawQuery = query;
+        new Thread(() -> {
+            GeoPoint found = null;
+            try {
+                Geocoder geocoder = new Geocoder(this, new Locale("vi", "VN"));
+                String q1 = rawQuery.toLowerCase(Locale.ROOT).contains("hồ chí minh")
+                        || rawQuery.toLowerCase(Locale.ROOT).contains("hcm")
+                        || rawQuery.toLowerCase(Locale.ROOT).contains("việt nam")
+                        ? rawQuery : rawQuery + ", TP.HCM, Việt Nam";
+                List<Address> list = geocoder.getFromLocationName(q1, 1);
+                if (list == null || list.isEmpty()) {
+                    list = geocoder.getFromLocationName(rawQuery, 1);
+                }
+                if (list != null && !list.isEmpty()) {
+                    Address a = list.get(0);
+                    found = new GeoPoint(a.getLatitude(), a.getLongitude());
+                }
+            } catch (Exception ignored) {
+            }
+            GeoPoint result = found;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (result != null) {
+                    if (mapView != null) {
+                        mapView.getController().setZoom(17.0);
+                    }
+                    movePinAndResolveAddress(result, true);
+                } else {
+                    if (tvHintBanner != null) {
+                        tvHintBanner.setText("Không tìm thấy địa chỉ. Bạn có thể kéo bản đồ để ghim thủ công.");
+                    }
+                    Toast.makeText(this, "Không tìm thấy địa chỉ \"" + rawQuery + "\"", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }).start();
     }
 
     private void movePinAndResolveAddress(GeoPoint point, boolean animate) {
@@ -553,6 +629,8 @@ public class Kh07Activity extends AppCompatActivity {
             ed.putString("default_key_" + activeUserId, targetSlot);
             db.updateUserDefaultAddress(activeUserId, address);
         }
+        ed.putString("last_saved_addr_" + activeUserId, address);
+        ed.putLong("last_saved_ts_" + activeUserId, System.currentTimeMillis());
         ed.apply();
 
         if (!contact.isEmpty()) {

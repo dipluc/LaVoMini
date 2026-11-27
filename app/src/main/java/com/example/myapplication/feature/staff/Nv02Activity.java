@@ -20,7 +20,7 @@ public class Nv02Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_staff_intake_weighing);
-        if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHOP", "ADMIN")) return;
 
         ShopTask.bindStep(this, R.id.luuNhapDonVaChotGia, com.example.myapplication.core.database.OrderFlow.WASHING);
 

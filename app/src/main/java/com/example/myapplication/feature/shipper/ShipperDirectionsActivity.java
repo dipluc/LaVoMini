@@ -100,8 +100,8 @@ public class ShipperDirectionsActivity extends AppCompatActivity {
     public static void openPickup(Activity activity) {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(activity);
         Order order = ShipperTrip.active(activity);
-        String customerName = "Nguyễn Minh Anh";
-        String address = "12 Nguyễn Gia Trí, P.25, Bình Thạnh";
+        String customerName = "Khách hàng";
+        String address = "Chưa có địa chỉ";
         if (order != null) {
             User customer = db.getUser(order.userId);
             if (customer != null && customer.name != null && !customer.name.isEmpty()) {
@@ -125,8 +125,8 @@ public class ShipperDirectionsActivity extends AppCompatActivity {
     public static void openDelivery(Activity activity) {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(activity);
         Order order = ShipperTrip.active(activity);
-        String customerName = "Nguyễn Minh Anh";
-        String address = "12 Nguyễn Gia Trí, P.25, Bình Thạnh";
+        String customerName = "Khách hàng";
+        String address = "Chưa có địa chỉ";
         if (order != null) {
             User customer = db.getUser(order.userId);
             if (customer != null && customer.name != null && !customer.name.isEmpty()) {
@@ -159,8 +159,8 @@ public class ShipperDirectionsActivity extends AppCompatActivity {
                 shop = shops.get(0);
             }
         }
-        String shopName = shop != null ? shop.name : "Giặt Sạch 24h";
-        String shopAddr = shop != null ? shop.address : "601 Âu Cơ, P. 10, Tân Bình";
+        String shopName = shop != null ? shop.name : "Tiệm giặt";
+        String shopAddr = shop != null ? shop.address : "Chưa có địa chỉ";
         double lat = (shop != null && shop.latitude != 0)
                 ? shop.latitude : XanhMapManager.DEFAULT_SHOP_LOCATION.getLatitude();
         double lon = (shop != null && shop.longitude != 0)
@@ -197,8 +197,8 @@ public class ShipperDirectionsActivity extends AppCompatActivity {
 
         if (title == null) title = "Chỉ đường tới điểm đến";
         if (badge == null) badge = "ĐIỂM ĐẾN";
-        if (destName == null) destName = "Nguyễn Minh Anh";
-        if (destAddress == null) destAddress = "12 Nguyễn Gia Trí, Bình Thạnh";
+        if (destName == null) destName = "Điểm đến";
+        if (destAddress == null) destAddress = "Chưa có địa chỉ";
 
         double destLat = getIntent().getDoubleExtra(EXTRA_DEST_LAT, XanhMapManager.DEFAULT_CUSTOMER_LOCATION.getLatitude());
         double destLon = getIntent().getDoubleExtra(EXTRA_DEST_LON, XanhMapManager.DEFAULT_CUSTOMER_LOCATION.getLongitude());

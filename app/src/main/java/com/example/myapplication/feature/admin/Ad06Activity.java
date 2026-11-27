@@ -21,9 +21,7 @@ public class Ad06Activity extends AppCompatActivity {
         if (!Flow.requireRole(this, "ADMIN")) return;
 
         Flow.bindCommon(this);
-        Flow.bindToast(this, R.id.leVanBinhKhongKhaDung, "Shipper Lê Văn Bình hiện đang ngoại tuyến");
 
-        final String[] pick = {"Trần Quốc Huy", "0908 123 456"};
         final int[] mode = {0};
         com.example.myapplication.core.database.Order target =
                 com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this).getOrderNeedingShipper();
@@ -33,36 +31,35 @@ public class Ad06Activity extends AppCompatActivity {
         if (d2Hidden != null) d2Hidden.setVisibility(View.GONE);
         View offline = findViewById(R.id.leVanBinhKhongKhaDung);
         if (offline != null) offline.setVisibility(View.GONE);
-        View d2 = findViewById(R.id.nguyenVanSon);
-        TextView b1 = findViewById(R.id.khaDungDaChon);
-        TextView t1 = findViewById(R.id.tranQuocHuy2);
-        TextView b2 = findViewById(R.id.khaDung);
-        TextView t2 = findViewById(R.id.nguyenVanSon2);
 
-        if (d1 != null) {
-            d1.setOnClickListener(v -> {
-                d1.setBackgroundResource(R.drawable.bg_hero_mint);
-                if (d2 != null) d2.setBackgroundResource(R.drawable.bg_white_r15);
-                if (b1 != null) b1.setText("KHẢ DỤNG · ĐÃ CHỌN");
-                if (t1 != null) t1.setText("◉ Trần Quốc Huy");
-                if (b2 != null) b2.setText("KHẢ DỤNG");
-                if (t2 != null) t2.setText("○ Nguyễn Văn Sơn");
-                pick[0] = "Trần Quốc Huy"; pick[1] = "0908 123 456";
-            });
-        }
-        if (d2 != null) {
-            d2.setOnClickListener(v -> {
-                if (d1 != null) d1.setBackgroundResource(R.drawable.bg_white_r15);
-                d2.setBackgroundResource(R.drawable.bg_hero_mint);
-                if (b1 != null) b1.setText("KHẢ DỤNG");
-                if (t1 != null) t1.setText("○ Trần Quốc Huy");
-                if (b2 != null) b2.setText("KHẢ DỤNG · ĐÃ CHỌN");
-                if (t2 != null) t2.setText("◉ Nguyễn Văn Sơn");
-                pick[0] = "Nguyễn Văn Sơn"; pick[1] = "0909 555 777";
-            });
-        }
-
+        TextView badge = findViewById(R.id.chuaCoShipper);
+        TextView title = findViewById(R.id.hoTroGh23110049);
+        TextView desc = findViewById(R.id.moTaChuyenMo);
         TextView cta = findViewById(R.id.xacNhanGanShipper);
+
+        if (target == null) {
+            if (badge != null) badge.setText("TRỐNG");
+            if (title != null) title.setText("Chưa có chuyến mở cần hỗ trợ");
+            if (desc != null) desc.setText("Hiện không có đơn hàng nào đang chờ shipper nhận.");
+            for (int id : new int[]{R.id.boChon, R.id.lyDoDieuPhoiBatBuoc, R.id.thongTin}) {
+                View v = findViewById(id);
+                if (v != null) v.setVisibility(View.GONE);
+            }
+            if (cta != null) {
+                cta.setText("Quay lại");
+                cta.setOnClickListener(v -> finish());
+            }
+            return;
+        }
+
+        if (badge != null) badge.setText("CHƯA CÓ SHIPPER");
+        if (title != null) title.setText("Hỗ trợ " + target.orderCode);
+        if (desc != null) {
+            String shop = target.shopName != null && !target.shopName.isEmpty() ? target.shopName : "Cửa hàng";
+            String addr = target.pickupAddress != null && !target.pickupAddress.isEmpty() ? " · " + target.pickupAddress : "";
+            desc.setText(shop + addr);
+        }
+
         Flow.bindSegmentedBar(this,
                 new int[]{R.id.ganShipper, R.id.doiShop},
                 new int[]{R.id.moiDoiTac, R.id.doiShop2},
@@ -75,13 +72,10 @@ public class Ad06Activity extends AppCompatActivity {
                 });
 
         if (cta != null) {
+            cta.setText("Điều phối shipper trực tuyến gần nhất");
             cta.setOnClickListener(v -> {
                 com.example.myapplication.core.database.AppDatabaseHelper db =
                         com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
-                if (target == null) {
-                    android.widget.Toast.makeText(this, "Không có đơn nào đang thiếu shipper", android.widget.Toast.LENGTH_SHORT).show();
-                    return;
-                }
                 if (mode[0] == 1) {
                     db.addAdminLog("ORDER", "Đề xuất đổi tiệm " + target.orderCode, target.shopName);
                     android.widget.Toast.makeText(this, "Đã ghi đề xuất đổi tiệm cho " + target.orderCode, android.widget.Toast.LENGTH_SHORT).show();

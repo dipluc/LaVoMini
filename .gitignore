@@ -14,3 +14,17 @@
 .cxx
 local.properties
 smtp.properties
+.tools/sync_state.json
+.tools/sync_state.json.tmp
+
+# Python scratch tooling caches
+__pycache__/
+*.pyc
+
+# Generated audit/report output
+/reports/
+
+# IDE noise
+/.idea/appInsightsSettings.xml
+/.idea/deploymentTargetSelector.xml
+/.idea/misc.xml

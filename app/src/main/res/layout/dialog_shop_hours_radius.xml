@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_bottom_sheet"
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="22dp">
+
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="14dp"
+        android:background="@drawable/bg_modal_handle" />
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="9dp"
+            android:background="@drawable/bg_icon_tile"
+            android:src="@drawable/ic_clock_filled_gray"
+            android:contentDescription="@null"
+            app:tint="@color/brand_800" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:textSize="16sp"
+                android:textColor="@color/text_strong"
+                android:text="Giờ mở cửa &amp; bán kính giao nhận" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/inter_regular"
+                android:textSize="12sp"
+                android:textColor="@color/text_secondary"
+                android:text="Chọn khung giờ hoạt động và phạm vi nhận đơn" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/btnCloseHoursSheet"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:padding="7dp"
+            android:src="@drawable/ic_close_dark"
+            android:contentDescription="Đóng"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            app:tint="@color/text_tertiary" />
+    </LinearLayout>
+
+    <!-- Open / Close Time Cards -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardPickOpenTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:background="@drawable/bg_input_field"
+            android:padding="12dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_medium"
+                android:textSize="11.5sp"
+                android:textColor="@color/text_secondary"
+                android:text="Giờ mở cửa" />
+
+            <TextView
+                android:id="@+id/tvPickedOpenTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/inter_bold"
+                android:textSize="20sp"
+                android:textColor="@color/brand_800"
+                android:text="07:00" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardPickCloseTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_input_field"
+            android:padding="12dp"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_medium"
+                android:textSize="11.5sp"
+                android:textColor="@color/text_secondary"
+                android:text="Giờ đóng cửa" />
+
+            <TextView
+                android:id="@+id/tvPickedCloseTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/inter_bold"
+                android:textSize="20sp"
+                android:textColor="@color/brand_800"
+                android:text="21:00" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Quick Time Presets -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/presetTimeMorning"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="06:30 – 21:00"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/presetTimeStandard"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="07:00 – 22:00"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/presetTimeLate"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="8dp"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="08:00 – 23:00"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <!-- Delivery Radius -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="13sp"
+            android:textColor="@color/text_primary"
+            android:text="Bán kính giao nhận" />
+
+        <TextView
+            android:id="@+id/tvPickedRadiusValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_status_chip"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="12sp"
+            android:textColor="@color/brand_800"
+            android:text="5 km" />
+    </LinearLayout>
+
+    <SeekBar
+        android:id="@+id/seekDeliveryRadius"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:max="14"
+        android:progress="4" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/chipRadius2"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="2 km"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/chipRadius3"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="3 km"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/chipRadius5"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:background="@drawable/bg_teal_dark_r13"
+            android:fontFamily="@font/inter_semibold"
+            android:textSize="11.5sp"
+            android:textColor="@color/white"
+            android:text="5 km"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/chipRadius8"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="8 km"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/chipRadius10"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:gravity="center"
+            android:background="@drawable/bg_chip"
+            android:fontFamily="@font/inter_medium"
+            android:textSize="11.5sp"
+            android:textColor="@color/brand_800"
+            android:text="10 km"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <!-- Live Summary -->
+    <TextView
+        android:id="@+id/tvHoursRadiusPreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_mint_light_r14"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="9dp"
+        android:fontFamily="@font/inter_medium"
+        android:textSize="12.5sp"
+        android:textColor="@color/brand_800"
+        android:text="Hiển thị: 07:00 – 21:00 · Bán kính 5 km" />
+
+    <TextView
+        android:id="@+id/btnConfirmHoursRadius"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:background="@drawable/bg_cyan_primary_r13"
+        android:fontFamily="@font/inter_semibold"
+        android:textSize="14sp"
+        android:textColor="@color/brand_800"
+        android:text="Xác nhận khung giờ &amp; bán kính"
+        android:clickable="true"
+        android:focusable="true" />
+</LinearLayout>

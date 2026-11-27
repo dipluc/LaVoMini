@@ -100,6 +100,7 @@ public class Shop03Activity extends AppCompatActivity {
         if (db != null) render();
     }
 
+
     private List<Order> ordersOfShop() {
         List<Order> out = new ArrayList<>();
         for (Order o : db.getAllOrders()) {
@@ -254,6 +255,7 @@ public class Shop03Activity extends AppCompatActivity {
                         ContentValues cv = new ContentValues();
                         cv.put("weight_kg", kg);
                         db.getWritableDatabase().update("orders", cv, "id = ?", new String[]{String.valueOf(o.id)});
+                        db.notifyLocalMutation();
                         move(o, to);
                         return true;
                     }, null, null);

@@ -295,36 +295,57 @@
             <LinearLayout
                 android:id="@+id/cccdMatTruocVaMatSau"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:background="@drawable/bg_chip"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
                     android:id="@+id/ivCccdStatus"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:padding="7dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
                     android:background="@drawable/bg_icon_tile"
                     android:src="@drawable/ic_camera_add_outline"
                     android:contentDescription="@null"
                     app:tint="@color/brand_800" />
 
-                <TextView
-                    android:id="@+id/tvCccdUpload"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="13sp"
-                    android:text="CCCD mặt trước và mặt sau"
-                    android:textColor="@color/text_primary" />
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvCccdUpload"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="13sp"
+                        android:text="CCCD mặt trước và mặt sau"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvCccdSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="11sp"
+                        android:text="Chọn ảnh từ thư viện hoặc chụp trực tiếp"
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvCccdBadge"
@@ -345,36 +366,57 @@
             <LinearLayout
                 android:id="@+id/bangLaiVaAnhChanDung"
                 android:layout_width="match_parent"
-                android:layout_height="54dp"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
                 android:layout_marginTop="10dp"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
                 android:paddingStart="12dp"
                 android:paddingEnd="14dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:background="@drawable/bg_chip"
                 android:clickable="true"
                 android:focusable="true">
 
                 <ImageView
                     android:id="@+id/ivLicenseStatus"
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:padding="7dp"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:padding="9dp"
+                    android:scaleType="fitCenter"
                     android:background="@drawable/bg_icon_tile"
                     android:src="@drawable/ic_camera_add_outline"
                     android:contentDescription="@null"
                     app:tint="@color/brand_800" />
 
-                <TextView
-                    android:id="@+id/tvLicenseUpload"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:layout_marginStart="10dp"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="13sp"
-                    android:text="Bằng lái và ảnh chân dung"
-                    android:textColor="@color/text_primary" />
+                    android:layout_marginEnd="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvLicenseUpload"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:textSize="13sp"
+                        android:text="Bằng lái và ảnh chân dung"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:id="@+id/tvLicenseSub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textSize="11sp"
+                        android:text="Chọn ảnh từ thư viện hoặc chụp trực tiếp"
+                        android:textColor="@color/text_tertiary" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/tvLicenseBadge"
@@ -478,17 +520,36 @@
             </LinearLayout>
 
             <!-- Terms Checkbox -->
-            <CheckBox
+            <LinearLayout
                 android:id="@+id/toiDongYDieuKhoanDoiTacVaXuLyDuLieuCaNha"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:checked="true"
-                android:buttonTint="@color/brand_800"
-                android:fontFamily="@font/inter_medium"
-                android:textSize="12sp"
-                android:text="Tôi đồng ý điều khoản đối tác và xử lý dữ liệu cá nhân."
-                android:textColor="@color/text_primary" />
+                android:layout_marginTop="12dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/icDongYDieuKhoanDoiTac"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginEnd="10dp"
+                    android:src="@drawable/check_on_teal"
+                    android:contentDescription="Đồng ý điều khoản đối tác" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/inter_medium"
+                    android:textSize="12sp"
+                    android:lineSpacingExtra="2dp"
+                    android:text="Tôi đồng ý điều khoản đối tác và xử lý dữ liệu cá nhân."
+                    android:textColor="@color/text_primary" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

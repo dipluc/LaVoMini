@@ -68,7 +68,6 @@ public final class Flow {
             {"SHOP05", "SHOP02"},
             {"SHOP06", "SHOP02"},
             {"SHOP07", "SHOP02"},
-            {"SHOP08", "SHOP02"},
             {"SHOP09", "SHOP02"},
             {"SHOP10", "SHOP02"},
             {"SHOP11", "SHOP02"},
@@ -89,11 +88,13 @@ public final class Flow {
             {"AD12", "AD01"},
             {"AD13", "AD01"},
             {"AD14", "AD01"},
+            {"AD_MAP", "AD01"},
             {"ECO02", "KH04"},
     };
 
     /** Screens whose activity lives outside the generated per-feature package. */
     private static final String[][] ACTIVITIES = {
+            {"AD_MAP", "com.example.myapplication.feature.admin.AdminOperationsMapActivity"},
             {"AUTH01", "com.example.myapplication.feature.auth.Auth01Activity"},
             {"AUTH02", "com.example.myapplication.feature.auth.Auth02Activity"},
             {"AUTH03", "com.example.myapplication.feature.auth.Auth03Activity"},
@@ -393,19 +394,26 @@ public final class Flow {
     /** Chặn phân quyền: chỉ vai trò cho phép mới ở lại màn hình, còn lại về AUTH01. */
     public static boolean requireRole(Activity activity, String... allowed) {
         // Đường dẫn kiểm thử tự động / chụp ảnh: bypass gate để dựng được màn hình.
-        if (activity.getIntent() != null
+        if (com.example.myapplication.BuildConfig.DEBUG && activity.getIntent() != null
                 && activity.getIntent().getBooleanExtra(EXTRA_BYPASS_ROLE, false)) {
             return true;
         }
         String cur = com.example.myapplication.core.session.SessionManager.getRole(activity);
         for (String a : allowed) {
-            if (cur.equalsIgnoreCase(a)) return true;
+            com.example.myapplication.core.database.User sessionUser =
+                    com.example.myapplication.core.database.AppDatabaseHelper.getInstance(activity).getUser(
+                            com.example.myapplication.core.session.SessionManager.getUserId(activity));
+            if (sessionUser != null && cur.equalsIgnoreCase(a) && cur.equalsIgnoreCase(sessionUser.role)) {
+                String approval = com.example.myapplication.core.database.AppDatabaseHelper.getInstance(activity).getApprovalStatus(sessionUser.id);
+                if (!"LOCKED".equals(approval) && !"DELETED".equals(approval)) return true;
+            }
         }
         Intent intent = intentFor(activity, "AUTH01");
         if (intent != null) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             activity.startActivity(intent);
         }
+        activity.finish();
         return false;
     }
 
@@ -438,9 +446,6 @@ public final class Flow {
                 break;
             case "SHOP":
                 openScreen(activity, "SHOP02");
-                break;
-            case "STAFF":
-                openScreen(activity, "NV01");
                 break;
             case "ADMIN":
                 openScreen(activity, "AD01");

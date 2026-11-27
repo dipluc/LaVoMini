@@ -1,17 +1,25 @@
 package com.example.myapplication.feature.shipper;
 
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myapplication.R;
 import com.example.myapplication.core.database.AppDatabaseHelper;
+import com.example.myapplication.core.database.Order;
+import com.example.myapplication.core.database.OrderFlow;
 import com.example.myapplication.core.navigation.Flow;
+import com.example.myapplication.core.session.OperatingConfigStore;
+import com.example.myapplication.core.session.SessionManager;
 import com.example.myapplication.core.session.ShipperTrip;
 
+import java.util.List;
+import java.util.Locale;
+
 /**
- * Thu nhập — tính từ các đơn đã hoàn tất thật của shipper.
+ * Thu nhập — tính từ các đơn và chuyến đã hoàn tất thật của shipper.
  */
 public class Sp08Activity extends AppCompatActivity {
 
@@ -24,6 +32,16 @@ public class Sp08Activity extends AppCompatActivity {
         Flow.bindActions(this, R.id.xemDoiSoatCod);
         Flow.bindScreen(this, R.id.codDangGiu, "SP18");
 
+        bindRealEarnings();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        bindRealEarnings();
+    }
+
+    private void bindRealEarnings() {
         AppDatabaseHelper.ShipperStats s = ShipperTrip.stats(this);
         String earn = ShipperTrip.money(s.earnings) + "đ";
         String sub = s.completedTrips + " chuyến hoàn tất";
@@ -36,7 +54,6 @@ public class Sp08Activity extends AppCompatActivity {
 
         TextView heroAmount = findViewById(R.id.n576000d);
         TextView heroSub = findViewById(R.id.n48ChuyenHoanTat172311);
-        // Mô hình demo chưa lọc theo thời gian — mọi mốc hiển thị cùng số liệu thật.
         Flow.bindSegmentedBar(
                 this,
                 new int[]{R.id.homNay, R.id.tuanNay, R.id.thangNay},
@@ -47,6 +64,40 @@ public class Sp08Activity extends AppCompatActivity {
                     if (heroSub != null) heroSub.setText(sub);
                 }
         );
+
+        int meId = SessionManager.getUserId(this);
+        List<Order> doneTrips = AppDatabaseHelper.getInstance(this).getTripsForShipper(meId, "DONE");
+
+        int[] cardIds = {R.id.gh23110041GiaoTra, R.id.gh23110039LayDo};
+        int[] badgeIds = {R.id.tvTrip1Badge, R.id.tvTrip2Badge};
+        int[] titleIds = {R.id.gh23110041GiaoTra2, R.id.gh23110039LayDo2};
+        int[] subIds = {R.id.tvTrip1Sub, R.id.tvTrip2Sub};
+
+        for (int i = 0; i < cardIds.length; i++) {
+            View card = findViewById(cardIds[i]);
+            if (i < doneTrips.size()) {
+                Order o = doneTrips.get(i);
+                if (card != null) card.setVisibility(View.VISIBLE);
+                int tripEarn = OperatingConfigStore.shipperEarnings(this, o);
+                setText(badgeIds[i], "HOÀN TẤT · +" + ShipperTrip.money(tripEarn) + "đ");
+                setText(titleIds[i], o.orderCode + " · " + OrderFlow.shortLabel(o.stage));
+                String addr = o.deliveryAddress != null && !o.deliveryAddress.trim().isEmpty()
+                        ? o.deliveryAddress.trim()
+                        : (o.shopName != null ? o.shopName : "");
+                String codNote = "TIỀN MẶT".equalsIgnoreCase(o.paymentMethod)
+                        ? "Thu COD " + ShipperTrip.money(o.totalPrice) + "đ"
+                        : "Không thu COD";
+                String kg = o.weightKg > 0 ? String.format(Locale.US, " · %.1f kg", o.weightKg).replace(".0", "") : "";
+                setText(subIds[i], (addr.isEmpty() ? "" : addr + kg + " · ") + codNote);
+            } else if (card != null) {
+                card.setVisibility(View.GONE);
+            }
+        }
+
+        View empty = findViewById(R.id.tvRecentTripsEmpty);
+        if (empty != null) {
+            empty.setVisibility(doneTrips.isEmpty() ? View.VISIBLE : View.GONE);
+        }
     }
 
     private void setText(int id, String value) {

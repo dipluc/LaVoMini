@@ -345,6 +345,7 @@
                 </LinearLayout>
             </LinearLayout>
             <TextView
+                android:id="@+id/tvRecentTripsTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -380,11 +381,12 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvTrip1Badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
-                        android:text="HOÀN TẤT · +12.000đ"
+                        android:text=""
                         android:textColor="@color/brand_800"
                         android:textSize="10sp" />
 
@@ -395,16 +397,17 @@
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
-                        android:text="GH-2311-0041 · Giao trả"
+                        android:text=""
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tvTrip1Sub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_regular"
-                        android:text="12 Nguyễn Gia Trí · Thu COD 122.400đ"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -436,11 +439,12 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvTrip2Badge"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
-                        android:text="HOÀN TẤT · +12.000đ"
+                        android:text=""
                         android:textColor="@color/brand_800"
                         android:textSize="10sp" />
 
@@ -451,20 +455,33 @@
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
-                        android:text="GH-2311-0039 · Lấy đồ"
+                        android:text=""
                         android:textColor="@color/text_primary"
                         android:textSize="14sp" />
 
                     <TextView
+                        android:id="@+id/tvTrip2Sub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
                         android:fontFamily="@font/inter_regular"
-                        android:text="Giặt Sạch 24h · 8 kg · Không thu COD"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
+            <TextView
+                android:id="@+id/tvRecentTripsEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_white_r15"
+                android:padding="14dp"
+                android:fontFamily="@font/inter_regular"
+                android:text="Chưa có chuyến hoàn tất nào."
+                android:textColor="@color/text_tertiary"
+                android:textSize="12.5sp"
+                android:visibility="gone" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -47,6 +47,13 @@ public class Kh12Activity extends AppCompatActivity {
         bindMenu(R.id.dangKyShipper, "SP01");
         bindMenu(R.id.dangKyCuaHang, "SHOP01");
 
+        // Giao diện (Sáng / Tối / Theo hệ thống) — mở SettingsActivity (host Fragment)
+        View themeRow = findViewById(R.id.giaoDienHienThi);
+        if (themeRow != null) {
+            themeRow.setOnClickListener(v ->
+                    startActivity(new android.content.Intent(this, SettingsActivity.class)));
+        }
+
         // Bảo mật & quyền riêng tư
         View securityRow = findViewById(R.id.baoMatVaQuyenRiengTu);
         if (securityRow != null) {
@@ -71,11 +78,13 @@ public class Kh12Activity extends AppCompatActivity {
             ));
         }
 
-        // Đăng xuất
-        View dangXuatBtn = findViewById(R.id.dangXuat);
+        // Đăng xuất / Đăng nhập
+        TextView dangXuatBtn = findViewById(R.id.dangXuat);
         if (dangXuatBtn != null) {
             dangXuatBtn.setOnClickListener(v -> {
-                Toast.makeText(this, "Đã đăng xuất khỏi tài khoản", Toast.LENGTH_SHORT).show();
+                if (SessionManager.ensureCustomerSession(this) > 0) {
+                    Toast.makeText(this, "Đã đăng xuất khỏi tài khoản", Toast.LENGTH_SHORT).show();
+                }
                 Flow.logout(this);
             });
         }
@@ -84,6 +93,13 @@ public class Kh12Activity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        TextView themeLabel = findViewById(R.id.cheDoHienThi);
+        if (themeLabel != null) {
+            int mode = com.example.myapplication.core.session.ThemePrefs.getMode(this);
+            themeLabel.setText(mode == com.example.myapplication.core.session.ThemePrefs.MODE_DARK ? "Tối"
+                    : mode == com.example.myapplication.core.session.ThemePrefs.MODE_LIGHT ? "Sáng"
+                    : "Theo hệ thống");
+        }
         TextView payLabel = findViewById(R.id.codChuyenKhoan);
         if (payLabel != null) {
             int uid = com.example.myapplication.core.session.SessionManager.ensureCustomerSession(this);
@@ -99,14 +115,22 @@ public class Kh12Activity extends AppCompatActivity {
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
         int userId = SessionManager.ensureCustomerSession(this);
         User user = db.getUser(userId);
+        TextView nameTv = findViewById(R.id.nguyenMinhAnh);
+        TextView phoneTv = findViewById(R.id.n0901234567);
+        TextView dangXuatBtn = findViewById(R.id.dangXuat);
         if (user != null) {
-            TextView nameTv = findViewById(R.id.nguyenMinhAnh);
-            if (nameTv != null) {
-                nameTv.setText(user.name);
+            if (nameTv != null) nameTv.setText(user.name);
+            if (phoneTv != null) phoneTv.setText(user.phone);
+            if (dangXuatBtn != null) {
+                dangXuatBtn.setText("Đăng xuất");
+                dangXuatBtn.setTextColor(getColor(R.color.status_error));
             }
-            TextView phoneTv = findViewById(R.id.n0901234567);
-            if (phoneTv != null) {
-                phoneTv.setText(user.phone);
+        } else {
+            if (nameTv != null) nameTv.setText("Chưa đăng nhập");
+            if (phoneTv != null) phoneTv.setText("Chạm nút bên dưới để đăng nhập hoặc đăng ký");
+            if (dangXuatBtn != null) {
+                dangXuatBtn.setText("Đăng nhập / Đăng ký tài khoản");
+                dangXuatBtn.setTextColor(getColor(R.color.brand_800));
             }
         }
 
@@ -129,12 +153,19 @@ public class Kh12Activity extends AppCompatActivity {
 
         TextView addressCountTv = findViewById(R.id.n2DiaChi);
         if (addressCountTv != null) {
-            android.content.SharedPreferences addrPrefs = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
-            boolean workDeleted = addrPrefs.getBoolean("work_deleted_" + userId, false);
-            boolean customPresent = !addrPrefs.getBoolean("custom_deleted_" + userId, true)
-                    && !addrPrefs.getString("custom_addr_" + userId, "").trim().isEmpty();
-            int count = 1 + (workDeleted ? 0 : 1) + (customPresent ? 1 : 0);
-            addressCountTv.setText(count + " địa chỉ");
+            if (user == null) {
+                addressCountTv.setText("0 địa chỉ");
+            } else {
+                android.content.SharedPreferences addrPrefs = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
+                boolean hasHome = (user.defaultAddress != null && !user.defaultAddress.trim().isEmpty())
+                        || !addrPrefs.getString("home_addr_" + userId, "").trim().isEmpty();
+                boolean hasWork = !addrPrefs.getBoolean("work_deleted_" + userId, false)
+                        && !addrPrefs.getString("work_addr_" + userId, "").trim().isEmpty();
+                boolean customPresent = !addrPrefs.getBoolean("custom_deleted_" + userId, true)
+                        && !addrPrefs.getString("custom_addr_" + userId, "").trim().isEmpty();
+                int count = (hasHome ? 1 : 0) + (hasWork ? 1 : 0) + (customPresent ? 1 : 0);
+                addressCountTv.setText(count + " địa chỉ");
+            }
         }
     }
 

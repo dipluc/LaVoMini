@@ -13,7 +13,6 @@ public class SupportTicketTest {
         assertEquals("Khách hàng", SupportTicket.roleLabelOf("CUSTOMER"));
         assertEquals("Shipper", SupportTicket.roleLabelOf("SHIPPER"));
         assertEquals("Chủ tiệm", SupportTicket.roleLabelOf("SHOP"));
-        assertEquals("Nhân viên", SupportTicket.roleLabelOf("STAFF"));
         assertEquals("Tài khoản / Khách", SupportTicket.roleLabelOf("AUTH"));
         assertEquals("Admin", SupportTicket.roleLabelOf("ADMIN"));
     }

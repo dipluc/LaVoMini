@@ -85,7 +85,7 @@
                 android:id="@+id/oNhapHoVaTen"
                 style="@style/LoginField"
                 android:inputType="textPersonName"
-                android:hint="Nguyễn Minh Anh"
+                android:hint="Nhập họ và tên"
                 android:autofillHints="name" />
 
             <TextView style="@style/FieldLabel" android:text="Tên đăng nhập" android:layout_marginTop="14dp" />
@@ -93,7 +93,7 @@
                 android:id="@+id/oNhapTenDangNhap"
                 style="@style/LoginField"
                 android:inputType="text"
-                android:hint="vd: diepnguyen"
+                android:hint="Nhập tên đăng nhập"
                 android:autofillHints="username" />
 
             <TextView style="@style/FieldLabel" android:text="Email" android:layout_marginTop="14dp" />
@@ -101,7 +101,7 @@
                 android:id="@+id/oNhapEmailKhongBatBuoc"
                 style="@style/LoginField"
                 android:inputType="textEmailAddress"
-                android:hint="ban@example.com"
+                android:hint="Nhập email"
                 android:autofillHints="emailAddress" />
 
             <TextView style="@style/FieldLabel" android:text="Số điện thoại" android:layout_marginTop="14dp" />
@@ -109,7 +109,7 @@
                 android:id="@+id/oNhapSoDienThoaiDaXacThuc"
                 style="@style/LoginField"
                 android:inputType="phone"
-                android:hint="0384 825 881"
+                android:hint="Nhập số điện thoại"
                 android:autofillHints="phoneNumber" />
 
             <TextView style="@style/FieldLabel" android:text="Mật khẩu" android:layout_marginTop="14dp" />

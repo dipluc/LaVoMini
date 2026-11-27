@@ -57,8 +57,6 @@ public class SupportTicket {
                 return "Shipper";
             case "SHOP":
                 return "Chủ tiệm";
-            case "STAFF":
-                return "Nhân viên";
             case "AUTH":
                 return "Tài khoản / Khách";
             case "ADMIN":

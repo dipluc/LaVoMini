@@ -121,22 +121,23 @@
                         android:textColor="@color/text_warning"
                         android:textSize="10sp" />
                         <TextView
-                        android:id="@+id/hoTroGh23110049"
+                            android:id="@+id/hoTroGh23110049"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Hỗ trợ GH-2311-0049"
+                            android:text="Chưa có chuyến mở"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/moTaChuyenMo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Giặt Sạch 24h · Đã mở 12 phút chưa có tài xế nhận"
+                        android:text="Hiện không có đơn hàng nào đang chờ shipper nhận."
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -249,7 +250,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="◉ Trần Quốc Huy"
+                            android:text=""
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -258,7 +259,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Cách điểm lấy 0.9 km · Đang trống chuyến · 4.9★"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -314,7 +315,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="○ Nguyễn Văn Sơn"
+                            android:text=""
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -323,7 +324,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Cách điểm lấy 1.4 km · Hoàn thành 98% chuyến"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -381,7 +382,7 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="Lê Văn Bình · Không khả dụng"
+                            android:text=""
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
@@ -391,7 +392,7 @@
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Ngoại tuyến · Không thể mời nhận lúc này"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -444,10 +445,9 @@
                         android:layout_weight="1"
                         android:fontFamily="@font/inter_medium"
                         android:minHeight="84dp"
-                        android:text="Chuyến mở quá 10 phút chưa có người nhận."
                         android:background="@null"
                         android:gravity="top|start"
-                        android:hint="Chuyến mở quá 10 phút chưa có người nhận."
+                        android:hint="Nhập lý do hỗ trợ / điều phối..."
                         android:inputType="textMultiLine"
                         android:paddingTop="12dp"
                         android:paddingBottom="12dp"

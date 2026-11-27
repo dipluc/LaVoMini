@@ -210,10 +210,16 @@ public class Kh01Activity extends AppCompatActivity {
         if (mapView == null) return;
 
         XanhMapManager.setupMapView(mapView, XanhMapManager.DEFAULT_CUSTOMER_LOCATION, 15.6);
+        refreshMapMarkers();
+    }
+
+    private void refreshMapMarkers() {
+        if (mapView == null) return;
+        mapView.getOverlayManager().clear();
 
         Marker userMarker = new Marker(mapView);
         userMarker.setPosition(XanhMapManager.DEFAULT_CUSTOMER_LOCATION);
-        userMarker.setTitle("Vị trí của bạn: 12 Nguyễn Gia Trí");
+        userMarker.setTitle("Vị trí của bạn");
         userMarker.setIcon(XanhMapManager.createPinIcon(this, "Bạn", Color.parseColor("#E53935"), 46));
         userMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
         mapView.getOverlayManager().add(userMarker);
@@ -243,6 +249,7 @@ public class Kh01Activity extends AppCompatActivity {
         super.onResume();
         if (mapView != null) mapView.onResume();
         refreshFilterChipsAndList();
+        refreshMapMarkers();
     }
 
     @Override

@@ -22,8 +22,8 @@ public class Sp05Activity extends AppCompatActivity {
 
         ShipperTrip.bindStep(this, R.id.toiDaToiTiepNhanDo, com.example.myapplication.core.database.OrderFlow.PICKING_UP);
         Flow.bindScreen(this, R.id.baoSuCoKhachKhongCoMat, "SP09");
-        Flow.bindToast(this, R.id.goiKhach, "Đang kết nối cuộc gọi tới Nguyễn Minh Anh (090 123 4567)...");
-        Flow.bindToast(this, R.id.nhanKhach, "Đã mở tin nhắn với khách hàng Nguyễn Minh Anh");
+        Flow.bindToast(this, R.id.goiKhach, "Đang kết nối cuộc gọi tới khách hàng...");
+        Flow.bindToast(this, R.id.nhanKhach, "Đã mở tin nhắn với khách hàng");
 
         View btnDirections = findViewById(R.id.chiDuong);
         if (btnDirections != null) {

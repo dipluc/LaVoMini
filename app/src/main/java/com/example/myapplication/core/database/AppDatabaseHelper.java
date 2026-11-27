@@ -6,14 +6,24 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.myapplication.core.geo.GeoCenter;
 import com.example.myapplication.core.security.PasswordHasher;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * AppDatabaseHelper - Cơ sở dữ liệu SQLite chính thống cho Lavo Mini.
@@ -23,9 +33,37 @@ import java.util.Locale;
 public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "giathub_aosach.db";
-    private static final int DATABASE_VERSION = 8;
+    private static final int DATABASE_VERSION = 16;
+    private static final String[] SYNC_TABLES = {
+            "users", "shops", "orders", "notifications", "services",
+            "support_tickets", "reviews", "admin_logs", "otp_codes"
+    };
+    public static final String[] FIRESTORE_TABLES = {
+            "users", "shops", "orders", "notifications", "services",
+            "support_tickets", "reviews", "admin_logs"
+    };
 
     private static AppDatabaseHelper instance;
+    private final Context appContext;
+    private volatile Runnable mutationListener;
+    private volatile boolean isApplyingRemoteSync = false;
+    private volatile boolean allTablesEnsured = false;
+
+    public static int getSchemaVersion() {
+        return DATABASE_VERSION;
+    }
+
+    public void setMutationListener(Runnable listener) {
+        this.mutationListener = listener;
+    }
+
+    public void notifyLocalMutation() {
+        if (isApplyingRemoteSync) return;
+        Runnable listener = this.mutationListener;
+        if (listener != null) {
+            listener.run();
+        }
+    }
 
     public static synchronized AppDatabaseHelper getInstance(Context context) {
         if (instance == null) {
@@ -36,6 +74,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
 
     private AppDatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        this.appContext = context.getApplicationContext();
     }
 
     @Override
@@ -89,6 +128,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 "delivery_fee INTEGER, " +
                 "payment_method TEXT, " +
                 "payment_status TEXT, " +
+                "shipper_id INTEGER, " +
                 "shipper_name TEXT, " +
                 "shipper_phone TEXT, " +
                 "shipper_vehicle TEXT, " +
@@ -120,9 +160,10 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         createSupportTicketsTable(db);
         ensureReviewsTable(db);
 
-        // Bộ dữ liệu TỐI THIỂU để kiểm thử: đúng 1 bản ghi mỗi loại (1 user/vai trò).
         seedInitialData(db);
         ensureAuthSchema(db);
+        // Nạp bộ dữ liệu demo để trình diễn / chấm điểm.
+        seedDemoData(db);
     }
 
     @Override
@@ -166,6 +207,121 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             ensureAuthSchema(db);
         }
 
+        // v9: xóa trắng toàn bộ dữ liệu demo cũ, chỉ nạp lại 4 tài khoản (diepnguyen, admin,
+        // ticonht, huynhtran). Bỏ hẳn vai trò nhân viên và các tài khoản mbbabk.
+        if (oldVersion < 9) {
+            createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            ensureAdminLogs(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
+            }
+            seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+        }
+
+        // v10: khớp chuyến shipper theo id thay vì tên. Thêm cột shipper_id cho orders,
+        // nạp lại dữ liệu sạch (4 tài khoản + 1 shipper đã duyệt sẵn để test luồng giao).
+        if (oldVersion < 10) {
+            try { db.execSQL("ALTER TABLE orders ADD COLUMN shipper_id INTEGER"); } catch (Exception ignore) { /* đã có */ }
+            createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            ensureAdminLogs(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
+            }
+            seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+        }
+
+        // v12: xóa trắng toàn bộ dữ liệu cũ.
+        if (oldVersion < 12) {
+            createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            ensureAdminLogs(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
+            }
+            seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+        }
+
+        // v13: xóa trắng TOÀN BỘ dữ liệu mẫu kể cả tài khoản admin mặc định.
+        if (oldVersion < 13) {
+            createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            ensureAdminLogs(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
+            }
+            seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+        }
+
+        // v14: tạo duy nhất 1 tài khoản Admin mặc định để duyệt đối tác & quản trị.
+        if (oldVersion < 14) {
+            ensureDefaultAdmin(db);
+        }
+
+        // v15/v16: nạp BỘ DỮ LIỆU DEMO (tài khoản mỗi vai trò, shop, đơn, thông báo…) để chấm điểm.
+        if (oldVersion < 16) {
+            try { db.execSQL("ALTER TABLE orders ADD COLUMN stage TEXT"); } catch (Exception ignore) {}
+            try { db.execSQL("ALTER TABLE orders ADD COLUMN shipper_id INTEGER"); } catch (Exception ignore) {}
+            createSupportTicketsTable(db);
+            ensureReviewsTable(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            for (String t : new String[]{
+                    "users", "shops", "orders", "notifications", "services",
+                    "support_tickets", "reviews", "admin_logs", "otp_codes"}) {
+                try {
+                    db.execSQL("DELETE FROM " + t);
+                    db.execSQL("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                } catch (Exception ignore) {
+                }
+            }
+            seedInitialData(db);
+            authSchemaEnsured = false;
+            ensureAuthSchema(db);
+            seedDemoData(db);
+        }
+
         db.execSQL("UPDATE users SET approval_status = 'APPROVED' WHERE approval_status IS NULL");
     }
 
@@ -188,33 +344,256 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 ")");
     }
 
-    private void seedSupportTickets(SQLiteDatabase db) {
-        Cursor c = db.rawQuery("SELECT COUNT(*) FROM support_tickets", null);
-        boolean empty = true;
-        if (c.moveToFirst()) {
-            empty = c.getInt(0) == 0;
-        }
-        c.close();
-        if (!empty) return;
+    /** Không tạo dữ liệu mẫu (chỉ tạo duy nhất 1 tài khoản Admin để quản trị và duyệt đối tác). */
+    private void seedInitialData(SQLiteDatabase db) {
+        ensureDefaultAdmin(db);
+    }
 
-        insertSupportTicketRow(db, "KN-0008", 1, "CUSTOMER", "Nguyễn Minh Anh", "0912 345 678",
-                "GH-202611-001", "Khiếu nại", "Đồ bị hư hại · Rách cổ tay áo sơ mi",
-                "Áo sơ mi trắng có vết rách ở cổ tay sau khi nhận lại. Nhờ Admin kiểm tra ảnh bàn giao giúp tôi.",
-                SupportTicket.STATUS_NEW, "", "Hôm nay 09:15", "Hôm nay 09:15");
-        insertSupportTicketRow(db, "HT-0012", 2, "SHIPPER", "Trần Quốc Huy", "0908 123 456",
-                "GH-202611-003", "Sự cố chuyến", "Khách chưa nghe máy tại điểm nhận đồ",
-                "Đã tới 12 Nguyễn Gia Trí, gọi khách 2 lần trong 8 phút nhưng chưa liên hệ được.",
-                SupportTicket.STATUS_NEW, "", "Hôm nay 10:05", "Hôm nay 10:05");
-        insertSupportTicketRow(db, "HT-0009", 3, "SHOP", "Chủ tiệm Giặt Sạch 24h", "028 3899 9999",
-                "GH-202611-002", "Hỗ trợ đối tác", "Cập nhật giờ đóng cửa dịp cuối tuần",
-                "Tiệm xin điều chỉnh khung giờ nhận đơn tối thứ 7 đến 22:00 và kiểm tra đối soát kỳ này.",
-                SupportTicket.STATUS_IN_PROGRESS, "Admin đang đối chiếu lịch hoạt động và phản hồi trong ngày.",
-                "Hôm qua 16:40", "Hôm nay 08:20");
-        insertSupportTicketRow(db, "KN-0005", 5, "STAFF", "Lê Thu Hà", "0907 222 333",
-                "GH-202611-004", "Sự cố cửa hàng", "Xác nhận đổi túi giặt bị mờ tem mã",
-                "Túi đồ GH-202611-004 bị nhòe tem nhãn khi vận chuyển, nhân viên đã đối chiếu lại đầy đủ món.",
-                SupportTicket.STATUS_RESOLVED, "Đã ghi nhận ảnh kiểm đếm bổ sung và hoàn tất bàn giao cho khách.",
-                "23/11 14:10", "23/11 15:30");
+    /** Đảm bảo hệ thống luôn có tối thiểu 1 tài khoản Admin nếu chưa tồn tại. */
+    private void ensureDefaultAdmin(SQLiteDatabase db) {
+        Cursor c = db.rawQuery("SELECT 1 FROM users WHERE role = 'ADMIN' LIMIT 1", null);
+        boolean hasAdmin = c.moveToFirst();
+        c.close();
+        if (!hasAdmin) {
+            ContentValues cv = new ContentValues();
+            cv.put("role", "ADMIN");
+            cv.put("username", "admin");
+            cv.put("password_hash", PasswordHasher.hash("admin123"));
+            cv.put("name", "Quản trị viên");
+            cv.put("phone", "");
+            cv.put("email", "");
+            cv.put("default_address", "");
+            cv.put("wallet_balance", 0);
+            cv.put("rating", 5.0);
+            cv.put("total_orders", 0);
+            cv.put("approval_status", "APPROVED");
+            db.insert("users", null, cv);
+        }
+    }
+
+    /**
+     * Nạp BỘ DỮ LIỆU DEMO để trình diễn/chấm điểm: tài khoản mỗi vai trò (có mật khẩu),
+     * cửa hàng, bảng giá dịch vụ, đơn ở nhiều trạng thái, thông báo, đánh giá, ticket.
+     * Chỉ chạy khi chưa có cửa hàng nào (idempotent) để không nhân đôi.
+     *
+     * Tài khoản demo (mật khẩu):
+     *   admin / admin123       — Quản trị
+     *   khachhang / 123456     — Khách hàng
+     *   shipper / 123456       — Tài xế (đã duyệt)
+     *   cuahang / 123456       — Chủ tiệm (đã duyệt)
+     */
+    void seedDemoData(SQLiteDatabase db) {
+        Cursor sc = db.rawQuery("SELECT COUNT(*) FROM shops", null);
+        int shopCount = sc.moveToFirst() ? sc.getInt(0) : 0;
+        sc.close();
+        if (shopCount > 0) return; // đã có dữ liệu demo
+
+        // Bảo đảm cột stage tồn tại trước khi chèn đơn (onOpen mới backfill sau onCreate).
+        try { db.execSQL("ALTER TABLE orders ADD COLUMN stage TEXT"); } catch (Exception ignore) { /* đã có */ }
+        try { db.execSQL("ALTER TABLE orders ADD COLUMN shipper_id INTEGER"); } catch (Exception ignore) { /* đã có */ }
+
+        ensureDefaultAdmin(db);
+
+        double lat = com.example.myapplication.core.geo.GeoCenter.LAT;
+        double lon = com.example.myapplication.core.geo.GeoCenter.LON;
+
+        // --- Tài khoản mỗi vai trò (đã duyệt, có thể đăng nhập) ---
+        int custId = (int) insertUserCred(db, "CUSTOMER", "khachhang", "123456",
+                "Nguyễn Minh Anh", "0901234567", "minhanh@gmail.com",
+                "613 Âu Cơ, P.Phú Trung, Tân Phú, TP.HCM", 150000, 5.0, 8);
+        int shipperId = (int) insertUserCred(db, "SHIPPER", "shipper", "123456",
+                "Trần Văn Tài", "0903222333", "vantai.shipper@gmail.com",
+                "Xe máy · 59X1-234.56", 0, 4.9, 212);
+        String shopPhone = "0907888999";
+        int shopOwnerId = (int) insertUserCred(db, "SHOP", "cuahang", "123456",
+                "Tiệm Giặt Sạch 24h", shopPhone, "tiemgiat24h@gmail.com",
+                "12 Âu Cơ, P.14, Tân Bình, TP.HCM", 0, 4.8, 640);
+
+        // --- Cửa hàng (shop1 trùng SĐT chủ tiệm để chủ tiệm thấy đơn của mình) ---
+        int shop1 = (int) insertShopReturnId(db, "Tiệm Giặt Sạch 24h", "12 Âu Cơ, P.14, Tân Bình",
+                shopPhone, 4.8, 126, 15000, 0.4, "OPEN", lat + 0.0015, lon + 0.0010,
+                "Giặt sấy tiêu chuẩn, Giặt hấp, Ủi phẳng, Chăn ga");
+        int shop2 = (int) insertShopReturnId(db, "Lavo Giặt Nhanh", "88 Lạc Long Quân, Q.11",
+                "0909111000", 4.6, 88, 18000, 1.2, "OPEN", lat - 0.0030, lon + 0.0025,
+                "Giặt sấy tiêu chuẩn, Giặt nhanh 2h, Giao nhận");
+        int shop3 = (int) insertShopReturnId(db, "Sạch Thơm Laundry", "27 Trường Chinh, Tân Bình",
+                "0912000777", 4.9, 203, 14000, 2.0, "OPEN", lat + 0.0040, lon - 0.0035,
+                "Giặt sấy tiêu chuẩn, Chăn ga gối, Ủi phẳng");
+
+        // --- Bảng giá dịch vụ chung ---
+        insertService(db, "Giặt sấy tiêu chuẩn", "Giặt + sấy khô, gấp gọn theo cân", 15000, "đ/kg", "ic_service_wash_dry");
+        insertService(db, "Giặt hấp cao cấp", "Giặt hấp quần áo vải mỏng, đồ công sở", 25000, "đ/kg", "ic_service_iron");
+        insertService(db, "Chăn ga gối", "Giặt chăn ga mền khổ lớn", 30000, "đ/cái", "ic_service_bedding");
+        insertService(db, "Giao nhận tận nơi", "Lấy và giao tại nhà trong nội thành", 15000, "đ/đơn", "ic_service_delivery");
+
+        String cPickup = "613 Âu Cơ, P.Phú Trung, Tân Phú";
+        String cDeliver = cPickup;
+        String shName = "Trần Văn Tài", shPhone = "0903222333", shVehicle = "Xe máy · 59X1-234.56";
+        String s1 = "Tiệm Giặt Sạch 24h";
+
+        // ===== ĐƠN — chú trọng tiệm (shop1) & shipper để demo 2 luồng này =====
+        // --- Hàng chờ ĐANG CHẠY tại tiệm shop1 (chủ tiệm thấy đầy việc) ---
+        insertOrderStage(db, "GH-100", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 4.5, OrderFlow.NEW,
+                cPickup, cDeliver, 67500, 15000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-28 08:10", "2026-11-29 18:00");
+        insertOrderStage(db, "GH-101", custId, shop1, s1, "Giặt hấp cao cấp", 3.0, OrderFlow.ACCEPTED,
+                cPickup, cDeliver, 75000, 15000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-28 09:05", "2026-11-29 18:00");
+        insertOrderStage(db, "GH-102", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 5.2, OrderFlow.WASHING,
+                cPickup, cDeliver, 78000, 15000, "Chuyển khoản VietQR", "PAID", 0, "", "", "", "2026-11-28 07:20", "2026-11-28 20:00");
+        insertOrderStage(db, "GH-109", custId, shop1, s1, "Chăn ga gối", 6.5, OrderFlow.AT_SHOP,
+                cPickup, cDeliver, 91000, 15000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-28 08:40", "2026-11-29 12:00");
+        insertOrderStage(db, "GH-110", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 3.8, OrderFlow.READY,
+                cPickup, cDeliver, 57000, 15000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-28 06:50", "2026-11-28 14:00");
+
+        // --- Chuyến của SHIPPER ---
+        // Đang giao trả (đã gán) → chuyến đang chạy của shipper
+        insertOrderStage(db, "GH-103", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 2.8, OrderFlow.DELIVERING,
+                cPickup, cDeliver, 42000, 15000, "Tiền mặt", "UNPAID", shipperId, shName, shPhone, shVehicle, "2026-11-28 07:30", "2026-11-28 12:00");
+        // Chờ shipper nhận (chưa gán) ở shop2 → chuyến giao trả mở
+        insertOrderStage(db, "GH-104", custId, shop2, "Lavo Giặt Nhanh", "Giặt sấy tiêu chuẩn", 6.0, OrderFlow.READY,
+                cPickup, cDeliver, 108000, 18000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-28 10:00", "2026-11-28 15:00");
+
+        // --- HOÀN TẤT: rải nhiều ngày cho biểu đồ doanh thu tiệm + lịch sử/thu nhập shipper ---
+        insertOrderStage(db, "GH-105", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 4.0, OrderFlow.DONE,
+                cPickup, cDeliver, 60000, 15000, "Chuyển khoản VietQR", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-28 05:00", "2026-11-28 11:00");
+        insertOrderStage(db, "GH-106", custId, shop1, s1, "Giặt hấp cao cấp", 3.5, OrderFlow.DONE,
+                cPickup, cDeliver, 87500, 15000, "Tiền mặt", "UNPAID", shipperId, shName, shPhone, shVehicle, "2026-11-27 14:00", "2026-11-27 20:30");
+        insertOrderStage(db, "GH-111", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 5.0, OrderFlow.DONE,
+                cPickup, cDeliver, 75000, 15000, "Chuyển khoản VietQR", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-27 09:30", "2026-11-27 17:00");
+        insertOrderStage(db, "GH-112", custId, shop1, s1, "Chăn ga gối", 7.0, OrderFlow.DONE,
+                cPickup, cDeliver, 98000, 15000, "Tiền mặt", "UNPAID", shipperId, shName, shPhone, shVehicle, "2026-11-26 10:00", "2026-11-26 18:00");
+        insertOrderStage(db, "GH-113", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 4.2, OrderFlow.DONE,
+                cPickup, cDeliver, 63000, 15000, "Chuyển khoản VietQR", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-25 11:00", "2026-11-25 19:00");
+        insertOrderStage(db, "GH-114", custId, shop1, s1, "Giặt hấp cao cấp", 2.5, OrderFlow.DONE,
+                cPickup, cDeliver, 62500, 15000, "Chuyển khoản VietQR", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-24 13:00", "2026-11-24 20:00");
+        insertOrderStage(db, "GH-115", custId, shop1, s1, "Giặt sấy tiêu chuẩn", 5.5, OrderFlow.DONE,
+                cPickup, cDeliver, 82500, 15000, "Tiền mặt", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-23 09:00", "2026-11-23 16:00");
+        insertOrderStage(db, "GH-107", custId, shop3, "Sạch Thơm Laundry", "Chăn ga gối", 7.0, OrderFlow.DONE,
+                cPickup, cDeliver, 98000, 14000, "Chuyển khoản VietQR", "PAID", shipperId, shName, shPhone, shVehicle, "2026-11-22 11:00", "2026-11-22 21:00");
+        // Đã huỷ
+        insertOrderStage(db, "GH-108", custId, shop2, "Lavo Giặt Nhanh", "Giặt sấy tiêu chuẩn", 2.0, OrderFlow.CANCELLED,
+                cPickup, cDeliver, 36000, 18000, "Tiền mặt", "UNPAID", 0, "", "", "", "2026-11-23 08:00", "");
+
+        // --- Thông báo cho khách ---
+        insertNotification(db, custId, "Shop đã chốt giá đơn của bạn",
+                "Đơn GH-100 đã được tiệm báo giá 67.500đ. Vui lòng xác nhận để tiếp tục.", "ORDER", 0, "2026-11-28 08:15");
+        insertNotification(db, custId, "Shipper đang giao đồ",
+                "Tài xế Trần Văn Tài đang giao trả đơn GH-103 cho bạn.", "ORDER", 0, "2026-11-28 09:40");
+        insertNotification(db, custId, "Đơn đã hoàn tất",
+                "Đơn GH-105 đã giao thành công. Cảm ơn bạn đã dùng Lavo Mini!", "ORDER", 1, "2026-11-25 19:05");
+        insertNotification(db, custId, "Cập nhật quyền riêng tư",
+                "Vị trí chỉ được chia sẻ khi đơn đang có chuyến lấy/giao hàng.", "SYSTEM", 1, "2026-11-20 09:00");
+
+        // --- Thông báo cho CHỦ TIỆM (shopOwnerId) ---
+        insertNotification(db, shopOwnerId, "Đơn mới cần xác nhận",
+                "Khách vừa đặt đơn GH-100 (4.5kg · Giặt sấy). Vui lòng báo giá và xác nhận.", "ORDER", 0, "2026-11-28 08:11");
+        insertNotification(db, shopOwnerId, "Nhắc kiểm đếm",
+                "Đơn GH-109 đã tới tiệm, cần kiểm đếm và chốt cân.", "ORDER", 0, "2026-11-28 08:41");
+        insertNotification(db, shopOwnerId, "Doanh thu hôm nay",
+                "Tiệm đã hoàn tất 1 đơn hôm nay. Xem báo cáo doanh thu chi tiết.", "SYSTEM", 1, "2026-11-28 11:05");
+
+        // --- Thông báo cho SHIPPER (shipperId) ---
+        insertNotification(db, shipperId, "Có chuyến giao trả mới",
+                "Đơn GH-104 (Lavo Giặt Nhanh) đang chờ shipper nhận giao trả.", "ORDER", 0, "2026-11-28 10:01");
+        insertNotification(db, shipperId, "Nhắc đối soát COD",
+                "Bạn đang giữ tiền mặt COD của 2 đơn chưa đối soát. Vui lòng bàn giao.", "SYSTEM", 0, "2026-11-28 09:00");
+        insertNotification(db, shipperId, "Thu nhập tuần này",
+                "Bạn đã hoàn tất 9 chuyến tuần này. Xem chi tiết thu nhập.", "SYSTEM", 1, "2026-11-27 20:00");
+
+        // --- Đánh giá cho tiệm ---
+        insertReviewRow(db, "GH-105", custId, "Nguyễn Minh Anh", s1, shName, 5, 5,
+                "Đúng giờ, Thơm tho", "Đồ giặt sạch, giao nhanh, rất hài lòng!", "2026-11-25 19:30");
+        insertReviewRow(db, "GH-107", custId, "Nguyễn Minh Anh", "Sạch Thơm Laundry", shName, 5, 4,
+                "Giặt sạch", "Chăn ga thơm, sẽ ủng hộ tiếp.", "2026-11-24 21:20");
+
+        // --- Ticket hỗ trợ ---
+        insertSupportTicketRow(db, "TK-2026-001", custId, "CUSTOMER", "Nguyễn Minh Anh", "0901234567",
+                "GH-103", "Giao nhận", "Hỏi thời gian giao đơn GH-103",
+                "Cho mình hỏi khoảng mấy giờ shipper giao tới ạ?", "OPEN", "",
+                "2026-11-28 09:50", "2026-11-28 09:50");
+    }
+
+    private long insertUserCred(SQLiteDatabase db, String role, String username, String password,
+                                String name, String phone, String email, String address,
+                                int balance, double rating, int totalOrders) {
+        ContentValues cv = new ContentValues();
+        cv.put("role", role);
+        cv.put("name", name);
+        cv.put("phone", phone);
+        cv.put("email", email);
+        cv.put("default_address", address);
+        cv.put("wallet_balance", balance);
+        cv.put("rating", rating);
+        cv.put("total_orders", totalOrders);
+        cv.put("approval_status", "APPROVED");
+        cv.put("username", username);
+        cv.put("password_hash", PasswordHasher.hash(password));
+        return db.insert("users", null, cv);
+    }
+
+    private long insertShopReturnId(SQLiteDatabase db, String name, String address, String phone,
+                                    double rating, int reviews, int price, double dist, String status,
+                                    double lat, double lon, String services) {
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("address", address);
+        cv.put("phone", phone);
+        cv.put("rating", rating);
+        cv.put("review_count", reviews);
+        cv.put("price_per_kg", price);
+        cv.put("distance_km", dist);
+        cv.put("status", status);
+        cv.put("latitude", lat);
+        cv.put("longitude", lon);
+        cv.put("services_list", services);
+        return db.insert("shops", null, cv);
+    }
+
+    private void insertOrderStage(SQLiteDatabase db, String code, int userId, int shopId, String shopName,
+                                  String serviceType, double weight, String stage, String pickup, String delivery,
+                                  int price, int deliveryFee, String payMethod, String payStatus,
+                                  int shipperId, String shipperName, String shipperPhone, String shipperVehicle,
+                                  String created, String estDelivery) {
+        ContentValues cv = new ContentValues();
+        cv.put("order_code", code);
+        cv.put("user_id", userId);
+        cv.put("shop_id", shopId);
+        cv.put("shop_name", shopName);
+        cv.put("service_type", serviceType);
+        cv.put("weight_kg", weight);
+        cv.put("status", OrderFlow.statusOf(stage));
+        cv.put("status_label", OrderFlow.label(stage));
+        cv.put("stage", stage);
+        cv.put("pickup_address", pickup);
+        cv.put("delivery_address", delivery);
+        cv.put("total_price", price);
+        cv.put("delivery_fee", deliveryFee);
+        cv.put("payment_method", payMethod);
+        cv.put("payment_status", payStatus);
+        cv.put("shipper_id", shipperId);
+        cv.put("shipper_name", shipperName);
+        cv.put("shipper_phone", shipperPhone);
+        cv.put("shipper_vehicle", shipperVehicle);
+        cv.put("created_at", created);
+        cv.put("estimated_delivery", estDelivery);
+        db.insert("orders", null, cv);
+    }
+
+    private void insertReviewRow(SQLiteDatabase db, String orderCode, int userId, String customerName,
+                                 String shopName, String shipperName, int shopStars, int shipperStars,
+                                 String tags, String comment, String createdAt) {
+        ContentValues cv = new ContentValues();
+        cv.put("order_code", orderCode);
+        cv.put("user_id", userId);
+        cv.put("customer_name", customerName);
+        cv.put("shop_name", shopName);
+        cv.put("shipper_name", shipperName);
+        cv.put("shop_stars", shopStars);
+        cv.put("shipper_stars", shipperStars);
+        cv.put("tags", tags);
+        cv.put("comment", comment);
+        cv.put("photo_count", 0);
+        cv.put("created_at", createdAt);
+        db.insert("reviews", null, cv);
     }
 
     private long insertSupportTicketRow(SQLiteDatabase db, String code, int userId, String role,
@@ -236,86 +615,6 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("created_at", createdAt);
         cv.put("updated_at", updatedAt);
         return db.insert("support_tickets", null, cv);
-    }
-
-    /** Adds operational demo records when upgrading an existing v1 database. */
-    private void seedOperationalData(SQLiteDatabase db) {
-        insertUser(db, "STAFF", "Lê Thu Hà", "0907 222 333", "thuha@lavomini.vn",
-                "12 Nguyễn Gia Trí, Phường 25, Bình Thạnh", 3200000, 4.8, 486);
-        insertUser(db, "STAFF", "Phạm Minh Khoa", "0906 444 555", "minhkhoa@lavomini.vn",
-                "48 Ung Văn Khiêm, Phường 25, Bình Thạnh", 2800000, 4.7, 391);
-
-        insertOrder(db, "GH-202611-009", 1, 5, "Eco Laundry Ung Văn Khiêm", "Giặt sấy đồ thể thao",
-                3.2, "RUNNING", "Shop đang kiểm tra đồ",
-                "12 Nguyễn Gia Trí, P. 25, Bình Thạnh", "12 Nguyễn Gia Trí, P. 25, Bình Thạnh",
-                58000, 16000, "Ví Lavo Mini", "PAID",
-                "Chưa phân công", "", "", "24/11 13:20", "25/11, 18:00 - 20:00");
-        insertOrder(db, "GH-202611-010", 1, 4, "Wash & Dry Landmark", "Giặt khô áo vest cao cấp",
-                1.0, "COMPLETED", "Đã hoàn thành",
-                "12 Nguyễn Gia Trí, P. 25, Bình Thạnh", "12 Nguyễn Gia Trí, P. 25, Bình Thạnh",
-                60000, 25000, "Chuyển khoản QR", "PAID",
-                "Lê Hoàng Long", "0918 333 444", "VinFast Klara S (59-S1 999.88)",
-                "10/11 09:00", "10/11 17:00");
-        insertNotification(db, 1, "Đã cập nhật trạng thái đơn GH-202611-009",
-                "Shop đang kiểm tra và phân loại đồ trước khi giặt.", "ORDER", 0, "Hôm nay 13:30");
-    }
-
-    /**
-     * Bộ dữ liệu sạch: chỉ giữ data của diepnguyen, admin,
-     * shop ticonht@gmail.com và người dùng có tài khoản shipper mbbabk.user@gmail.com.
-     */
-    private void seedInitialData(SQLiteDatabase db) {
-        final String HOME = "613 Âu Cơ, P. 10, Tân Bình, TP.HCM";
-
-        // 1. Khách hàng: diepnguyen
-        insertUserWithCredentials(db, "CUSTOMER", "diepnguyen", PasswordHasher.hash("diepnguyen123"),
-                "Điệp Nguyễn", "0384825881", "thanhdiepcom0@gmail.com",
-                HOME, 250000, 5.0, 0);
-
-        // 2. Quản trị viên: admin
-        insertUserWithCredentials(db, "ADMIN", "admin", PasswordHasher.hash("admin123"),
-                "Quản Trị Viên Hệ Thống", "0901000001", "admin@lavomini.vn",
-                "Văn phòng Lavo Mini, Tân Bình", 0, 5.0, 0);
-
-        // 3. Shop: ticonht@gmail.com
-        insertUserWithCredentials(db, "SHOP", "ticonht", PasswordHasher.hash("123456"),
-                "Chủ tiệm Giặt Sạch 24h", "02838999999", "ticonht@gmail.com",
-                "601 Âu Cơ, P. 10, Tân Bình, TP.HCM", 0, 5.0, 0);
-
-        // 4. Người dùng có tài khoản shipper: mbbabk.user@gmail.com (gắn cùng SĐT 0908123456)
-        insertUserWithCredentials(db, "CUSTOMER", "mbbabk.user", PasswordHasher.hash("123456"),
-                "Người dùng MB", "0908123456", "mbbabk.user@gmail.com",
-                HOME, 200000, 5.0, 0);
-        insertUserWithCredentials(db, "SHIPPER", "mbbabk.shipper", PasswordHasher.hash("123456"),
-                "Shipper MB", "0908123456", "mbbabk.user@gmail.com",
-                "P. 10, Tân Bình, TP.HCM", 0, 5.0, 0);
-
-        // Cửa hàng của ticonht@gmail.com để đặt đơn
-        insertShop(db, "Giặt Sạch 24h", "601 Âu Cơ, P. 10, Tân Bình, TP.HCM", "02838999999",
-                5.0, 0, 18000, 0.3, "OPEN", 10.79480, 106.72050,
-                "Giặt sấy, Giặt hấp, Chăn ga, Giao nhận Lavo Mini");
-
-        // Dịch vụ cơ bản của tiệm
-        insertService(db, "Giặt sấy thông thường",
-                "Phù hợp quần áo mặc hàng ngày, đồ thể thao, cotton", 18000, "/ kg", "gh_washing_machine_1");
-    }
-
-    private void insertUserWithCredentials(SQLiteDatabase db, String role, String username, String passwordHash,
-                                           String name, String phone, String email,
-                                           String address, int balance, double rating, int totalOrders) {
-        ContentValues cv = new ContentValues();
-        cv.put("role", role);
-        cv.put("username", username);
-        cv.put("password_hash", passwordHash);
-        cv.put("name", name);
-        cv.put("phone", phone);
-        cv.put("email", email);
-        cv.put("default_address", address);
-        cv.put("wallet_balance", balance);
-        cv.put("rating", rating);
-        cv.put("total_orders", totalOrders);
-        cv.put("approval_status", "APPROVED");
-        db.insert("users", null, cv);
     }
 
     private void insertUser(SQLiteDatabase db, String role, String name, String phone, String email,
@@ -347,7 +646,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("rating", 0.0);
         cv.put("total_orders", 0);
         cv.put("approval_status", "PENDING");
-        return db.insert("users", null, cv);
+        long id = db.insert("users", null, cv);
+        if (id > 0) notifyLocalMutation();
+        return id;
     }
 
     /** Danh sách đối tác (shipper/shop) đang chờ duyệt, mới nhất trước. */
@@ -391,8 +692,129 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("approval_status", status);
-        return db.update("users", cv, "id = ?",
+        boolean ok = db.update("users", cv, "id = ?",
                 new String[]{String.valueOf(userId)}) > 0;
+        if (ok) notifyLocalMutation();
+        return ok;
+    }
+
+    /** Tạo hoặc cập nhật cửa hàng trong bảng shops khi Admin duyệt đối tác SHOP. */
+    public void upsertShopForApprovedOwner(String name, String address, String phone, double lat, double lon) {
+        if (phone == null || phone.trim().isEmpty()) return;
+        String cleanPhone = phone.trim();
+        String key = normalizePhoneDigits(cleanPhone);
+        if (key.isEmpty()) return;
+        SQLiteDatabase db = getWritableDatabase();
+        Shop existing = findShopByPhoneDigits(db, key);
+        double distKm = GeoCenter.toKm(GeoCenter.distanceFromCenterMeters(lat, lon));
+        if (existing != null) {
+            ContentValues cv = new ContentValues();
+            if (name != null && !name.trim().isEmpty()) cv.put("name", name.trim());
+            if (address != null && !address.trim().isEmpty()) cv.put("address", address.trim());
+            cv.put("latitude", lat);
+            cv.put("longitude", lon);
+            cv.put("distance_km", distKm);
+            if (!"PAUSED".equalsIgnoreCase(existing.status)) {
+                cv.put("status", "OPEN");
+            }
+            db.update("shops", cv, "id = ?", new String[]{String.valueOf(existing.id)});
+        } else {
+            insertShop(db,
+                    name != null && !name.trim().isEmpty() ? name.trim() : "Cửa hàng mới",
+                    address != null ? address.trim() : "",
+                    cleanPhone,
+                    5.0,
+                    0,
+                    15000,
+                    distKm,
+                    "OPEN",
+                    lat,
+                    lon,
+                    "Giặt sấy tiêu chuẩn, Giặt nhanh, Ủi phẳng");
+        }
+        notifyLocalMutation();
+    }
+
+    private Shop findShopByPhoneDigits(SQLiteDatabase db, String key) {
+        if (key == null || key.isEmpty()) return null;
+        String tail = key.length() >= 9 ? key.substring(key.length() - 9) : key;
+        Cursor c = db.rawQuery("SELECT * FROM shops ORDER BY id ASC", null);
+        Shop matched = null;
+        while (c.moveToNext()) {
+            String rowPhone = normalizePhoneDigits(c.getString(c.getColumnIndexOrThrow("phone")));
+            if (rowPhone.isEmpty()) continue;
+            if (rowPhone.equals(key) || (tail.length() >= 9 && rowPhone.endsWith(tail))) {
+                matched = new Shop(
+                        c.getInt(c.getColumnIndexOrThrow("id")),
+                        c.getString(c.getColumnIndexOrThrow("name")),
+                        c.getString(c.getColumnIndexOrThrow("address")),
+                        c.getString(c.getColumnIndexOrThrow("phone")),
+                        c.getDouble(c.getColumnIndexOrThrow("rating")),
+                        c.getInt(c.getColumnIndexOrThrow("review_count")),
+                        c.getInt(c.getColumnIndexOrThrow("price_per_kg")),
+                        c.getDouble(c.getColumnIndexOrThrow("distance_km")),
+                        c.getString(c.getColumnIndexOrThrow("status")),
+                        c.getDouble(c.getColumnIndexOrThrow("latitude")),
+                        c.getDouble(c.getColumnIndexOrThrow("longitude")),
+                        c.getString(c.getColumnIndexOrThrow("services_list"))
+                );
+                break;
+            }
+        }
+        c.close();
+        return matched;
+    }
+
+    private void syncApprovedShopsFromUsers(SQLiteDatabase db) {
+        try {
+            // Normalize legacy non-standard status value
+            ContentValues fixStatus = new ContentValues();
+            fixStatus.put("status", "OPEN");
+            db.update("shops", fixStatus, "status = ?", new String[]{"Đang mở"});
+
+            Cursor c = db.rawQuery(
+                    "SELECT id, name, phone, default_address FROM users " +
+                            "WHERE role = 'SHOP' AND (approval_status IS NULL OR approval_status = '' OR approval_status = 'APPROVED')",
+                    null);
+            android.content.SharedPreferences shopPrefs = appContext != null
+                    ? appContext.getSharedPreferences("shop_onboarding_prefs", Context.MODE_PRIVATE)
+                    : null;
+            boolean insertedAny = false;
+            while (c.moveToNext()) {
+                int uid = c.getInt(0);
+                String uName = c.getString(1);
+                String uPhone = c.getString(2);
+                String uAddr = c.getString(3);
+                String key = normalizePhoneDigits(uPhone);
+                if (key.isEmpty()) continue;
+                if (findShopByPhoneDigits(db, key) != null) continue;
+
+                String prefix = "u_" + uid + "_";
+                String shopName = shopPrefs != null ? shopPrefs.getString(prefix + "shop_name", "") : "";
+                if (shopName == null || shopName.trim().isEmpty()) {
+                    shopName = (uName != null && !uName.trim().isEmpty()) ? uName.trim() : "Cửa hàng mới";
+                }
+                String shopAddr = shopPrefs != null ? shopPrefs.getString(prefix + "address", "") : "";
+                if (shopAddr == null || shopAddr.trim().isEmpty()) {
+                    shopAddr = uAddr != null ? uAddr.trim() : "";
+                }
+                // Only auto-create shop row if owner has completed onboarding address or shop prefs
+                if (shopAddr.isEmpty() && (shopPrefs == null || !shopPrefs.getBoolean(prefix + "submitted", false))) {
+                    continue;
+                }
+                double lat = shopPrefs != null ? shopPrefs.getFloat(prefix + "lat", (float) GeoCenter.LAT) : GeoCenter.LAT;
+                double lon = shopPrefs != null ? shopPrefs.getFloat(prefix + "lon", (float) GeoCenter.LON) : GeoCenter.LON;
+                double distKm = GeoCenter.toKm(GeoCenter.distanceFromCenterMeters(lat, lon));
+                insertShop(db, shopName, shopAddr, uPhone.trim(), 5.0, 0, 15000, distKm,
+                        "OPEN", lat, lon, "Giặt sấy tiêu chuẩn, Giặt nhanh, Ủi phẳng");
+                insertedAny = true;
+            }
+            c.close();
+            if (insertedAny) {
+                notifyLocalMutation();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void insertShop(SQLiteDatabase db, String name, String address, String phone,
@@ -452,6 +874,42 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         // Luôn lưu thời điểm thật (epoch ms) để hiển thị "x phút trước" chính xác.
         cv.put("created_at", String.valueOf(System.currentTimeMillis()));
         db.insert("notifications", null, cv);
+    }
+
+    /** Danh sách dịch vụ trong bảng giá (toàn tiệm). */
+    public List<Service> getServices() {
+        List<Service> out = new ArrayList<>();
+        Cursor c = getReadableDatabase().rawQuery(
+                "SELECT id, name, description, price, unit, icon_name FROM services ORDER BY id", null);
+        while (c.moveToNext()) {
+            out.add(new Service(c.getInt(0), c.getString(1), c.getString(2), c.getInt(3), c.getString(4), c.getString(5)));
+        }
+        c.close();
+        return out;
+    }
+
+    /** Cập nhật đơn giá + đơn vị + mô tả của một dịch vụ. */
+    public boolean updateService(int id, int price, String unit, String description) {
+        ContentValues cv = new ContentValues();
+        cv.put("price", price);
+        if (unit != null) cv.put("unit", unit);
+        if (description != null) cv.put("description", description);
+        boolean ok = getWritableDatabase().update("services", cv, "id = ?", new String[]{String.valueOf(id)}) > 0;
+        if (ok) notifyLocalMutation();
+        return ok;
+    }
+
+    /** Thêm một dịch vụ mới vào bảng giá, trả về id. */
+    public long addService(String name, String description, int price, String unit, String icon) {
+        ContentValues cv = new ContentValues();
+        cv.put("name", name);
+        cv.put("description", description);
+        cv.put("price", price);
+        cv.put("unit", unit);
+        cv.put("icon_name", icon);
+        long id = getWritableDatabase().insert("services", null, cv);
+        if (id > 0) notifyLocalMutation();
+        return id;
     }
 
     private void insertService(SQLiteDatabase db, String name, String desc, int price, String unit, String icon) {
@@ -567,6 +1025,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public List<Shop> getAllShops() {
+        syncApprovedShopsFromUsers(getWritableDatabase());
         List<Shop> list = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery("SELECT * FROM shops ORDER BY distance_km ASC", null);
@@ -629,11 +1088,14 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public List<Order> getOrdersByStatus(String status) {
-        return getOrdersByUserAndStatus(-1, status);
+        List<Order> matching = new ArrayList<>();
+        for (Order order : getAllOrders()) if (status != null && status.equals(order.status)) matching.add(order);
+        return matching;
     }
 
     public List<Order> getOrdersByUserAndStatus(int userId, String status) {
         List<Order> list = new ArrayList<>();
+        if (userId <= 0) return list;
         SQLiteDatabase db = getReadableDatabase();
         String selection;
         String[] args;
@@ -689,6 +1151,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         int si = c.getColumnIndex("stage");
         String stage = si >= 0 ? c.getString(si) : null;
         o.stage = (stage == null || stage.isEmpty()) ? OrderFlow.fromLegacy(o.status, o.statusLabel) : stage;
+        int shi = c.getColumnIndex("shipper_id");
+        o.shipperId = shi >= 0 ? c.getInt(shi) : 0;
         return o;
     }
 
@@ -738,7 +1202,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                               String paymentMethod, String shipperName, String shipperPhone, String shipperVehicle) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
-        String orderCode = "GH-" + (System.currentTimeMillis() % 1000000);
+        String orderCode = "GH-" + java.util.UUID.randomUUID().toString().substring(0, 12).toUpperCase(Locale.ROOT);
         cv.put("order_code", orderCode);
         cv.put("user_id", userId);
         if (shopId > 0) {
@@ -766,6 +1230,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("created_at", new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date()));
         cv.put("estimated_delivery", "Theo lịch đã chọn");
         long id = db.insert("orders", null, cv);
+        if (id <= 0) return id;
+        com.example.myapplication.core.session.OperatingConfigStore.snapshotRates(db, id);
 
         // Thêm tự động một thông báo tương ứng
         ContentValues notifCv = new ContentValues();
@@ -776,17 +1242,18 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         notifCv.put("is_read", 0);
         notifCv.put("created_at", String.valueOf(System.currentTimeMillis()));
         db.insert("notifications", null, notifCv);
+        if (id > 0) notifyLocalMutation();
 
         return id;
     }
 
-    /** Đơn đang giao của một shipper (RUNNING + đã gán đúng tên shipper). */
-    public Order getActiveTripForShipper(String shipperName) {
-        if (shipperName == null || shipperName.isEmpty()) return null;
+    /** Đơn đang giao của một shipper (RUNNING + đã gán đúng id shipper). */
+    public Order getActiveTripForShipper(int shipperId) {
+        if (shipperId <= 0) return null;
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery(
-                "SELECT * FROM orders WHERE status = 'RUNNING' AND shipper_name = ? ORDER BY id ASC LIMIT 1",
-                new String[]{shipperName});
+                "SELECT * FROM orders WHERE status = 'RUNNING' AND shipper_id = ? ORDER BY id ASC LIMIT 1",
+                new String[]{String.valueOf(shipperId)});
         Order o = c.moveToFirst() ? cursorToOrder(c) : null;
         c.close();
         return o;
@@ -800,28 +1267,98 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         public int activeTrips;      // số chuyến đang chạy (RUNNING) được gán
     }
 
-    /** Tổng hợp số liệu thật của shipper (theo tên đã gán trên đơn). */
-    public ShipperStats getShipperStats(String shipperName) {
+    /** Tổng hợp số liệu thật của shipper (theo id đã gán trên đơn). */
+    public ShipperStats getShipperStats(int shipperId) {
         ShipperStats s = new ShipperStats();
-        if (shipperName == null || shipperName.isEmpty()) return s;
+        if (shipperId <= 0) return s;
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery(
                 "SELECT COUNT(*), IFNULL(SUM(delivery_fee),0), " +
                         "IFNULL(SUM(CASE WHEN payment_status='UNPAID' AND IFNULL(payment_method,'') NOT LIKE 'Chuyển khoản%' THEN total_price ELSE 0 END),0) " +
-                        "FROM orders WHERE status='COMPLETED' AND shipper_name=?",
-                new String[]{shipperName});
+                        "FROM orders WHERE status='COMPLETED' AND shipper_id=?",
+                new String[]{String.valueOf(shipperId)});
         if (c.moveToFirst()) {
             s.completedTrips = c.getInt(0);
             s.earnings = c.getInt(1);
             s.codHeld = c.getInt(2);
         }
         c.close();
+        s.earnings = 0;
+        for (Order order : getTripsForShipper(shipperId, "DONE")) {
+            int share = com.example.myapplication.core.session.OperatingConfigStore.rates(db, order.id)[1];
+            s.earnings += (int) Math.round(order.deliveryFee * share / 100d);
+        }
         Cursor a = db.rawQuery(
-                "SELECT COUNT(*) FROM orders WHERE status='RUNNING' AND shipper_name=?",
-                new String[]{shipperName});
+                "SELECT COUNT(*) FROM orders WHERE status='RUNNING' AND shipper_id=?",
+                new String[]{String.valueOf(shipperId)});
         if (a.moveToFirst()) s.activeTrips = a.getInt(0);
         a.close();
         return s;
+    }
+
+    /**
+     * Lịch sử chuyến THẬT của shipper (khớp theo id), mới nhất trước.
+     * bucket: "DONE" = đã hoàn tất, "CANCELLED" = đã huỷ, "ACTIVE" = đang làm.
+     */
+    public List<Order> getTripsForShipper(int shipperId, String bucket) {
+        List<Order> out = new ArrayList<>();
+        if (shipperId <= 0) return out;
+        for (Order o : getAllOrders()) {
+            if (o.shipperId != shipperId) continue;
+            boolean cancelled = OrderFlow.REJECTED.equals(o.stage) || OrderFlow.CANCELLED.equals(o.stage);
+            boolean done = OrderFlow.DONE.equals(o.stage);
+            if ("DONE".equals(bucket) && !done) continue;
+            if ("CANCELLED".equals(bucket) && !cancelled) continue;
+            if ("ACTIVE".equals(bucket) && (done || cancelled)) continue;
+            out.add(o);
+        }
+        java.util.Collections.sort(out, (a, b) -> b.id - a.id);
+        return out;
+    }
+
+    /**
+     * Chuyến đang mở shipper có thể chọn/đang thực hiện: bước lấy đồ (ACCEPTED/PICKING_UP)
+     * và giao trả (READY/DELIVERING), chưa gán ai hoặc đã gán cho chính shipper này.
+     */
+    public List<Order> getOpenTripsForShipper(int shipperId) {
+        List<Order> out = new ArrayList<>();
+        for (Order o : getAllOrders()) {
+            if (OrderFlow.isClosed(o.stage)) continue;
+            boolean pickup = OrderFlow.ACCEPTED.equals(o.stage) || OrderFlow.PICKING_UP.equals(o.stage);
+            boolean deliver = OrderFlow.READY.equals(o.stage) || OrderFlow.DELIVERING.equals(o.stage);
+            if (!pickup && !deliver) continue;
+            if (o.shipperId != 0 && o.shipperId != shipperId) continue;
+            out.add(o);
+        }
+        java.util.Collections.sort(out, (a, b) -> b.id - a.id);
+        return out;
+    }
+
+    /** Đơn COD shipper đang giữ, chưa đối soát (đã xong, thu tiền mặt, chưa thanh toán). */
+    public List<Order> getUnsettledCodOrders(int shipperId) {
+        List<Order> out = new ArrayList<>();
+        if (shipperId <= 0) return out;
+        for (Order o : getAllOrders()) {
+            if (o.shipperId != shipperId) continue;
+            if (!OrderFlow.DONE.equals(o.stage)) continue;
+            boolean cash = o.paymentMethod == null || !o.paymentMethod.startsWith("Chuyển khoản");
+            if ("UNPAID".equalsIgnoreCase(o.paymentStatus) && cash) out.add(o);
+        }
+        java.util.Collections.sort(out, (a, b) -> b.id - a.id);
+        return out;
+    }
+
+    /** Đơn còn mở (chưa đóng) của một tiệm, mới nhất trước. */
+    public List<Order> getOpenOrdersForShop(int shopId) {
+        List<Order> out = new ArrayList<>();
+        if (shopId <= 0) return out;
+        for (Order o : getAllOrders()) {
+            if (o.shopId != shopId) continue;
+            if (OrderFlow.isClosed(o.stage)) continue;
+            out.add(o);
+        }
+        java.util.Collections.sort(out, (a, b) -> b.id - a.id);
+        return out;
     }
 
     /** Đơn đang được xử lý tại tiệm (RUNNING). Mô hình 1 tiệm: lấy đơn RUNNING đầu tiên. */
@@ -851,9 +1388,11 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("payment_status", "PAID");
-        return db.update("orders", cv,
+        int rows = db.update("orders", cv,
                 "status='COMPLETED' AND payment_status='UNPAID'" +
                         " AND IFNULL(payment_method,'') NOT LIKE 'Chuyển khoản%'", null);
+        if (rows > 0) notifyLocalMutation();
+        return rows;
     }
 
     /** Một đơn theo id (null nếu không có). */
@@ -870,13 +1409,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
      * Cập nhật trạng thái đơn hàng (RUNNING, COMPLETED, CANCELLED).
      */
     public boolean updateOrderStatus(int orderId, String status, String statusLabel) {
-        SQLiteDatabase db = getWritableDatabase();
-        ContentValues cv = new ContentValues();
-        cv.put("status", status);
-        cv.put("status_label", statusLabel);
-        cv.put("stage", OrderFlow.fromLegacy(status, statusLabel));
-        int rows = db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)});
-        return rows > 0;
+        String role = com.example.myapplication.core.session.SessionManager.getRole(appContext);
+        return advanceOrder(orderId, OrderFlow.fromLegacy(status, statusLabel), role).ok;
     }
 
     /**
@@ -887,6 +1421,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         ContentValues cv = new ContentValues();
         cv.put("is_read", 1);
         int rows = db.update("notifications", cv, "id = ?", new String[]{String.valueOf(notifId)});
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -903,6 +1438,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         } else {
             rows = db.update("notifications", cv, null, null);
         }
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -923,6 +1459,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         }
         if (cv.size() == 0) return false;
         int rows = db.update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -935,6 +1472,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         ContentValues cv = new ContentValues();
         cv.put("default_address", address.trim());
         int rows = db.update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -975,6 +1513,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                     + ": " + safeContent;
             insertNotification(db, adminId, notifTitle, notifContent, "SUPPORT", 0, "Vừa xong");
         }
+        if (id > 0) notifyLocalMutation();
         return id;
     }
 
@@ -1094,6 +1633,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                     + SupportTicket.statusLabelOf(status));
             insertNotification(db, existing.userId, notifTitle, notifContent, "SYSTEM", 0, "Vừa xong");
         }
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -1296,6 +1836,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             }
             su.close();
         }
+        if (id > 0) notifyLocalMutation();
         return id;
     }
 
@@ -1365,6 +1906,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             }
             c.close();
         }
+        if (rows > 0) notifyLocalMutation();
         return rows > 0;
     }
 
@@ -1439,6 +1981,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                         clean.isEmpty() ? "Đính kèm thêm " + attachCount + " ảnh/tài liệu." : clean,
                         "SUPPORT", 0, "Vừa xong");
             }
+            notifyLocalMutation();
         }
         return rows > 0;
     }
@@ -1486,7 +2029,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         cv.put("payment_status", status);
-        return db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+        boolean ok = db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+        if (ok) notifyLocalMutation();
+        return ok;
     }
 
     /** Đơn chuyển khoản đang chờ Admin xác minh (chưa ghi nhận tiền). */
@@ -1504,6 +2049,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     public void notifyUser(int userId, String title, String content) {
         if (userId <= 0) return;
         insertNotification(getWritableDatabase(), userId, title, content, "SYSTEM", 0, "Vừa xong");
+        notifyLocalMutation();
     }
 
     private void ensureAdminLogs(SQLiteDatabase db) {
@@ -1526,6 +2072,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("detail", detail == null ? "" : detail);
         cv.put("created_at", new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date()));
         db.insert("admin_logs", null, cv);
+        notifyLocalMutation();
     }
 
     /** Nhật ký Admin, mới nhất trước. Mỗi phần tử: {category, action, detail, created_at}. */
@@ -1555,12 +2102,15 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     }
 
     /** Gán shipper cho đơn. */
-    public boolean assignShipper(int orderId, String name, String phone) {
+    public boolean assignShipper(int orderId, int shipperId, String name, String phone) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
+        cv.put("shipper_id", shipperId);
         cv.put("shipper_name", name);
         cv.put("shipper_phone", phone);
-        return db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+        boolean ok = db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+        if (ok) notifyLocalMutation();
+        return ok;
     }
 
     // ===================== HỒ SƠ ĐỐI TÁC GẮN VỚI KHÁCH =====================
@@ -1585,11 +2135,25 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
      */
     public long submitPartnerApplication(String role, String name, String phone, String address) {
         User existing = findPartnerByPhone(role, phone);
+        return submitPartnerApplicationForUser(existing != null ? existing.id : -1, role, name, phone, address);
+    }
+
+    /**
+     * Gửi hoặc cập nhật hồ sơ đối tác cho đúng tài khoản {@code userId} (nếu > 0), tránh tạo bản ghi trùng
+     * khi người dùng chỉnh sửa SĐT trên biểu mẫu.
+     */
+    public long submitPartnerApplicationForUser(int userId, String role, String name, String phone, String address) {
+        User existing = userId > 0 ? getUser(userId) : null;
+        if (existing != null && !role.equalsIgnoreCase(existing.role)) {
+            existing = null;
+        }
+        if (existing == null) existing = findPartnerByPhone(role, phone);
         long id;
         if (existing != null) {
             SQLiteDatabase db = getWritableDatabase();
             ContentValues cv = new ContentValues();
             cv.put("name", name);
+            if (phone != null && !phone.trim().isEmpty()) cv.put("phone", phone.trim());
             cv.put("default_address", address);
             cv.put("approval_status", "PENDING");
             db.update("users", cv, "id = ?", new String[]{String.valueOf(existing.id)});
@@ -1603,7 +2167,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                     name + " · " + phone);
         }
         addAdminLog("PARTNER", "Nhận hồ sơ " + ("SHIPPER".equals(role) ? "shipper" : "cửa hàng") + ": " + name,
-                existing != null ? "Gửi lại hồ sơ #" + id : "Hồ sơ mới #" + id);
+                existing != null ? "Cập nhật hồ sơ #" + id : "Hồ sơ mới #" + id);
+        notifyLocalMutation();
         return id;
     }
 
@@ -1637,27 +2202,18 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 ")");
 
         backfillDefaultCredentials(db);
-        ensureTestUserDiepNguyen(db);
     }
 
     private void backfillDefaultCredentials(SQLiteDatabase db) {
-        String defaultPass = PasswordHasher.hash("123456");
-
-        Cursor c = db.rawQuery("SELECT id, email, username, password_hash FROM users", null);
+        Cursor c = db.rawQuery("SELECT id, email, username FROM users", null);
         while (c.moveToNext()) {
             int id = c.getInt(0);
             String email = c.getString(1);
             String username = c.getString(2);
-            String passHash = c.getString(3);
             if (username == null || username.trim().isEmpty()) {
                 String derived = deriveUsername(email, id);
                 ContentValues cv = new ContentValues();
                 cv.put("username", derived);
-                db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
-            }
-            if (passHash == null || passHash.trim().isEmpty()) {
-                ContentValues cv = new ContentValues();
-                cv.put("password_hash", defaultPass);
                 db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
             }
         }
@@ -1670,39 +2226,6 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             if (!prefix.isEmpty()) return prefix.toLowerCase(Locale.ROOT);
         }
         return "user" + id;
-    }
-
-    private void ensureTestUserDiepNguyen(SQLiteDatabase db) {
-        Cursor c = db.rawQuery(
-                "SELECT id, password_hash FROM users WHERE username = 'diepnguyen' COLLATE NOCASE OR email = 'thanhdiepcom0@gmail.com' COLLATE NOCASE LIMIT 1",
-                null);
-        if (c.moveToFirst()) {
-            int id = c.getInt(0);
-            String existingHash = c.getString(1);
-            c.close();
-            if (existingHash == null || existingHash.trim().isEmpty()) {
-                ContentValues cv = new ContentValues();
-                cv.put("username", "diepnguyen");
-                cv.put("password_hash", PasswordHasher.hash("diepnguyen123"));
-                db.update("users", cv, "id = ?", new String[]{String.valueOf(id)});
-            }
-            return;
-        }
-        c.close();
-
-        ContentValues cv = new ContentValues();
-        cv.put("role", "CUSTOMER");
-        cv.put("username", "diepnguyen");
-        cv.put("password_hash", PasswordHasher.hash("diepnguyen123"));
-        cv.put("name", "Điệp Nguyễn");
-        cv.put("phone", "0384825881");
-        cv.put("email", "thanhdiepcom0@gmail.com");
-        cv.put("default_address", "613 Âu Cơ, P. 10, Tân Bình, TP.HCM");
-        cv.put("wallet_balance", 250000);
-        cv.put("rating", 5.0);
-        cv.put("total_orders", 0);
-        cv.put("approval_status", "APPROVED");
-        db.insert("users", null, cv);
     }
 
     /** Tìm tài khoản theo tên đăng nhập, email hoặc số điện thoại. */
@@ -1767,6 +2290,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             }
             addAdminLog("PARTNER", "Đăng ký đối tác mới: " + name, "Tài khoản #" + id + " (" + normalizedRole + ")");
         }
+        if (id > 0) notifyLocalMutation();
         return id;
     }
 
@@ -1782,6 +2306,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         if (u != null && u.email != null && !u.email.trim().isEmpty()) {
             db.update("users", cv, "email = ? COLLATE NOCASE", new String[]{u.email.trim()});
         }
+        if (updated > 0) notifyLocalMutation();
         return updated > 0;
     }
 
@@ -1808,6 +2333,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("expires_at", expiresAt);
         cv.put("used", 0);
         db.insert("otp_codes", null, cv);
+        notifyLocalMutation();
         return code;
     }
 
@@ -1840,6 +2366,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         ContentValues cv = new ContentValues();
         cv.put("used", 1);
         db.update("otp_codes", cv, "id = ?", new String[]{String.valueOf(id)});
+        notifyLocalMutation();
         return OTP_VALID;
     }
 
@@ -1896,16 +2423,20 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("stage", toStage);
         cv.put("status", OrderFlow.statusOf(toStage));
         cv.put("status_label", OrderFlow.label(toStage));
-        db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)});
+        int changed = db.update("orders", cv, "id = ? AND stage = ?",
+                new String[]{String.valueOf(orderId), o.stage});
+        if (changed != 1) return new AdvanceResult(false, "Đơn vừa thay đổi. Vui lòng tải lại.");
         notifyUser(o.userId, "Đơn " + o.orderCode + " · " + OrderFlow.shortLabel(toStage), OrderFlow.label(toStage));
         if (OrderFlow.ACCEPTED.equals(toStage) && !hasShipper(o)) {
             Dispatch d = dispatchShipper(o.id, null);
+            notifyLocalMutation();
             if (d != null) {
                 return new AdvanceResult(true, "Đã nhận đơn · giao chuyến cho " + d.shipper.name
                         + (d.km >= 0 ? String.format(Locale.US, " (%.1f km)", d.km).replace('.', ',') : ""));
             }
             return new AdvanceResult(true, "Đã nhận đơn · chưa có shipper trực tuyến, đã mời tất cả shipper");
         }
+        notifyLocalMutation();
         return new AdvanceResult(true, OrderFlow.label(toStage));
     }
 
@@ -1913,16 +2444,16 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
      * Đơn phù hợp nhất để thực hiện bước {@code toStage}: đơn đang mở, đứng trước bước đó
      * và gần nó nhất (cũ nhất trước). Lọc theo tiệm (shopId > 0) hoặc shipper (tên khác null).
      */
-    public Order findOrderForStep(String toStage, int shopId, String shipperName) {
+    public Order findOrderForStep(String toStage, int shopId, int shipperId) {
         int target = OrderFlow.index(toStage);
         Order best = null;
         int bestIdx = -1;
         for (Order o : getAllOrders()) {
             if (OrderFlow.isClosed(o.stage)) continue;
             if (shopId > 0 && o.shopId != shopId) continue;
-            if (shipperName != null && !shipperName.equals(o.shipperName)) continue;
+            if (shipperId > 0 && o.shipperId != shipperId) continue;
             int i = OrderFlow.index(o.stage);
-            if (i < 0 || i >= target) continue;
+            if (i < 0 || i != target - 1) continue;
             if (i > bestIdx || (i == bestIdx && best != null && o.id < best.id)) {
                 best = o;
                 bestIdx = i;
@@ -1961,10 +2492,10 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         }
         // Chỉ giữ shipper THẬT trên đơn đang mở: tên không thuộc tài khoản shipper nào thì gỡ.
         try {
-            db.execSQL("UPDATE orders SET shipper_name = '', shipper_phone = '' " +
+            db.execSQL("UPDATE orders SET shipper_id = 0, shipper_name = '', shipper_phone = '' " +
                     "WHERE IFNULL(stage,'') NOT IN ('DONE','REJECTED','CANCELLED') " +
-                    "AND IFNULL(shipper_name,'') <> '' " +
-                    "AND shipper_name NOT IN (SELECT name FROM users WHERE role = 'SHIPPER')");
+                    "AND IFNULL(shipper_id,0) <> 0 " +
+                    "AND shipper_id NOT IN (SELECT id FROM users WHERE role = 'SHIPPER')");
         } catch (Exception ignore) { /* cột stage chưa có ở lần mở đầu */ }
     }
 
@@ -1978,6 +2509,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             cv.put("last_lng", lng);
         }
         getWritableDatabase().update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+        notifyLocalMutation();
     }
 
     /** Thông tin một shipper so với một điểm (thường là tiệm). */
@@ -1987,6 +2519,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         public boolean online;
         public int activeTrips;
         public boolean approxLocation;
+        public boolean hasLocation;
+        public double lat;
+        public double lng;
     }
 
     /** Kết quả điều phối. */
@@ -2039,7 +2574,10 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             cand.shipper = u;
             cand.online = (Integer) r[1] == 1 && now - (Long) r[2] <= ONLINE_WINDOW_MS;
             if (r[3] != null && r[4] != null) {
-                cand.km = haversineKm(p[0], p[1], (Double) r[3], (Double) r[4]);
+                cand.hasLocation = true;
+                cand.lat = (Double) r[3];
+                cand.lng = (Double) r[4];
+                cand.km = haversineKm(p[0], p[1], cand.lat, cand.lng);
             } else {
                 cand.km = -1; // chưa có GPS thật
             }
@@ -2077,14 +2615,14 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         }
         if (pick == null) {
             // Không ai trực tuyến: để trống, mời mọi shipper đã duyệt — ai mở app nhận trước.
-            if (hasShipper(o)) assignShipper(o.id, "", "");
+            if (hasShipper(o)) assignShipper(o.id, 0, "", "");
             for (ShipperCandidate c : ranked) {
                 notifyUser(c.shipper.id, "Có chuyến lấy đồ chờ nhận · " + o.orderCode,
                         "Lấy tại " + o.pickupAddress + " → mang tới " + o.shopName + ". Bật Trực tuyến để nhận chuyến.");
             }
             return null;
         }
-        assignShipper(o.id, pick.shipper.name, pick.shipper.phone == null ? "" : pick.shipper.phone);
+        assignShipper(o.id, pick.shipper.id, pick.shipper.name, pick.shipper.phone == null ? "" : pick.shipper.phone);
         String km = pick.km >= 0 ? " Tiệm cách bạn ~" + String.format(Locale.US, "%.1f", pick.km).replace('.', ',') + " km." : "";
         notifyUser(pick.shipper.id, "Chuyến lấy đồ mới · " + o.orderCode,
                 "Lấy tại " + o.pickupAddress + " → mang tới " + o.shopName + "." + km + " Mở app để nhận chuyến.");
@@ -2112,5 +2650,526 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         boolean on = c.moveToFirst() && c.getInt(0) == 1;
         c.close();
         return on;
+    }
+
+    // ===================== ĐỒNG BỘ SNAPSHOT GIỮA 2 EMULATOR =====================
+
+    private void ensureAllTablesReady(SQLiteDatabase db) {
+        if (allTablesEnsured) return;
+        allTablesEnsured = true;
+        createSupportTicketsTable(db);
+        ensureReviewsTable(db);
+        ensureAdminLogs(db);
+        ensureAuthSchema(db);
+        ensureOrderStage(db);
+        ensureShipperPresence(db);
+    }
+
+    public synchronized JSONObject exportSyncSnapshot() {
+        try {
+            SQLiteDatabase db = getWritableDatabase();
+            ensureAllTablesReady(db);
+            JSONObject tables = new JSONObject();
+            for (String table : SYNC_TABLES) {
+                JSONArray arr = new JSONArray();
+                Cursor c = db.rawQuery("SELECT * FROM " + table + " ORDER BY id ASC", null);
+                try {
+                    String[] cols = c.getColumnNames();
+                    while (c.moveToNext()) {
+                        JSONObject row = new JSONObject();
+                        for (int i = 0; i < cols.length; i++) {
+                            int type = c.getType(i);
+                            if (type == Cursor.FIELD_TYPE_NULL) {
+                                row.put(cols[i], JSONObject.NULL);
+                            } else if (type == Cursor.FIELD_TYPE_INTEGER) {
+                                row.put(cols[i], c.getLong(i));
+                            } else if (type == Cursor.FIELD_TYPE_FLOAT) {
+                                row.put(cols[i], c.getDouble(i));
+                            } else if (type == Cursor.FIELD_TYPE_STRING) {
+                                row.put(cols[i], c.getString(i));
+                            }
+                        }
+                        arr.put(row);
+                    }
+                } finally {
+                    c.close();
+                }
+                tables.put(table, arr);
+            }
+            return tables;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public synchronized boolean importSyncSnapshot(JSONObject tables) {
+        if (tables == null) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        ensureAllTablesReady(db);
+        isApplyingRemoteSync = true;
+        db.beginTransaction();
+        try {
+            for (String table : SYNC_TABLES) {
+                if (!tables.has(table)) continue;
+                JSONArray arr = tables.optJSONArray(table);
+                if (arr == null) continue;
+
+                Set<String> validCols = new HashSet<>();
+                Cursor info = db.rawQuery("PRAGMA table_info(" + table + ")", null);
+                try {
+                    while (info.moveToNext()) {
+                        validCols.add(info.getString(1));
+                    }
+                } finally {
+                    info.close();
+                }
+
+                db.delete(table, null, null);
+                db.execSQL("DELETE FROM sqlite_sequence WHERE name = ?", new Object[]{table});
+
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject row = arr.optJSONObject(i);
+                    if (row == null) continue;
+                    ContentValues cv = new ContentValues();
+                    Iterator<String> keys = row.keys();
+                    while (keys.hasNext()) {
+                        String key = keys.next();
+                        if (!validCols.contains(key)) continue;
+                        Object val = row.opt(key);
+                        if (val == null || val == JSONObject.NULL) {
+                            cv.putNull(key);
+                        } else if (val instanceof Integer) {
+                            cv.put(key, (Integer) val);
+                        } else if (val instanceof Long) {
+                            cv.put(key, (Long) val);
+                        } else if (val instanceof Number) {
+                            cv.put(key, ((Number) val).doubleValue());
+                        } else if (val instanceof Boolean) {
+                            cv.put(key, ((Boolean) val) ? 1 : 0);
+                        } else {
+                            cv.put(key, String.valueOf(val));
+                        }
+                    }
+                    if (cv.size() > 0) {
+                        db.insert(table, null, cv);
+                    }
+                }
+            }
+            db.setTransactionSuccessful();
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            db.endTransaction();
+            isApplyingRemoteSync = false;
+        }
+    }
+
+    // ===================== ĐỒNG BỘ 2 CHIỀU SQLITE ↔ CLOUD FIRESTORE =====================
+
+    public synchronized List<Map<String, Object>> exportTableRowsForFirestore(String table, String ownerUid) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        try {
+            SQLiteDatabase db = getWritableDatabase();
+            ensureAllTablesReady(db);
+            Cursor c = db.rawQuery("SELECT * FROM " + table + " ORDER BY id ASC", null);
+            try {
+                String[] cols = c.getColumnNames();
+                while (c.moveToNext()) {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    for (int i = 0; i < cols.length; i++) {
+                        String col = cols[i];
+                        if ("users".equals(table) && "password_hash".equals(col)) continue;
+                        int type = c.getType(i);
+                        if (type == Cursor.FIELD_TYPE_NULL) {
+                            row.put(col, null);
+                        } else if (type == Cursor.FIELD_TYPE_INTEGER) {
+                            row.put(col, c.getLong(i));
+                        } else if (type == Cursor.FIELD_TYPE_FLOAT) {
+                            row.put(col, c.getDouble(i));
+                        } else if (type == Cursor.FIELD_TYPE_STRING) {
+                            row.put(col, c.getString(i));
+                        }
+                    }
+                    if (!sanitizeRowForFirestore(table, row, ownerUid)) {
+                        continue;
+                    }
+                    rows.add(row);
+                }
+            } finally {
+                c.close();
+            }
+        } catch (Exception ignore) {
+        }
+        return rows;
+    }
+
+    private static boolean sanitizeRowForFirestore(String table, Map<String, Object> row, String ownerUid) {
+        long id = asLong(row.get("id"), 0L);
+        if (id <= 0L) return false;
+        row.put("id", id);
+
+        if ("users".equals(table)) {
+            String role = asStr(row.get("role"), "CUSTOMER").toUpperCase(Locale.ROOT);
+            if ("ADMIN".equals(role)) return false;
+            if (!"CUSTOMER".equals(role) && !"SHOP".equals(role)
+                    && !"SHIPPER".equals(role)) {
+                role = "CUSTOMER";
+            }
+            row.put("role", role);
+            row.put("owner_uid", ownerUid == null ? "" : ownerUid);
+            String name = asStr(row.get("name"), "");
+            if (name.isEmpty()) name = "Người dùng #" + id;
+            row.put("name", clampStr(name, 120));
+            row.put("phone", clampStr(asStr(row.get("phone"), ""), 30));
+            row.put("email", clampStr(asStr(row.get("email"), ""), 120));
+            row.put("default_address", clampStr(asStr(row.get("default_address"), ""), 300));
+            row.put("username", clampStr(asStr(row.get("username"), ""), 80));
+            row.put("wallet_balance", Math.max(0L, asLong(row.get("wallet_balance"), 0L)));
+            row.put("rating", clampDouble(asDouble(row.get("rating"), 5.0), 0.0, 5.0));
+            row.put("total_orders", Math.max(0L, asLong(row.get("total_orders"), 0L)));
+            String approval = asStr(row.get("approval_status"), "APPROVED").toUpperCase(Locale.ROOT);
+            if (!"APPROVED".equals(approval) && !"PENDING".equals(approval)
+                    && !"REJECTED".equals(approval) && !"SUSPENDED".equals(approval) && !approval.isEmpty()) {
+                approval = "APPROVED";
+            }
+            row.put("approval_status", approval);
+            row.put("is_online", asLong(row.get("is_online"), 0L) == 1L ? 1L : 0L);
+            row.put("last_seen", Math.max(0L, asLong(row.get("last_seen"), 0L)));
+            if (row.get("last_lat") != null) {
+                row.put("last_lat", clampDouble(asDouble(row.get("last_lat"), 0.0), -90.0, 90.0));
+            }
+            if (row.get("last_lng") != null) {
+                row.put("last_lng", clampDouble(asDouble(row.get("last_lng"), 0.0), -180.0, 180.0));
+            }
+            return true;
+        }
+
+        if ("shops".equals(table)) {
+            String name = asStr(row.get("name"), "");
+            if (name.isEmpty()) name = "Tiệm #" + id;
+            row.put("name", clampStr(name, 150));
+            row.put("address", clampStr(asStr(row.get("address"), ""), 300));
+            row.put("phone", clampStr(asStr(row.get("phone"), ""), 30));
+            row.put("rating", clampDouble(asDouble(row.get("rating"), 5.0), 0.0, 5.0));
+            row.put("review_count", Math.max(0L, asLong(row.get("review_count"), 0L)));
+            row.put("price_per_kg", Math.max(0L, asLong(row.get("price_per_kg"), 0L)));
+            row.put("distance_km", Math.max(0.0, asDouble(row.get("distance_km"), 0.0)));
+            String st = asStr(row.get("status"), "OPEN").toUpperCase(Locale.ROOT);
+            if (!"OPEN".equals(st) && !"PAUSED".equals(st) && !"CLOSED".equals(st) && !"PENDING".equals(st)) {
+                st = "OPEN";
+            }
+            row.put("status", st);
+            row.put("latitude", clampDouble(asDouble(row.get("latitude"), 0.0), -90.0, 90.0));
+            row.put("longitude", clampDouble(asDouble(row.get("longitude"), 0.0), -180.0, 180.0));
+            row.put("services_list", clampStr(asStr(row.get("services_list"), ""), 1000));
+            return true;
+        }
+
+        if ("orders".equals(table)) {
+            String code = asStr(row.get("order_code"), "");
+            if (code.isEmpty()) code = "GH-" + id;
+            row.put("order_code", clampStr(code, 40));
+            row.put("user_id", Math.max(0L, asLong(row.get("user_id"), 0L)));
+            row.put("shop_id", Math.max(0L, asLong(row.get("shop_id"), 0L)));
+            row.put("shop_name", clampStr(asStr(row.get("shop_name"), ""), 150));
+            row.put("service_type", clampStr(asStr(row.get("service_type"), ""), 120));
+            row.put("weight_kg", Math.max(0.0, asDouble(row.get("weight_kg"), 0.0)));
+            String st = asStr(row.get("status"), "PENDING").toUpperCase(Locale.ROOT);
+            String label = asStr(row.get("status_label"), "");
+            String stage = asStr(row.get("stage"), "");
+            if (stage.isEmpty()) stage = OrderFlow.fromLegacy(st, label);
+            if (!"PENDING".equals(st) && !"RUNNING".equals(st)
+                    && !"COMPLETED".equals(st) && !"CANCELLED".equals(st)) {
+                st = OrderFlow.statusOf(stage);
+            }
+            row.put("status", st);
+            row.put("stage", stage);
+            row.put("status_label", clampStr(label.isEmpty() ? OrderFlow.label(stage) : label, 160));
+            row.put("pickup_address", clampStr(asStr(row.get("pickup_address"), ""), 300));
+            row.put("delivery_address", clampStr(asStr(row.get("delivery_address"), ""), 300));
+            row.put("total_price", Math.max(0L, asLong(row.get("total_price"), 0L)));
+            row.put("delivery_fee", Math.max(0L, asLong(row.get("delivery_fee"), 0L)));
+            row.put("payment_method", clampStr(asStr(row.get("payment_method"), ""), 120));
+            String ps = asStr(row.get("payment_status"), "UNPAID").toUpperCase(Locale.ROOT);
+            if (!"UNPAID".equals(ps) && !"PAID".equals(ps) && !"REJECTED".equals(ps) && !ps.isEmpty()) {
+                ps = "UNPAID";
+            }
+            row.put("payment_status", ps);
+            row.put("shipper_name", clampStr(asStr(row.get("shipper_name"), ""), 120));
+            row.put("shipper_phone", clampStr(asStr(row.get("shipper_phone"), ""), 30));
+            row.put("shipper_vehicle", clampStr(asStr(row.get("shipper_vehicle"), ""), 120));
+            row.put("created_at", clampStr(asStr(row.get("created_at"), ""), 60));
+            row.put("estimated_delivery", clampStr(asStr(row.get("estimated_delivery"), ""), 120));
+            return true;
+        }
+
+        if ("notifications".equals(table)) {
+            row.put("user_id", Math.max(0L, asLong(row.get("user_id"), 0L)));
+            String title = asStr(row.get("title"), "");
+            if (title.isEmpty()) title = "Thông báo #" + id;
+            row.put("title", clampStr(title, 200));
+            row.put("content", clampStr(asStr(row.get("content"), ""), 1000));
+            row.put("type", clampStr(asStr(row.get("type"), "SYSTEM"), 40));
+            row.put("is_read", asLong(row.get("is_read"), 0L) == 1L ? 1L : 0L);
+            row.put("created_at", clampStr(asStr(row.get("created_at"), ""), 60));
+            return true;
+        }
+
+        if ("services".equals(table)) {
+            String name = asStr(row.get("name"), "");
+            if (name.isEmpty()) name = "Dịch vụ #" + id;
+            row.put("name", clampStr(name, 150));
+            row.put("description", clampStr(asStr(row.get("description"), ""), 500));
+            row.put("price", Math.max(0L, asLong(row.get("price"), 0L)));
+            row.put("unit", clampStr(asStr(row.get("unit"), ""), 40));
+            row.put("icon_name", clampStr(asStr(row.get("icon_name"), ""), 80));
+            return true;
+        }
+
+        if ("support_tickets".equals(table)) {
+            String tc = asStr(row.get("ticket_code"), "");
+            if (tc.isEmpty()) tc = "HT-" + id;
+            row.put("ticket_code", clampStr(tc, 40));
+            row.put("user_id", Math.max(0L, asLong(row.get("user_id"), 0L)));
+            row.put("role", clampStr(asStr(row.get("role"), ""), 30));
+            row.put("sender_name", clampStr(asStr(row.get("sender_name"), ""), 120));
+            row.put("sender_phone", clampStr(asStr(row.get("sender_phone"), ""), 30));
+            row.put("order_code", clampStr(asStr(row.get("order_code"), ""), 40));
+            row.put("category", clampStr(asStr(row.get("category"), ""), 80));
+            row.put("title", clampStr(asStr(row.get("title"), ""), 200));
+            row.put("content", clampStr(asStr(row.get("content"), ""), 3000));
+            String st = asStr(row.get("status"), "NEW").toUpperCase(Locale.ROOT);
+            if (!"NEW".equals(st) && !"IN_PROGRESS".equals(st) && !"RESOLVED".equals(st)) {
+                st = "NEW";
+            }
+            row.put("status", st);
+            row.put("admin_reply", clampStr(asStr(row.get("admin_reply"), ""), 2000));
+            row.put("created_at", clampStr(asStr(row.get("created_at"), ""), 60));
+            row.put("updated_at", clampStr(asStr(row.get("updated_at"), ""), 60));
+            return true;
+        }
+
+        if ("reviews".equals(table)) {
+            row.put("order_id", Math.max(0L, asLong(row.get("order_id"), 0L)));
+            row.put("order_code", clampStr(asStr(row.get("order_code"), ""), 40));
+            row.put("user_id", Math.max(0L, asLong(row.get("user_id"), 0L)));
+            row.put("customer_name", clampStr(asStr(row.get("customer_name"), ""), 120));
+            row.put("shop_name", clampStr(asStr(row.get("shop_name"), ""), 150));
+            row.put("shipper_name", clampStr(asStr(row.get("shipper_name"), ""), 120));
+            row.put("shop_stars", clampLong(asLong(row.get("shop_stars"), 0L), 0L, 5L));
+            row.put("shipper_stars", clampLong(asLong(row.get("shipper_stars"), 0L), 0L, 5L));
+            row.put("tags", clampStr(asStr(row.get("tags"), ""), 300));
+            row.put("comment", clampStr(asStr(row.get("comment"), ""), 1500));
+            row.put("photo_count", Math.max(0L, asLong(row.get("photo_count"), 0L)));
+            row.put("photo_uris", clampStr(asStr(row.get("photo_uris"), ""), 2000));
+            row.put("shop_reply", clampStr(asStr(row.get("shop_reply"), ""), 1000));
+            row.put("shop_reply_at", clampStr(asStr(row.get("shop_reply_at"), ""), 60));
+            row.put("created_at", clampStr(asStr(row.get("created_at"), ""), 60));
+            return true;
+        }
+
+        if ("admin_logs".equals(table)) {
+            String cat = asStr(row.get("category"), "CONFIG");
+            String act = asStr(row.get("action"), "");
+            if (cat.isEmpty()) cat = "CONFIG";
+            if (act.isEmpty()) act = "Cập nhật hệ thống";
+            row.put("category", clampStr(cat, 40));
+            row.put("action", clampStr(act, 200));
+            row.put("detail", clampStr(asStr(row.get("detail"), ""), 500));
+            row.put("created_at", clampStr(asStr(row.get("created_at"), ""), 60));
+            return true;
+        }
+
+        return true;
+    }
+
+    public synchronized boolean applyRemoteTableFromFirestore(String table, List<Map<String, Object>> remoteRows) {
+        if (remoteRows == null) return false;
+        SQLiteDatabase db = getWritableDatabase();
+        ensureAllTablesReady(db);
+        isApplyingRemoteSync = true;
+        boolean changed = false;
+        db.beginTransaction();
+        try {
+            Set<String> validCols = new HashSet<>();
+            Cursor info = db.rawQuery("PRAGMA table_info(" + table + ")", null);
+            try {
+                while (info.moveToNext()) validCols.add(info.getString(1));
+            } finally {
+                info.close();
+            }
+
+            Map<Long, Map<String, Object>> localById = new HashMap<>();
+            Cursor cur = db.rawQuery("SELECT * FROM " + table, null);
+            try {
+                String[] cols = cur.getColumnNames();
+                while (cur.moveToNext()) {
+                    Map<String, Object> localRow = new HashMap<>();
+                    for (int i = 0; i < cols.length; i++) {
+                        int type = cur.getType(i);
+                        if (type == Cursor.FIELD_TYPE_NULL) localRow.put(cols[i], null);
+                        else if (type == Cursor.FIELD_TYPE_INTEGER) localRow.put(cols[i], cur.getLong(i));
+                        else if (type == Cursor.FIELD_TYPE_FLOAT) localRow.put(cols[i], cur.getDouble(i));
+                        else if (type == Cursor.FIELD_TYPE_STRING) localRow.put(cols[i], cur.getString(i));
+                    }
+                    long rid = asLong(localRow.get("id"), -1L);
+                    if (rid > 0) localById.put(rid, localRow);
+                }
+            } finally {
+                cur.close();
+            }
+
+            Set<Long> seenRemoteIds = new HashSet<>();
+            long maxId = 0L;
+            for (Long lid : localById.keySet()) {
+                if (lid > maxId) maxId = lid;
+            }
+
+            for (Map<String, Object> rawRow : remoteRows) {
+                if (rawRow == null) continue;
+                Map<String, Object> row = new LinkedHashMap<>(rawRow);
+                long id = asLong(row.get("id"), -1L);
+                if (id <= 0) {
+                    id = ++maxId;
+                    row.put("id", id);
+                } else if (id > maxId) {
+                    maxId = id;
+                }
+                seenRemoteIds.add(id);
+
+                Map<String, Object> local = localById.get(id);
+
+                // Nếu sửa trường stage trực tiếp trên Firebase Console, tự suy ra status & status_label tương ứng.
+                if ("orders".equals(table) && row.containsKey("stage")) {
+                    String newStage = asStr(row.get("stage"), "");
+                    if (!newStage.isEmpty()) {
+                        String oldStage = local != null ? asStr(local.get("stage"), "") : "";
+                        String oldStatus = local != null ? asStr(local.get("status"), "") : "";
+                        String oldLabel = local != null ? asStr(local.get("status_label"), "") : "";
+                        String remStatus = asStr(row.get("status"), "");
+                        String remLabel = asStr(row.get("status_label"), "");
+                        if (local == null || !newStage.equals(oldStage)) {
+                            if (remStatus.isEmpty() || (local != null && remStatus.equals(oldStatus))) {
+                                row.put("status", OrderFlow.statusOf(newStage));
+                            }
+                            if (remLabel.isEmpty() || (local != null && remLabel.equals(oldLabel))) {
+                                row.put("status_label", OrderFlow.label(newStage));
+                            }
+                        }
+                    }
+                }
+
+                ContentValues cv = new ContentValues();
+                boolean rowDiffers = (local == null);
+                for (Map.Entry<String, Object> entry : row.entrySet()) {
+                    String key = entry.getKey();
+                    if (!validCols.contains(key)) continue;
+                    if ("users".equals(table) && "password_hash".equals(key)) continue;
+                    Object val = entry.getValue();
+                    putContentValue(cv, key, val);
+                    if (local != null && !valuesEqual(local.get(key), val)) {
+                        rowDiffers = true;
+                    }
+                }
+
+                if ("users".equals(table) && local == null && validCols.contains("password_hash")) {
+                    cv.put("password_hash", PasswordHasher.hash("123456"));
+                }
+
+                if (local == null) {
+                    if (cv.size() > 0) {
+                        db.insert(table, null, cv);
+                        changed = true;
+                    }
+                } else if (rowDiffers && cv.size() > 0) {
+                    cv.remove("id");
+                    if (cv.size() > 0) {
+                        db.update(table, cv, "id = ?", new String[]{String.valueOf(id)});
+                        changed = true;
+                    }
+                }
+            }
+
+            // Xóa các dòng đã bị xóa khỏi Firestore (trừ tài khoản ADMIN chỉ lưu cục bộ).
+            for (Map.Entry<Long, Map<String, Object>> entry : localById.entrySet()) {
+                long lid = entry.getKey();
+                if (seenRemoteIds.contains(lid)) continue;
+                if ("users".equals(table) && "ADMIN".equalsIgnoreCase(asStr(entry.getValue().get("role"), ""))) {
+                    continue;
+                }
+                db.delete(table, "id = ?", new String[]{String.valueOf(lid)});
+                changed = true;
+            }
+
+            db.setTransactionSuccessful();
+            return changed;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            db.endTransaction();
+            isApplyingRemoteSync = false;
+        }
+    }
+
+    private static void putContentValue(ContentValues cv, String key, Object val) {
+        if (val == null) {
+            cv.putNull(key);
+        } else if (val instanceof Integer) {
+            cv.put(key, (Integer) val);
+        } else if (val instanceof Long) {
+            cv.put(key, (Long) val);
+        } else if (val instanceof Number) {
+            cv.put(key, ((Number) val).doubleValue());
+        } else if (val instanceof Boolean) {
+            cv.put(key, ((Boolean) val) ? 1 : 0);
+        } else {
+            cv.put(key, String.valueOf(val));
+        }
+    }
+
+    private static boolean valuesEqual(Object a, Object b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+        if (a instanceof Number && b instanceof Number) {
+            double da = ((Number) a).doubleValue();
+            double db = ((Number) b).doubleValue();
+            return Math.abs(da - db) < 1e-6;
+        }
+        return String.valueOf(a).equals(String.valueOf(b));
+    }
+
+    private static String asStr(Object o, String def) {
+        return o == null ? def : String.valueOf(o).trim();
+    }
+
+    private static String clampStr(String s, int maxLen) {
+        if (s == null) return "";
+        return s.length() <= maxLen ? s : s.substring(0, maxLen);
+    }
+
+    private static long asLong(Object o, long def) {
+        if (o instanceof Number) return ((Number) o).longValue();
+        if (o != null) {
+            try { return Long.parseLong(String.valueOf(o).trim()); } catch (Exception ignore) {}
+        }
+        return def;
+    }
+
+    private static double asDouble(Object o, double def) {
+        if (o instanceof Number) return ((Number) o).doubleValue();
+        if (o != null) {
+            try { return Double.parseDouble(String.valueOf(o).trim()); } catch (Exception ignore) {}
+        }
+        return def;
+    }
+
+    private static long clampLong(long v, long min, long max) {
+        return Math.max(min, Math.min(max, v));
+    }
+
+    private static double clampDouble(double v, double min, double max) {
+        if (Double.isNaN(v) || Double.isInfinite(v)) return min;
+        return Math.max(min, Math.min(max, v));
     }
 }

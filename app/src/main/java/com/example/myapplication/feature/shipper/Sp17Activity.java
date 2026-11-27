@@ -81,12 +81,36 @@ public class Sp17Activity extends AppCompatActivity {
         if (me == null || !"SHIPPER".equalsIgnoreCase(me.role)) {
             me = db.getUserByRole("SHIPPER");
         }
-        if (me == null) return;
+        if (me == null) {
+            // Chưa có tài khoản shipper nào — không để lộ dữ liệu mẫu cứng.
+            setText(R.id.daDuyetDuocTuNhanChuyen, "CHƯA CÓ HỒ SƠ SHIPPER");
+            setText(R.id.tranQuocHuy, "Chưa đăng nhập shipper");
+            setText(R.id.sp0018DoiTacGiaoNhan, "Đăng ký làm đối tác giao nhận để tạo hồ sơ.");
+            setText(R.id.n0902345678, "—");
+            setText(R.id.xeMay59G112345, "—");
+            setText(R.id.binhThanh, "—");
+            setText(R.id.n6789, "—");
+            setText(R.id.n49, "★ —");
+            setText(R.id.n2TinMoi, "Xem tất cả  ›");
+            return;
+        }
+
+        // Trạng thái duyệt thật.
+        String approval = db.getApprovalStatus(me.id);
+        setText(R.id.daDuyetDuocTuNhanChuyen,
+                "APPROVED".equalsIgnoreCase(approval) ? "✓ ĐÃ DUYỆT · ĐƯỢC TỰ NHẬN CHUYẾN"
+                        : "REJECTED".equalsIgnoreCase(approval) ? "✕ HỒ SƠ BỊ TỪ CHỐI"
+                        : "⏳ ĐANG CHỜ ADMIN DUYỆT");
 
         setText(R.id.tranQuocHuy, me.name);
         setText(R.id.sp0018DoiTacGiaoNhan, String.format(Locale.US, "SP-%04d · Đối tác giao nhận", me.id));
-        if (me.phone != null && !me.phone.isEmpty()) setText(R.id.n0902345678, me.phone);
-        if (me.defaultAddress != null && !me.defaultAddress.isEmpty()) setText(R.id.binhThanh, me.defaultAddress);
+        setText(R.id.n0902345678, me.phone != null && !me.phone.isEmpty() ? me.phone : "—");
+        // Lúc đăng ký, phương tiện được lưu vào default_address.
+        setText(R.id.xeMay59G112345, me.defaultAddress != null && !me.defaultAddress.isEmpty()
+                ? me.defaultAddress : "Chưa cập nhật");
+        // App chưa có cột khu vực / tài khoản nhận tiền riêng.
+        setText(R.id.binhThanh, "Chưa cập nhật");
+        setText(R.id.n6789, "Chưa cập nhật");
 
         int unread = 0;
         for (NotificationItem n : db.getNotificationsForUser(me.id)) {

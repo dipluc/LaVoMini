@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
+        android:name=".LavoApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -44,6 +45,10 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.customer.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
         <!-- ===== Generated screens ===== -->
         <activity
             android:name=".feature.auth.Auth01Activity"
@@ -237,11 +242,6 @@
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".feature.shop.Shop07Activity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".feature.shop.Shop08Activity"
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
@@ -473,6 +473,11 @@
         <activity
             android:name=".feature.admin.Ad15Activity"
             android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.admin.AdminOperationsMapActivity"
+            android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
         <activity

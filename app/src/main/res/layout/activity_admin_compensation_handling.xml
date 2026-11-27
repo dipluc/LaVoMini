@@ -127,16 +127,17 @@
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/inter_semibold"
                             android:includeFontPadding="false"
-                            android:text="KN-0008 · GH-2111-0030"
+                            android:text="Không có khiếu nại đang mở"
                             android:textColor="@color/text_primary"
                             android:textSize="15sp" />
                     <TextView
+                        android:id="@+id/moTaKhieuNai"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/inter_regular"
                         android:lineSpacingExtra="2dp"
-                        android:text="Khiếu nại hư hại / thất lạc đồ · Shop An Nhiên"
+                        android:text=""
                         android:textColor="@color/text_tertiary"
                         android:textSize="12sp" />
                     </LinearLayout>
@@ -282,7 +283,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="70.000đ"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -316,7 +317,7 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_semibold"
                         android:gravity="end"
-                        android:text="200.000đ"
+                        android:text="—"
                         android:textColor="@color/status_error"
                         android:textSize="13sp" />
                 </LinearLayout>

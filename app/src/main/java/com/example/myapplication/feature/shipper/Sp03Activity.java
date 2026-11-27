@@ -58,28 +58,39 @@ public class Sp03Activity extends AppCompatActivity {
                 }
         );
 
-        TextView noteDesc = findViewById(R.id.xemTruocQuangDuongThuNhapVaKhoanThuHoBan);
         Flow.bindSegmentedBar(
                 this,
                 new int[]{R.id.layDo5, R.id.giaoTra3},
                 new int[]{R.id.layDo52, R.id.giaoTra32},
                 0,
-                idx -> {
-                    if (noteDesc != null) {
-                        noteDesc.setText(idx == 0
-                                ? "5 chuyến lấy đồ đang mở gần bạn · thu nhập từ 12.000đ/chuyến."
-                                : "3 chuyến giao trả đồ sạch · vui lòng kiểm tra khoản COD trước khi nhận.");
-                    }
-                }
+                idx -> refreshShipperHome()
         );
 
         Flow.bindScreen(this, R.id.codDangGiu, "SP18");
 
+        // Bỏ số "5/3" giả — chỉ còn nhãn gọn để chọn loại chuyến.
+        setText(R.id.layDo52, "Lấy đồ");
+        setText(R.id.giaoTra32, "Giao trả");
+        refreshShipperHome();
+    }
+
+    private void refreshShipperHome() {
+        int meId = com.example.myapplication.core.session.SessionManager.getUserId(this);
+        com.example.myapplication.core.database.AppDatabaseHelper pdb =
+                com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
+        boolean online = pdb.isShipperOnlineFlag(meId);
+        TextView heroTitle = findViewById(R.id.chaoHuyChonChuyenThoi);
+        TextView noteDesc = findViewById(R.id.xemTruocQuangDuongThuNhapVaKhoanThuHoBan);
+
         // Hiển thị CHUYẾN THẬT đang được gán cho shipper này (đọc từ SQLite).
         String me = ShipperTrip.currentShipperName(this);
-        if (heroTitle != null && me != null && !me.isEmpty() && online) {
-            String first = me.substring(me.lastIndexOf(' ') + 1);
-            heroTitle.setText("Chào " + first + ", chọn chuyến thôi!");
+        if (heroTitle != null) {
+            if (!online) {
+                heroTitle.setText("Đang tạm nghỉ nhận chuyến");
+            } else if (me != null && !me.isEmpty()) {
+                String first = me.substring(me.lastIndexOf(' ') + 1);
+                heroTitle.setText("Chào " + first + ", chọn chuyến thôi!");
+            }
         }
         Order trip = ShipperTrip.active(this);
         if (noteDesc != null) {
@@ -100,9 +111,6 @@ public class Sp03Activity extends AppCompatActivity {
         setText(R.id.n96000d, ShipperTrip.money(s.earnings) + "đ");
         setText(R.id.n8Chuyen, s.completedTrips + " chuyến");
         setText(R.id.n246000d, ShipperTrip.money(s.codHeld) + "đ");
-        // Bỏ số "5/3" giả — chỉ còn nhãn gọn để chọn loại chuyến.
-        setText(R.id.layDo52, "Lấy đồ");
-        setText(R.id.giaoTra32, "Giao trả");
     }
 
     private void setText(int id, String value) {
@@ -121,7 +129,9 @@ public class Sp03Activity extends AppCompatActivity {
             double[] loc = lastLocation();
             db.setShipperPresence(id, true, loc == null ? null : loc[0], loc == null ? null : loc[1]);
         }
+        refreshShipperHome();
     }
+
 
     /** Vị trí gần nhất của máy (null nếu chưa cấp quyền hoặc chưa có). */
     private double[] lastLocation() {

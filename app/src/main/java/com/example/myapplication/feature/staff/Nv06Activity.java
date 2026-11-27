@@ -23,10 +23,10 @@ public class Nv06Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_staff_shipper_handover);
-        if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHOP", "ADMIN")) return;
 
         ShopTask.bindStep(this, R.id.xacNhanGiaoTuiChoDoiTac, com.example.myapplication.core.database.OrderFlow.DELIVERING);
-        SupportDispatcher.attachTopBarSupport(this, "STAFF", "Sự cố bàn giao");
+        SupportDispatcher.attachTopBarSupport(this, "SHOP", "Sự cố bàn giao");
 
         View checkRow = findViewById(R.id.daDoiChieuDungDoiTacVaSoTui);
         TextView checkTitle = findViewById(R.id.daDoiChieuDungDoiTacVaSoTui2);
