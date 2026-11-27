@@ -96,6 +96,18 @@ public class Auth01Activity extends AppCompatActivity {
         }
         SessionManager.setRole(this, role);
 
+        // Tài khoản bị Admin khóa / xóa (AD04) → không cho vào.
+        if (user != null) {
+            String st = AppDatabaseHelper.getInstance(this).getApprovalStatus(user.id);
+            if ("LOCKED".equals(st) || "DELETED".equals(st)) {
+                Toast.makeText(this,
+                        "LOCKED".equals(st) ? "Tài khoản đang bị tạm khóa. Liên hệ hỗ trợ." : "Tài khoản đã bị xóa.",
+                        Toast.LENGTH_LONG).show();
+                SessionManager.setUserId(this, -1);
+                return;
+            }
+        }
+
         // Đối tác (shipper/shop) chưa được duyệt → vào màn chờ duyệt, không vào dashboard.
         if (user != null && ("SHIPPER".equals(role) || "SHOP".equals(role))) {
             String approval = AppDatabaseHelper.getInstance(this).getApprovalStatus(user.id);

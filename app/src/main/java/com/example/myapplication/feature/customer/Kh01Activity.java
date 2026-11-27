@@ -199,6 +199,10 @@ public class Kh01Activity extends AppCompatActivity {
         if (tvShopCount != null) {
             tvShopCount.setText(displayedShops.size() + " tiệm phù hợp đang nhận đơn");
         }
+        TextView tvMapBadge = findViewById(R.id.tvMapLiveBadge);
+        if (tvMapBadge != null) {
+            tvMapBadge.setText("Bản đồ trực tiếp · " + displayedShops.size() + " tiệm gần bạn");
+        }
     }
 
     private void setupMap() {

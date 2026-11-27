@@ -414,7 +414,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("content", content);
         cv.put("type", type);
         cv.put("is_read", isRead);
-        cv.put("created_at", createdAt);
+        // Luôn lưu thời điểm thật (epoch ms) để hiển thị "x phút trước" chính xác.
+        cv.put("created_at", String.valueOf(System.currentTimeMillis()));
         db.insert("notifications", null, cv);
     }
 
@@ -703,7 +704,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         cv.put("shipper_name", shipperName);
         cv.put("shipper_phone", shipperPhone);
         cv.put("shipper_vehicle", shipperVehicle);
-        cv.put("created_at", "Vừa xong");
+        cv.put("created_at", new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date()));
         cv.put("estimated_delivery", "Theo lịch đã chọn");
         long id = db.insert("orders", null, cv);
 
@@ -714,7 +715,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         notifCv.put("content", "Cửa hàng đang kiểm tra và xác nhận lịch lấy, trả đồ.");
         notifCv.put("type", "ORDER");
         notifCv.put("is_read", 0);
-        notifCv.put("created_at", "Vừa xong");
+        notifCv.put("created_at", String.valueOf(System.currentTimeMillis()));
         db.insert("notifications", null, notifCv);
 
         return id;
@@ -747,7 +748,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery(
                 "SELECT COUNT(*), IFNULL(SUM(delivery_fee),0), " +
-                        "IFNULL(SUM(CASE WHEN payment_status='UNPAID' THEN total_price ELSE 0 END),0) " +
+                        "IFNULL(SUM(CASE WHEN payment_status='UNPAID' AND IFNULL(payment_method,'') NOT LIKE 'Chuyển khoản%' THEN total_price ELSE 0 END),0) " +
                         "FROM orders WHERE status='COMPLETED' AND shipper_name=?",
                 new String[]{shipperName});
         if (c.moveToFirst()) {
@@ -779,7 +780,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = getReadableDatabase();
         Cursor c = db.rawQuery(
                 "SELECT IFNULL(SUM(total_price),0) FROM orders " +
-                        "WHERE status='COMPLETED' AND payment_status='UNPAID'", null);
+                        "WHERE status='COMPLETED' AND payment_status='UNPAID'" +
+                        " AND IFNULL(payment_method,'') NOT LIKE 'Chuyển khoản%'", null);
         int v = c.moveToFirst() ? c.getInt(0) : 0;
         c.close();
         return v;
@@ -791,7 +793,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         ContentValues cv = new ContentValues();
         cv.put("payment_status", "PAID");
         return db.update("orders", cv,
-                "status='COMPLETED' AND payment_status='UNPAID'", null);
+                "status='COMPLETED' AND payment_status='UNPAID'" +
+                        " AND IFNULL(payment_method,'') NOT LIKE 'Chuyển khoản%'", null);
     }
 
     /** Một đơn theo id (null nếu không có). */
@@ -1129,6 +1132,204 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
             }
             c.close();
         }
+        return id;
+    }
+
+    // ===================== BỔ SUNG KHIẾU NẠI =====================
+
+    /**
+     * Khách gửi thêm thông tin cho một yêu cầu: nối vào nội dung, đánh dấu đang xử lý
+     * (nếu đã đóng thì mở lại) và báo cho Admin.
+     */
+    public boolean appendSupportTicketNote(int ticketId, String note, int attachCount) {
+        SupportTicket t = getSupportTicketById(ticketId);
+        if (t == null) return false;
+        String clean = note == null ? "" : note.trim();
+        if (clean.isEmpty() && attachCount <= 0) return false;
+        String now = new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date());
+        StringBuilder add = new StringBuilder();
+        add.append("\n\n[Bổ sung ").append(now).append("] ");
+        if (!clean.isEmpty()) add.append(clean);
+        if (attachCount > 0) add.append(clean.isEmpty() ? "" : " ").append("(kèm ").append(attachCount).append(" ảnh/tài liệu)");
+
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("content", (t.content == null ? "" : t.content) + add);
+        if (SupportTicket.STATUS_RESOLVED.equals(t.status)) cv.put("status", SupportTicket.STATUS_IN_PROGRESS);
+        cv.put("updated_at", now);
+        int rows = db.update("support_tickets", cv, "id = ?", new String[]{String.valueOf(ticketId)});
+        if (rows > 0) {
+            int adminId = findFirstUserIdByRole(db, "ADMIN");
+            if (adminId > 0) {
+                insertNotification(db, adminId, "Khách bổ sung " + t.ticketCode,
+                        clean.isEmpty() ? "Đính kèm thêm " + attachCount + " ảnh/tài liệu." : clean,
+                        "SUPPORT", 0, "Vừa xong");
+            }
+        }
+        return rows > 0;
+    }
+
+    /** Khiếu nại mới nhất của khách (bỏ qua tin nhắn hỗ trợ chung). */
+    public SupportTicket getLatestComplaintByUser(int userId) {
+        for (SupportTicket t : getSupportTicketsByUser(userId)) {
+            if (t.category != null && t.category.toLowerCase(Locale.ROOT).contains("khiếu")) return t;
+        }
+        return null;
+    }
+
+    /** Tất cả đơn của một khách, mới nhất trước. */
+    public List<Order> getOrdersByUser(int userId) {
+        List<Order> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC",
+                new String[]{String.valueOf(userId)});
+        while (c.moveToNext()) list.add(cursorToOrder(c));
+        c.close();
+        return list;
+    }
+
+    // ===================== ADMIN =====================
+
+    /** Tất cả tài khoản theo vai trò (null = mọi vai trò), mới nhất trước. */
+    public List<User> getUsersByRole(String role) {
+        List<User> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = role == null
+                ? db.rawQuery("SELECT id FROM users ORDER BY id DESC", null)
+                : db.rawQuery("SELECT id FROM users WHERE role = ? ORDER BY id DESC", new String[]{role});
+        List<Integer> ids = new ArrayList<>();
+        while (c.moveToNext()) ids.add(c.getInt(0));
+        c.close();
+        for (int id : ids) {
+            User u = getUser(id);
+            if (u != null) list.add(u);
+        }
+        return list;
+    }
+
+    /** Đổi trạng thái thanh toán của một đơn (PAID / UNPAID / REJECTED). */
+    public boolean setOrderPaymentStatus(int orderId, String status) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("payment_status", status);
+        return db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+    }
+
+    /** Đơn chuyển khoản đang chờ Admin xác minh (chưa ghi nhận tiền). */
+    public List<Order> getPendingTransferOrders() {
+        List<Order> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM orders WHERE payment_status = 'UNPAID' " +
+                "AND IFNULL(payment_method,'') LIKE 'Chuyển khoản%' ORDER BY id DESC", null);
+        while (c.moveToNext()) list.add(cursorToOrder(c));
+        c.close();
+        return list;
+    }
+
+    /** Gửi thông báo cho một tài khoản (dùng khi Admin thao tác). */
+    public void notifyUser(int userId, String title, String content) {
+        if (userId <= 0) return;
+        insertNotification(getWritableDatabase(), userId, title, content, "SYSTEM", 0, "Vừa xong");
+    }
+
+    private void ensureAdminLogs(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS admin_logs (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "category TEXT, " +   // ACCOUNT, ORDER, PAYMENT, PARTNER, SUPPORT, CONFIG
+                "action TEXT, " +
+                "detail TEXT, " +
+                "created_at TEXT" +
+                ")");
+    }
+
+    /** Ghi một dòng nhật ký thao tác của Admin. */
+    public void addAdminLog(String category, String action, String detail) {
+        SQLiteDatabase db = getWritableDatabase();
+        ensureAdminLogs(db);
+        ContentValues cv = new ContentValues();
+        cv.put("category", category);
+        cv.put("action", action);
+        cv.put("detail", detail == null ? "" : detail);
+        cv.put("created_at", new SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(new Date()));
+        db.insert("admin_logs", null, cv);
+    }
+
+    /** Nhật ký Admin, mới nhất trước. Mỗi phần tử: {category, action, detail, created_at}. */
+    public List<String[]> getAdminLogs(String category) {
+        SQLiteDatabase db = getWritableDatabase();
+        ensureAdminLogs(db);
+        List<String[]> list = new ArrayList<>();
+        Cursor c = category == null
+                ? db.rawQuery("SELECT category, action, detail, created_at FROM admin_logs ORDER BY id DESC LIMIT 100", null)
+                : db.rawQuery("SELECT category, action, detail, created_at FROM admin_logs WHERE category = ? ORDER BY id DESC LIMIT 100",
+                new String[]{category});
+        while (c.moveToNext()) {
+            list.add(new String[]{c.getString(0), c.getString(1), c.getString(2), c.getString(3)});
+        }
+        c.close();
+        return list;
+    }
+
+    /** Đơn đang mở mà chưa có shipper (để Admin điều phối). */
+    public Order getOrderNeedingShipper() {
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT * FROM orders WHERE status IN ('PENDING','RUNNING') " +
+                "AND (shipper_name IS NULL OR shipper_name = '' OR shipper_name = 'Chưa phân công') ORDER BY id ASC LIMIT 1", null);
+        Order o = c.moveToFirst() ? cursorToOrder(c) : null;
+        c.close();
+        return o;
+    }
+
+    /** Gán shipper cho đơn. */
+    public boolean assignShipper(int orderId, String name, String phone) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("shipper_name", name);
+        cv.put("shipper_phone", phone);
+        return db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)}) > 0;
+    }
+
+    // ===================== HỒ SƠ ĐỐI TÁC GẮN VỚI KHÁCH =====================
+
+    private static String digits(String phone) {
+        return phone == null ? "" : phone.replaceAll("[^0-9]", "");
+    }
+
+    /** Hồ sơ đối tác (SHIPPER/SHOP) có cùng số điện thoại, mới nhất trước; null nếu chưa đăng ký. */
+    public User findPartnerByPhone(String role, String phone) {
+        String key = digits(phone);
+        if (key.isEmpty()) return null;
+        for (User u : getUsersByRole(role)) {
+            if (key.equals(digits(u.phone))) return u;
+        }
+        return null;
+    }
+
+    /**
+     * Gửi hồ sơ đối tác: nếu đã có hồ sơ cùng SĐT thì cập nhật & đưa về CHỜ DUYỆT (không tạo trùng),
+     * ngược lại tạo mới. Báo Admin và ghi nhật ký. Trả về id hồ sơ.
+     */
+    public long submitPartnerApplication(String role, String name, String phone, String address) {
+        User existing = findPartnerByPhone(role, phone);
+        long id;
+        if (existing != null) {
+            SQLiteDatabase db = getWritableDatabase();
+            ContentValues cv = new ContentValues();
+            cv.put("name", name);
+            cv.put("default_address", address);
+            cv.put("approval_status", "PENDING");
+            db.update("users", cv, "id = ?", new String[]{String.valueOf(existing.id)});
+            id = existing.id;
+        } else {
+            id = insertPendingPartner(role, name, phone, "", address);
+        }
+        User admin = getUserByRole("ADMIN");
+        if (admin != null) {
+            notifyUser(admin.id, "Hồ sơ " + ("SHIPPER".equals(role) ? "shipper" : "cửa hàng") + " mới chờ duyệt",
+                    name + " · " + phone);
+        }
+        addAdminLog("PARTNER", "Nhận hồ sơ " + ("SHIPPER".equals(role) ? "shipper" : "cửa hàng") + ": " + name,
+                existing != null ? "Gửi lại hồ sơ #" + id : "Hồ sơ mới #" + id);
         return id;
     }
 }

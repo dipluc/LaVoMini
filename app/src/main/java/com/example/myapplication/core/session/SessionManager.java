@@ -14,6 +14,8 @@ public final class SessionManager {
     private static final String PREF = "giathub_session";
     private static final String KEY_ROLE = "role";
     private static final String KEY_USER_ID = "user_id";
+    /** Tài khoản khách "gốc" để quay về sau khi vào không gian đối tác. */
+    private static final String KEY_HOME_CUSTOMER = "home_customer_id";
 
     private SessionManager() {}
 
@@ -53,6 +55,14 @@ public final class SessionManager {
         }
 
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
+        if ("CUSTOMER".equals(targetDbRole)) {
+            int home = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).getInt(KEY_HOME_CUSTOMER, -1);
+            User homeUser = home > 0 ? db.getUser(home) : null;
+            if (homeUser != null && "CUSTOMER".equalsIgnoreCase(homeUser.role)) {
+                setUserId(ctx, homeUser.id);
+                return homeUser.id;
+            }
+        }
         User current = db.getUser(getUserId(ctx));
         if (current != null && targetDbRole.equalsIgnoreCase(current.role)) {
             return current.id;
@@ -118,5 +128,16 @@ public final class SessionManager {
     public static void clear(Context ctx) {
         SharedPreferences p = ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE);
         p.edit().clear().apply();
+    }
+
+    /** Chuyển phiên sang tài khoản đối tác ĐÃ DUYỆT của chính người dùng, nhớ tài khoản khách gốc. */
+    public static void enterPartner(Context ctx, User partner) {
+        AppDatabaseHelper db = AppDatabaseHelper.getInstance(ctx);
+        User current = db.getUser(getUserId(ctx));
+        if (current != null && "CUSTOMER".equalsIgnoreCase(current.role)) {
+            ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putInt(KEY_HOME_CUSTOMER, current.id).apply();
+        }
+        setUserId(ctx, partner.id);
+        setRole(ctx, partner.role);
     }
 }

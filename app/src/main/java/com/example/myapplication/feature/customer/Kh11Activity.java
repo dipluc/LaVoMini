@@ -153,10 +153,26 @@ public class Kh11Activity extends AppCompatActivity {
         }
     }
 
+    /** Làm mới nhãn thời gian ("5 phút trước") định kỳ khi màn đang hiển thị. */
+    private final android.os.Handler ticker = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable tick = new Runnable() {
+        @Override public void run() {
+            if (!loadedNotifications.isEmpty()) bindAllCards();
+            ticker.postDelayed(this, 30_000L);
+        }
+    };
+
     @Override
     protected void onResume() {
         super.onResume();
         loadNotificationsFromDatabase();
+        ticker.postDelayed(tick, 30_000L);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        ticker.removeCallbacks(tick);
     }
 
     private void loadNotificationsFromDatabase() {
@@ -203,7 +219,7 @@ public class Kh11Activity extends AppCompatActivity {
                     this,
                     iconRes,
                     item.title,
-                    item.content + "\n\nThời gian: " + item.createdAt,
+                    item.content + "\n\nThời gian: " + com.example.myapplication.core.ui.TimeAgo.format(item.createdAt),
                     "Đóng",
                     null
             );
@@ -212,7 +228,7 @@ public class Kh11Activity extends AppCompatActivity {
 
     private void applyReadState(View card, ImageView ivIcon, TextView tvTitle, TextView tvMeta,
                                 TextView tvDesc, ImageView dot, NotificationItem item) {
-        String timeUpper = item.createdAt != null ? item.createdAt.toUpperCase(Locale.ROOT) : "";
+        String timeUpper = com.example.myapplication.core.ui.TimeAgo.format(item.createdAt).toUpperCase(new Locale("vi", "VN"));
         Typeface semibold = ResourcesCompat.getFont(this, R.font.inter_semibold);
         Typeface medium = ResourcesCompat.getFont(this, R.font.inter_medium);
 

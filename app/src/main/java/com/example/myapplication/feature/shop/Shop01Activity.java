@@ -28,7 +28,7 @@ public class Shop01Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_shop_register);
-        if (!Flow.requireRole(this, "SHOP", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHOP", "ADMIN", "CUSTOMER", "ECO", "AUTH")) return;
 
         Flow.bindCommon(this);
 
@@ -117,13 +117,23 @@ public class Shop01Activity extends AppCompatActivity {
 
             // Tạo hồ sơ đối tác cửa hàng THẬT ở trạng thái CHỜ DUYỆT.
             String shopName = etShopName != null ? etShopName.getText().toString().trim() : "";
-            String ownerPhone = etOwnerPhone != null ? etOwnerPhone.getText().toString().trim() : "";
+            String ownerRaw = etOwnerPhone != null ? etOwnerPhone.getText().toString().trim() : "";
+            int sep = ownerRaw.indexOf('·');
+            String ownerPhone = sep >= 0 ? ownerRaw.substring(sep + 1).trim() : ownerRaw;
+            if (ownerPhone.replaceAll("[^0-9]", "").length() < 9) {
+                if (etOwnerPhone != null) {
+                    etOwnerPhone.setError("Nhập theo dạng: Chủ cửa hàng · Số điện thoại");
+                    etOwnerPhone.requestFocus();
+                }
+                return;
+            }
             String address = etAddress != null ? etAddress.getText().toString().trim() : "";
-            AppDatabaseHelper.getInstance(this)
-                    .insertPendingPartner("SHOP", shopName, ownerPhone, "", address);
+            AppDatabaseHelper.getInstance(this).submitPartnerApplication("SHOP", shopName, ownerPhone, address);
 
             Toast.makeText(this, "Đã gửi hồ sơ · chờ admin duyệt", Toast.LENGTH_SHORT).show();
-            Flow.openScreen(this, "SHOP11");
+            if ("SHOP".equals(SessionManager.getRole(this))) Flow.openScreen(this, "SHOP11");
+            else Flow.openScreen(this, "ECO01");
+            finish();
         });
     }
 }

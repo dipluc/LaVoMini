@@ -30,6 +30,9 @@ public class Ad01Activity extends AppCompatActivity {
 
     private static final int TAG_ADMIN_INBOX_PILL = 0x7F0A9902;
 
+    /** 0 hôm nay, 1 bảy ngày, 2 khu vực Bình Thạnh. */
+    private int period = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -60,28 +63,7 @@ public class Ad01Activity extends AppCompatActivity {
                 new int[]{R.id.homNay, R.id.n7Ngay, R.id.binhThanh},
                 new int[]{R.id.homNay2, R.id.n7Ngay2, R.id.binhThanh2},
                 0,
-                idx -> {
-                    TextView tvHero = findViewById(R.id.vanHanhNgay2311);
-                    TextView tvHeroSub = findViewById(R.id.n60Don5CuaHangHoatDong);
-                    TextView tvRev = findViewById(R.id.n4410000d);
-                    TextView tvShip = findViewById(R.id.n45);
-                    if (idx == 0) {
-                        if (tvHero != null) tvHero.setText("Vận hành ngày 23/11");
-                        if (tvHeroSub != null) tvHeroSub.setText("60 đơn · 5 cửa hàng hoạt động");
-                        if (tvRev != null) tvRev.setText("4.410.000đ");
-                        if (tvShip != null) tvShip.setText("4 / 5");
-                    } else if (idx == 1) {
-                        if (tvHero != null) tvHero.setText("Tổng hợp 7 ngày (17–23/11)");
-                        if (tvHeroSub != null) tvHeroSub.setText("360 đơn hoàn tất · 5 cửa hàng đối tác");
-                        if (tvRev != null) tvRev.setText("37.800.000đ");
-                        if (tvShip != null) tvShip.setText("5 / 5");
-                    } else {
-                        if (tvHero != null) tvHero.setText("Khu vực Bình Thạnh");
-                        if (tvHeroSub != null) tvHeroSub.setText("34 đơn hôm nay · 3 cửa hàng trọng điểm");
-                        if (tvRev != null) tvRev.setText("2.680.000đ");
-                        if (tvShip != null) tvShip.setText("3 / 3");
-                    }
-                });
+                idx -> { period = idx; refreshDashboard(); });
 
         refreshDashboard();
     }
@@ -187,18 +169,63 @@ public class Ad01Activity extends AppCompatActivity {
             }
         }
 
-        // Cập nhật số liệu đơn hàng thực tế từ SQLite
-        List<Order> allOrders = db.getAllOrders();
-        int running = 0, completed = 0, cancelled = 0;
-        for (Order o : allOrders) {
-            if ("COMPLETED".equalsIgnoreCase(o.status)) completed++;
+        // Số liệu thật theo kỳ đang chọn.
+        List<Order> scoped = new java.util.ArrayList<>();
+        for (Order o : db.getAllOrders()) {
+            if (inPeriod(o)) scoped.add(o);
+        }
+        int running = 0, completed = 0, cancelled = 0, revenue = 0;
+        for (Order o : scoped) {
+            if ("COMPLETED".equalsIgnoreCase(o.status)) { completed++; revenue += o.totalPrice; }
             else if ("CANCELLED".equalsIgnoreCase(o.status)) cancelled++;
             else running++;
         }
-        TextView tvOrderRatio = findViewById(R.id.n42162);
-        if (tvOrderRatio != null && !allOrders.isEmpty()) {
-            tvOrderRatio.setText(completed + " / " + running + " / " + cancelled);
+        int openShops = 0, totalShops = 0;
+        for (com.example.myapplication.core.database.Shop sh : db.getAllShops()) {
+            if (period == 2 && (sh.address == null || !sh.address.contains("Bình Thạnh"))) continue;
+            totalShops++;
+            if ("OPEN".equalsIgnoreCase(sh.status)) openShops++;
         }
+        int activeShippers = 0, totalShippers = 0;
+        for (com.example.myapplication.core.database.User u : db.getUsersByRole("SHIPPER")) {
+            totalShippers++;
+            if ("APPROVED".equals(db.getApprovalStatus(u.id))) activeShippers++;
+        }
+        int pendingPartners = db.getPendingPartners().size();
+
+        String today = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US).format(new java.util.Date());
+        String[] heroes = {"Vận hành ngày " + today, "Tổng hợp 7 ngày gần nhất", "Khu vực Bình Thạnh"};
+        setText(R.id.vanHanhNgay2311, heroes[period]);
+        setText(R.id.n60Don5CuaHangHoatDong, scoped.size() + " đơn · " + openShops + "/" + totalShops + " cửa hàng đang mở");
+        setText(R.id.n42162, completed + " / " + running + " / " + cancelled);
+        setText(R.id.n4410000d, String.format(java.util.Locale.US, "%,dđ", revenue).replace(',', '.'));
+        setText(R.id.shipperTrucTuyen2, "Shipper đang hoạt động");
+        setText(R.id.n45, activeShippers + " / " + totalShippers);
+        setText(R.id.n3HoSo, pendingPartners + " hồ sơ");
+    }
+
+    /** Đơn có thuộc kỳ đang xem không (ngày lưu dạng dd/MM HH:mm hoặc "Hôm nay"/"Vừa xong"). */
+    private boolean inPeriod(Order o) {
+        if (period == 2) {
+            String a = (o.pickupAddress == null ? "" : o.pickupAddress) + " " + (o.deliveryAddress == null ? "" : o.deliveryAddress);
+            return a.contains("Bình Thạnh");
+        }
+        String c = o.createdAt == null ? "" : o.createdAt.trim();
+        if (c.startsWith("Hôm nay") || c.startsWith("Vừa xong")) return true;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,2})/(\\d{1,2})").matcher(c);
+        if (!m.find()) return period == 1;
+        java.util.Calendar now = java.util.Calendar.getInstance();
+        java.util.Calendar d = java.util.Calendar.getInstance();
+        d.set(java.util.Calendar.DAY_OF_MONTH, Integer.parseInt(m.group(1)));
+        d.set(java.util.Calendar.MONTH, Integer.parseInt(m.group(2)) - 1);
+        if (d.after(now)) d.add(java.util.Calendar.YEAR, -1);
+        long days = (now.getTimeInMillis() - d.getTimeInMillis()) / 86400000L;
+        return period == 0 ? days == 0 : days >= 0 && days < 7;
+    }
+
+    private void setText(int id, String value) {
+        TextView t = findViewById(id);
+        if (t != null) t.setText(value);
     }
 
     private int dp(int dp) {

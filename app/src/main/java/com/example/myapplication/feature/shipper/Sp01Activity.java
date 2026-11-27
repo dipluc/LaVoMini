@@ -29,7 +29,7 @@ public class Sp01Activity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_shipper_register);
-        if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
+        if (!Flow.requireRole(this, "SHIPPER", "ADMIN", "CUSTOMER", "ECO", "AUTH")) return;
 
         Flow.bindCommon(this);
 
@@ -129,11 +129,19 @@ public class Sp01Activity extends AppCompatActivity {
                 phone = raw.substring(sep + 1).trim();
             }
             String vehicle = etVehicle != null ? etVehicle.getText().toString().trim() : "";
-            AppDatabaseHelper.getInstance(this)
-                    .insertPendingPartner("SHIPPER", name, phone, "", vehicle);
+            if (phone.replaceAll("[^0-9]", "").length() < 9) {
+                if (etNamePhone != null) {
+                    etNamePhone.setError("Nhập theo dạng: Họ tên · Số điện thoại");
+                    etNamePhone.requestFocus();
+                }
+                return;
+            }
+            AppDatabaseHelper.getInstance(this).submitPartnerApplication("SHIPPER", name, phone, vehicle);
 
             Toast.makeText(this, "Đã gửi hồ sơ · chờ admin duyệt", Toast.LENGTH_SHORT).show();
-            Flow.openScreen(this, "SP02");
+            if ("SHIPPER".equals(SessionManager.getRole(this))) Flow.openScreen(this, "SP02");
+            else Flow.openScreen(this, "ECO01");
+            finish();
         });
     }
 }

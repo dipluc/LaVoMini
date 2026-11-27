@@ -62,15 +62,22 @@ public class Ad03Activity extends AppCompatActivity {
                     return;
                 }
                 String msg;
+                String status;
                 if (decision == 0) {
-                    db.setUserApproval(partner.id, "APPROVED");
+                    status = "APPROVED";
                     msg = "Đã duyệt · " + partner.name;
                 } else if (decision == 2) {
-                    db.setUserApproval(partner.id, "REJECTED");
+                    status = "REJECTED";
                     msg = "Đã từ chối · " + partner.name;
                 } else {
-                    msg = "Đã gửi yêu cầu bổ sung hồ sơ";
+                    status = "NEED_INFO";
+                    msg = "Đã yêu cầu " + partner.name + " bổ sung hồ sơ";
                 }
+                db.setUserApproval(partner.id, status);
+                db.notifyUser(partner.id,
+                        decision == 0 ? "Hồ sơ đối tác đã được duyệt" : decision == 2 ? "Hồ sơ đối tác bị từ chối" : "Cần bổ sung hồ sơ đối tác",
+                        decision == 0 ? "Bạn có thể đăng nhập và bắt đầu nhận việc." : "Vui lòng kiểm tra và cập nhật giấy tờ theo yêu cầu của Admin.");
+                db.addAdminLog("PARTNER", msg, partner.role + " #" + partner.id);
                 selectedPartnerId = -1;
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 Flow.openScreen(this, "AD02");

@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  KH39 · Đánh giá của khách
-  Generated from the Figma frame; offsets are logical pixels.
--->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -11,610 +7,762 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface_page"
-    tools:context=".customer.Kh39Activity">
+    tools:context=".feature.customer.Kh39Activity">
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="wrap_content"
         android:background="@color/surface_card"
+        android:elevation="1dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="12dp"
         app:layout_constraintTop_toTopOf="parent">
+
         <ImageView
             android:id="@+id/back"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:padding="9dp"
-            android:contentDescription="Quay lại"
-            android:src="@drawable/ic_arrow_left_dark"
-            android:scaleType="centerInside"
+            android:layout_marginStart="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:contentDescription="Quay lại"
+            android:focusable="true"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_left_dark"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="16dp">
-        </ImageView>
+            app:tint="@color/text_primary" />
+
         <TextView
             android:id="@+id/danhGiaCuaKhach"
-            android:layout_width="270dp"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="56dp"
+            android:layout_marginEnd="56dp"
+            android:ellipsize="end"
             android:fontFamily="@font/inter_semibold"
-            android:textSize="16sp"
-            android:letterSpacing="0"
+            android:gravity="center"
             android:includeFontPadding="false"
+            android:maxLines="1"
             android:text="Đánh giá của khách"
             android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            app:layout_constraintBottom_toBottomOf="@id/back"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="56dp"
-            android:layout_marginTop="24dp">
-        </TextView>
+            app:layout_constraintTop_toTopOf="@id/back" />
     </androidx.constraintlayout.widget.ConstraintLayout>
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/contentScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:scrollbars="none"
-        android:clipToPadding="false"
         app:layout_constraintBottom_toTopOf="@id/actionBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/topBar">
-        <androidx.constraintlayout.widget.ConstraintLayout
+
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-            <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <!-- Rating Summary Card -->
+            <LinearLayout
                 android:id="@+id/tongQuanDanhGia"
-                android:layout_width="358dp"
-                android:layout_height="231dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_white_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="20dp">
-                <TextView
-                    android:id="@+id/n495"
-                    android:layout_width="326dp"
+                android:elevation="1dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="4,9 / 5"
-                    android:textColor="@color/brand_800"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="16dp">
-                </TextView>
-                <TextView
-                    android:id="@+id/n128DanhGia"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="★★★★★  ·  128 đánh giá"
-                    android:textColor="#FF9B6B00"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="69dp">
-                </TextView>
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/phanBo5Sao"
-                    android:layout_width="326dp"
-                    android:layout_height="15dp"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="100dp">
-                    <TextView
-                        android:id="@+id/n5"
-                        android:layout_width="26dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="5★"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-                    </TextView>
-                    <ImageView
-                        android:id="@+id/thanh5Sao"
-                        android:layout_width="254dp"
-                        android:layout_height="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/img_shop_new_mint"
-                        android:scaleType="centerCrop"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="34dp"
-                        android:layout_marginTop="4dp">
-                    </ImageView>
-                    <TextView
-                        android:id="@+id/n116"
-                        android:layout_width="30dp"
+                        android:gravity="center_horizontal"
+                        android:minWidth="88dp"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/n495"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/inter_bold"
+                            android:includeFontPadding="false"
+                            android:text="4,9"
+                            android:textColor="@color/brand_800"
+                            android:textSize="32sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter_semibold"
+                            android:includeFontPadding="false"
+                            android:text="★★★★★"
+                            android:textColor="@color/status_warning"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:id="@+id/n128DanhGia"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:fontFamily="@font/inter_medium"
+                            android:includeFontPadding="false"
+                            android:text="128 đánh giá"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11.5sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="88dp"
+                        android:layout_marginStart="14dp"
+                        android:layout_marginEnd="14dp"
+                        android:background="@color/surface_border" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="116"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="296dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/phanBo4Sao"
-                    android:layout_width="326dp"
-                    android:layout_height="15dp"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="125dp">
-                    <TextView
-                        android:id="@+id/n4"
-                        android:layout_width="26dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="4★"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-                    </TextView>
-                    <ImageView
-                        android:id="@+id/thanh4Sao"
-                        android:layout_width="254dp"
-                        android:layout_height="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/img_shop_new_mint"
-                        android:scaleType="centerCrop"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="34dp"
-                        android:layout_marginTop="4dp">
-                    </ImageView>
-                    <TextView
-                        android:id="@+id/n11"
-                        android:layout_width="30dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="11"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="296dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/phanBo3Sao"
-                    android:layout_width="326dp"
-                    android:layout_height="15dp"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="150dp">
-                    <TextView
-                        android:id="@+id/n3"
-                        android:layout_width="26dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="3★"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-                    </TextView>
-                    <ImageView
-                        android:id="@+id/thanh3Sao"
-                        android:layout_width="254dp"
-                        android:layout_height="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/img_shop_new_mint"
-                        android:scaleType="centerCrop"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="34dp"
-                        android:layout_marginTop="4dp">
-                    </ImageView>
-                    <TextView
-                        android:id="@+id/n1"
-                        android:layout_width="30dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="1"
-                        android:textColor="#FF6E8083"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="296dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/phanBo2Sao"
-                    android:layout_width="326dp"
-                    android:layout_height="15dp"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="175dp">
-                    <TextView
-                        android:id="@+id/n2"
-                        android:layout_width="26dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="2★"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-                    </TextView>
-                    <ImageView
-                        android:id="@+id/thanh2Sao"
-                        android:layout_width="254dp"
-                        android:layout_height="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/img_shop_new_mint"
-                        android:scaleType="centerCrop"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="34dp"
-                        android:layout_marginTop="4dp">
-                    </ImageView>
-                    <TextView
-                        android:id="@+id/n0"
-                        android:layout_width="30dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="0"
-                        android:textColor="#FF6D8083"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="296dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:id="@+id/phanBo1Sao"
-                    android:layout_width="326dp"
-                    android:layout_height="15dp"
-                    android:background="@drawable/bg_white_r0"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="200dp">
-                    <TextView
-                        android:id="@+id/n12"
-                        android:layout_width="26dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="1★"
-                        android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent">
-                    </TextView>
-                    <ImageView
-                        android:id="@+id/thanh1Sao"
-                        android:layout_width="254dp"
-                        android:layout_height="6dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/img_shop_new_mint"
-                        android:scaleType="centerCrop"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="34dp"
-                        android:layout_marginTop="4dp">
-                    </ImageView>
-                    <TextView
-                        android:id="@+id/n02"
-                        android:layout_width="30dp"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
-                        android:includeFontPadding="false"
-                        android:text="0"
-                        android:textColor="#FF6D8083"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="296dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <!-- 5 stars -->
+                        <LinearLayout
+                            android:id="@+id/phanBo5Sao"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/n5"
+                                android:layout_width="24dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:text="5★"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <ProgressBar
+                                android:id="@+id/thanh5Sao"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="6dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:max="128"
+                                android:progress="116"
+                                android:progressBackgroundTint="@color/surface_border"
+                                android:progressTint="@color/brand_500" />
+
+                            <TextView
+                                android:id="@+id/n116"
+                                android:layout_width="26dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:gravity="end"
+                                android:text="116"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- 4 stars -->
+                        <LinearLayout
+                            android:id="@+id/phanBo4Sao"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/n4"
+                                android:layout_width="24dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:text="4★"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <ProgressBar
+                                android:id="@+id/thanh4Sao"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="6dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:max="128"
+                                android:progress="11"
+                                android:progressBackgroundTint="@color/surface_border"
+                                android:progressTint="@color/brand_500" />
+
+                            <TextView
+                                android:id="@+id/n11"
+                                android:layout_width="26dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:gravity="end"
+                                android:text="11"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- 3 stars -->
+                        <LinearLayout
+                            android:id="@+id/phanBo3Sao"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/n3"
+                                android:layout_width="24dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:text="3★"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <ProgressBar
+                                android:id="@+id/thanh3Sao"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="6dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:max="128"
+                                android:progress="1"
+                                android:progressBackgroundTint="@color/surface_border"
+                                android:progressTint="@color/brand_500" />
+
+                            <TextView
+                                android:id="@+id/n1"
+                                android:layout_width="26dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:gravity="end"
+                                android:text="1"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- 2 stars -->
+                        <LinearLayout
+                            android:id="@+id/phanBo2Sao"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/n2"
+                                android:layout_width="24dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:text="2★"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <ProgressBar
+                                android:id="@+id/thanh2Sao"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="6dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:max="128"
+                                android:progress="0"
+                                android:progressBackgroundTint="@color/surface_border"
+                                android:progressTint="@color/brand_500" />
+
+                            <TextView
+                                android:id="@+id/n0"
+                                android:layout_width="26dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:gravity="end"
+                                android:text="0"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <!-- 1 star -->
+                        <LinearLayout
+                            android:id="@+id/phanBo1Sao"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/n12"
+                                android:layout_width="24dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:text="1★"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="11sp" />
+
+                            <ProgressBar
+                                android:id="@+id/thanh1Sao"
+                                style="?android:attr/progressBarStyleHorizontal"
+                                android:layout_width="0dp"
+                                android:layout_height="6dp"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginEnd="8dp"
+                                android:layout_weight="1"
+                                android:max="128"
+                                android:progress="0"
+                                android:progressBackgroundTint="@color/surface_border"
+                                android:progressTint="@color/brand_500" />
+
+                            <TextView
+                                android:id="@+id/n02"
+                                android:layout_width="26dp"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/inter_medium"
+                                android:gravity="end"
+                                android:text="0"
+                                android:textColor="@color/text_tertiary"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Segmented Filter Bar -->
+            <LinearLayout
                 android:id="@+id/locDanhGia"
-                android:layout_width="358dp"
-                android:layout_height="35dp"
-                android:background="@drawable/bg_white_r0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="263dp">
-                <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_segment_track"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:padding="4dp"
+                android:weightSum="3">
+
+                <LinearLayout
                     android:id="@+id/tatCa"
-                    android:layout_width="115dp"
-                    android:layout_height="35dp"
-                    android:background="@drawable/bg_teal_dark_r16"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_teal_dark_r13"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center">
+
                     <TextView
                         android:id="@+id/tatCa2"
-                        android:layout_width="95dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
+                        android:fontFamily="@font/inter_semibold"
                         android:includeFontPadding="false"
                         android:text="Tất cả"
-                        android:textColor="@color/surface_card"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="10dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
+                        android:textColor="@color/white"
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/n5Sao"
-                    android:layout_width="115dp"
-                    android:layout_height="35dp"
-                    android:background="@drawable/bg_white_r17"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="121dp">
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center">
+
                     <TextView
                         android:id="@+id/n5Sao2"
-                        android:layout_width="95dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
                         android:includeFontPadding="false"
                         android:text="5 sao"
                         android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="10dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-                <androidx.constraintlayout.widget.ConstraintLayout
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:id="@+id/n13Sao"
-                    android:layout_width="115dp"
-                    android:layout_height="35dp"
-                    android:background="@drawable/bg_white_r17"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="243dp">
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center">
+
                     <TextView
                         android:id="@+id/n13Sao2"
-                        android:layout_width="95dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_medium"
-                        android:textSize="11sp"
-                        android:letterSpacing="0"
                         android:includeFontPadding="false"
-                        android:text="1–3 sao"
+                        android:text="1–4 sao"
                         android:textColor="@color/text_tertiary"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        android:layout_marginStart="10dp"
-                        android:layout_marginTop="10dp">
-                    </TextView>
-                </androidx.constraintlayout.widget.ConstraintLayout>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout
+                        android:textSize="12.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Review Card 1 -->
+            <LinearLayout
                 android:id="@+id/nguyenMinhAnh"
-                android:layout_width="358dp"
-                android:layout_height="113dp"
-                android:background="@drawable/bg_white_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="310dp">
-                <TextView
-                    android:id="@+id/daDungDichVu"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_regular"
-                    android:textSize="10sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="ĐÃ DÙNG DỊCH VỤ"
-                    android:textColor="@color/brand_800"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="16dp">
-                </TextView>
-                <TextView
-                    android:id="@+id/nguyenMinhAnh2"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Nguyễn Minh Anh · ★★★★★"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="38dp">
-                </TextView>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/hNam"
-                android:layout_width="358dp"
-                android:layout_height="113dp"
-                android:background="@drawable/bg_white_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="435dp">
-                <TextView
-                    android:id="@+id/shopDaPhanHoi"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_regular"
-                    android:textSize="10sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="SHOP ĐÃ PHẢN HỒI"
-                    android:textColor="@color/brand_800"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="16dp">
-                </TextView>
-                <TextView
-                    android:id="@+id/hNam2"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="H. Nam · ★★★★☆"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="38dp">
-                </TextView>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/ngocLinh"
-                android:layout_width="358dp"
-                android:layout_height="113dp"
-                android:background="@drawable/bg_white_r15"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="560dp">
-                <TextView
-                    android:id="@+id/daDungDichVu2"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_regular"
-                    android:textSize="10sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="ĐÃ DÙNG DỊCH VỤ"
-                    android:textColor="@color/brand_800"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="16dp">
-                </TextView>
-                <TextView
-                    android:id="@+id/ngocLinh2"
-                    android:layout_width="326dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/inter_semibold"
-                    android:textSize="15sp"
-                    android:letterSpacing="0"
-                    android:includeFontPadding="false"
-                    android:text="Ngọc Linh · ★★★★★"
-                    android:textColor="@color/text_primary"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="38dp">
-                </TextView>
-            </androidx.constraintlayout.widget.ConstraintLayout>
-            <TextView
-                android:id="@+id/phanBoSaoVaBinhLuanLaNoiDungMauPhucVuThi"
-                android:layout_width="358dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_medium"
-                android:textSize="11sp"
-                android:letterSpacing="0"
-                android:includeFontPadding="false"
-                android:text="Phân bố sao và bình luận là nội dung mẫu phục vụ thiết kế."
-                android:textColor="@color/text_tertiary"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="685dp">
-            </TextView>
-        </androidx.constraintlayout.widget.ConstraintLayout>
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_white_r15"
+                android:elevation="1dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/daDungDichVu"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="ĐÃ DÙNG DỊCH VỤ"
+                        android:textColor="@color/brand_800"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="end"
+                        android:text="2 ngày trước"
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/nguyenMinhAnh2"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="Nguyễn Minh Anh"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="★★★★★"
+                        android:textColor="@color/status_warning"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Quần áo giặt sạch sẽ, gấp gọn gàng và thơm dịu. Tài xế Xanh SM đến lấy và giao trả rất đúng giờ."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:text="Dịch vụ: Giặt sấy quần áo · 4,5 kg"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+            <!-- Review Card 2 -->
+            <LinearLayout
+                android:id="@+id/hNam"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_white_r15"
+                android:elevation="1dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/shopDaPhanHoi"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="SHOP ĐÃ PHẢN HỒI"
+                        android:textColor="@color/brand_800"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="end"
+                        android:text="5 ngày trước"
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/hNam2"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="Hoàng Nam"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="★★★★☆"
+                        android:textColor="@color/status_warning"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Giặt hấp áo sơ mi phẳng đẹp, giữ phom tốt. Giờ cao điểm shipper giao trễ nhẹ 10 phút nhưng có gọi báo trước."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_mint_soft_r12"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="Phản hồi từ cửa hàng"
+                        android:textColor="@color/brand_800"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Cảm ơn anh Nam đã tin tưởng! Shop sẽ phối hợp điều phối sớm hơn vào khung giờ cao điểm ạ."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Review Card 3 -->
+            <LinearLayout
+                android:id="@+id/ngocLinh"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_white_r15"
+                android:elevation="1dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/daDungDichVu2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_status_chip"
+                        android:fontFamily="@font/inter_semibold"
+                        android:includeFontPadding="false"
+                        android:paddingStart="8dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="3dp"
+                        android:text="ĐÃ DÙNG DỊCH VỤ"
+                        android:textColor="@color/brand_800"
+                        android:textSize="10sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_regular"
+                        android:gravity="end"
+                        android:text="1 tuần trước"
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/ngocLinh2"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="Ngọc Linh"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14.5sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:text="★★★★★"
+                        android:textColor="@color/status_warning"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:lineSpacingExtra="3dp"
+                    android:text="Chăn ga giặt xong khô ráo, thơm lâu và được bọc túi chống bụi cẩn thận. Giá cả minh bạch, rất đáng tin cậy."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:text="Dịch vụ: Giặt chăn ga · 6,0 kg"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="11.5sp" />
+            </LinearLayout>
+
+        </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-    <androidx.constraintlayout.widget.ConstraintLayout
+
+    <!-- Bottom Action Bar -->
+    <LinearLayout
         android:id="@+id/actionBar"
         android:layout_width="0dp"
-        android:layout_height="100dp"
+        android:layout_height="wrap_content"
         android:background="@color/surface_card"
+        android:elevation="6dp"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
+
         <TextView
             android:id="@+id/chonDichVuTaiShop"
-            android:layout_width="358dp"
+            android:layout_width="match_parent"
             android:layout_height="48dp"
+            android:background="@drawable/bg_cyan_primary_r13"
+            android:clickable="true"
+            android:elevation="2dp"
+            android:focusable="true"
+            android:fontFamily="@font/inter_semibold"
             android:gravity="center"
-            android:fontFamily="@font/inter_medium"
-            android:textSize="14sp"
-            android:letterSpacing="0"
             android:includeFontPadding="false"
             android:text="Chọn dịch vụ tại shop"
             android:textColor="@color/brand_800"
-            android:background="@drawable/bg_cyan_primary_r13"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="14dp">
-        </TextView>
+            android:textSize="14sp" />
+
         <TextView
             android:id="@+id/xemThemDanhGia"
-            android:layout_width="358dp"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter_medium"
-            android:textSize="11sp"
-            android:letterSpacing="0"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_button_outline"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/inter_semibold"
+            android:gravity="center"
             android:includeFontPadding="false"
             android:text="Xem thêm đánh giá"
             android:textColor="@color/brand_800"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="70dp">
-        </TextView>
-        <View
-            android:id="@+id/thanhCuChiAndroid"
-            android:layout_width="108dp"
-            android:layout_height="4dp"
-            android:background="@drawable/bg_home_indicator"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginStart="141dp"
-            android:layout_marginTop="88dp">
-        </View>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:textSize="13sp" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
-

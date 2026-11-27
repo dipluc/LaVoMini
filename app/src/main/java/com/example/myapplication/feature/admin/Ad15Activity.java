@@ -34,14 +34,14 @@ public class Ad15Activity extends AppCompatActivity {
                 String note = tvNote != null ? tvNote.getText().toString().trim() : "";
                 if (note.isEmpty()) note = "Admin đã cập nhật theo dõi xử lý sự cố chuyến.";
                 AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
-                List<SupportTicket> list = db.getAllSupportTickets();
-                for (SupportTicket t : list) {
-                    if (!SupportTicket.STATUS_RESOLVED.equals(t.status)) {
-                        db.replySupportTicket(t.id, SupportTicket.STATUS_IN_PROGRESS, note);
-                        break;
-                    }
+                SupportTicket target = findTripTicket(db);
+                if (target == null) {
+                    Toast.makeText(this, "Không có sự cố chuyến nào đang mở", Toast.LENGTH_SHORT).show();
+                    return;
                 }
-                Toast.makeText(this, "Đã cập nhật & thông báo tới người gửi", Toast.LENGTH_LONG).show();
+                db.replySupportTicket(target.id, SupportTicket.STATUS_IN_PROGRESS, note);
+                db.addAdminLog("SUPPORT", "Cập nhật sự cố " + target.ticketCode, note);
+                Toast.makeText(this, "Đã cập nhật " + target.ticketCode + " & báo " + target.senderName, Toast.LENGTH_LONG).show();
                 Flow.openScreen(this, "AD07");
                 finish();
             });
@@ -61,5 +61,16 @@ public class Ad15Activity extends AppCompatActivity {
                     else if (idx == 1) tvNote.setText("Mở rộng bán kính tìm tài xế lên 5 km trong 10 phút.");
                     else tvNote.setText("Đã liên hệ khách; tiếp tục chờ đối tác tự nhận.");
                 });
+    }
+
+    /** Phiếu sự cố chuyến đang mở mới nhất (do shipper gửi hoặc danh mục "Sự cố chuyến"). */
+    private SupportTicket findTripTicket(AppDatabaseHelper db) {
+        for (SupportTicket t : db.getAllSupportTickets()) {
+            if (SupportTicket.STATUS_RESOLVED.equals(t.status)) continue;
+            boolean trip = "SHIPPER".equalsIgnoreCase(t.senderRole)
+                    || (t.category != null && t.category.toLowerCase(java.util.Locale.ROOT).contains("chuyến"));
+            if (trip) return t;
+        }
+        return null;
     }
 }

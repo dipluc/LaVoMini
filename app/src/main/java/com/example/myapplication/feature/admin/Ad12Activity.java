@@ -21,7 +21,13 @@ public class Ad12Activity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_content_services);
         if (!Flow.requireRole(this, "ADMIN")) return;
 
-        Flow.bindActions(this, R.id.luuDanhMucDichVu);
+        Flow.bindCommon(this);
+        View saveBtn = findViewById(R.id.luuDanhMucDichVu);
+        if (saveBtn != null) saveBtn.setOnClickListener(v -> {
+            com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this)
+                    .addAdminLog("CONFIG", "Lưu danh mục dịch vụ", "Admin lưu thay đổi tại màn AD12");
+            android.widget.Toast.makeText(this, "Đã lưu và ghi vào nhật ký cấu hình", android.widget.Toast.LENGTH_SHORT).show();
+        });
         Flow.bindToast(this, R.id.themDichVuChuan, "Sẵn sàng nhập danh mục dịch vụ chuẩn mới");
 
         EditText etName = findViewById(R.id.oNhapTenDichVuDonVi);

@@ -73,6 +73,12 @@ public class Kh36Activity extends AppCompatActivity {
         payRef = "AOSACH" + String.format(Locale.US, "%06d", (System.currentTimeMillis() / 1000L) % 1000000L);
         bindBankInfo(totalAmount);
         setupPaymentToggle();
+        // Chọn sẵn phương thức mặc định của tài khoản (cài ở Tài khoản › Thanh toán).
+        if (com.example.myapplication.core.session.PaymentPrefs.METHOD_TRANSFER.equals(
+                com.example.myapplication.core.session.PaymentPrefs.getDefaultMethod(this, userId))) {
+            View bank = findViewById(R.id.chuyenKhoan2);
+            if (bank != null) bank.performClick();
+        }
 
         View btnConfirm = findViewById(R.id.xacNhanDat159000d);
         if (btnConfirm != null) {

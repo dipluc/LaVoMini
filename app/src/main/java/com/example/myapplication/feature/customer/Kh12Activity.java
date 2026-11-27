@@ -84,6 +84,14 @@ public class Kh12Activity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        TextView payLabel = findViewById(R.id.codChuyenKhoan);
+        if (payLabel != null) {
+            int uid = com.example.myapplication.core.session.SessionManager.ensureCustomerSession(this);
+            boolean transfer = com.example.myapplication.core.session.PaymentPrefs.METHOD_TRANSFER.equals(
+                    com.example.myapplication.core.session.PaymentPrefs.getDefaultMethod(this, uid));
+            int n = com.example.myapplication.core.session.PaymentPrefs.getAccounts(this, uid).size();
+            payLabel.setText((transfer ? "Chuyển khoản" : "Tiền mặt") + (n > 0 ? " · " + n + " TK" : ""));
+        }
         loadUserData();
     }
 

@@ -19,7 +19,13 @@ public class Ad09Activity extends AppCompatActivity {
         setContentView(R.layout.activity_admin_fees_and_zones);
         if (!Flow.requireRole(this, "ADMIN")) return;
 
-        Flow.bindActions(this, R.id.luuCauHinhMoi);
+        Flow.bindCommon(this);
+        View saveBtn = findViewById(R.id.luuCauHinhMoi);
+        if (saveBtn != null) saveBtn.setOnClickListener(v -> {
+            com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this)
+                    .addAdminLog("CONFIG", "Lưu cấu hình phí & khu vực", "Admin lưu thay đổi tại màn AD09");
+            android.widget.Toast.makeText(this, "Đã lưu và ghi vào nhật ký cấu hình", android.widget.Toast.LENGTH_SHORT).show();
+        });
         Flow.bindScreen(this, R.id.xemLichSuCauHinh, "AD11");
 
         View[] feeViews = {
