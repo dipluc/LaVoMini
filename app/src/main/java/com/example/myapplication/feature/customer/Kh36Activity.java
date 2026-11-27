@@ -56,9 +56,7 @@ public class Kh36Activity extends AppCompatActivity {
 
         int userId = SessionManager.ensureCustomerSession(this);
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
-        // Đơn được giao cho tiệm đang mở gần nhất; nếu không có tiệm mở thì dùng tiệm đã chọn.
-        Shop shop = db.getNearestOpenShop();
-        if (shop == null) shop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
+        Shop shop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
         String shopName = shop != null ? shop.name : "Giặt Sạch 24h";
         ShopFilterPrefs.DraftOrder draft = ShopFilterPrefs.loadDraftOrder(this);
 
@@ -83,7 +81,7 @@ public class Kh36Activity extends AppCompatActivity {
         View btnConfirm = findViewById(R.id.xacNhanDat159000d);
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
-                db.insertNewOrder(
+                long orderId = db.insertNewOrder(
                         userId,
                         shopName,
                         draft.buildServiceSummary(),
@@ -93,10 +91,15 @@ public class Kh36Activity extends AppCompatActivity {
                         pickupAddr,
                         deliveryAddr,
                         isBankTransfer ? "Chuyển khoản · " + payRef : "Tiền mặt (COD)",
-                        "Trần Quốc Huy",
-                        "0908 123 456",
-                        "VinFast Feliz (59-G1 123.45)"
+                        "",
+                        "",
+                        ""
                 );
+                if (orderId <= 0) {
+                    android.widget.Toast.makeText(this, "Không thể tạo đơn. Vui lòng thử lại.", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                v.setEnabled(false);
                 Flow.openScreen(this, "KH37");
             });
         }

@@ -729,7 +729,9 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         String orderCode = "GH-" + (System.currentTimeMillis() % 1000000);
         cv.put("order_code", orderCode);
         cv.put("user_id", userId);
-        cv.put("shop_id", 1);
+        Cursor shopCursor = db.rawQuery("SELECT id FROM shops WHERE name = ? LIMIT 1", new String[]{shopName});
+        try { cv.put("shop_id", shopCursor.moveToFirst() ? shopCursor.getInt(0) : 0); }
+        finally { shopCursor.close(); }
         cv.put("shop_name", shopName);
         cv.put("service_type", serviceType);
         cv.put("weight_kg", weightKg);
