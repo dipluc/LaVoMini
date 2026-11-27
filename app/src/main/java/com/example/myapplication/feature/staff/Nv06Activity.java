@@ -25,7 +25,7 @@ public class Nv06Activity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_shipper_handover);
         if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
 
-        ShopTask.bindConfirm(this, R.id.xacNhanGiaoTuiChoDoiTac, "RUNNING", "Đã giao đồ sạch cho shipper");
+        ShopTask.bindStep(this, R.id.xacNhanGiaoTuiChoDoiTac, com.example.myapplication.core.database.OrderFlow.DELIVERING);
         SupportDispatcher.attachTopBarSupport(this, "STAFF", "Sự cố bàn giao");
 
         View checkRow = findViewById(R.id.daDoiChieuDungDoiTacVaSoTui);

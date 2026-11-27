@@ -22,7 +22,7 @@ public class Sp15Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_delivery_en_route);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.daToiXacMinhMaVaThuTien, "RUNNING", "Đã tới điểm giao · đang thu tiền");
+        ShipperTrip.bindStep(this, R.id.daToiXacMinhMaVaThuTien, com.example.myapplication.core.database.OrderFlow.DELIVERING);
         Flow.bindToast(this, R.id.goiKhach, "Đang gọi Nguyễn Minh Anh (090 123 4567)...");
         Flow.bindToast(this, R.id.nhanTin, "Đã mở hộp thoại nhắn tin với khách hàng");
         Flow.bindScreen(this, R.id.baoGiaoKhongThanhCong, "SP22");

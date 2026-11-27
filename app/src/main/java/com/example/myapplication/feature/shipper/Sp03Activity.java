@@ -26,20 +26,35 @@ public class Sp03Activity extends AppCompatActivity {
         SupportDispatcher.attachTopBarSupport(this, "SHIPPER", "Hỗ trợ shipper");
 
         TextView heroTitle = findViewById(R.id.chaoHuyChonChuyenThoi);
+        int meId = com.example.myapplication.core.session.SessionManager.getUserId(this);
+        com.example.myapplication.core.database.AppDatabaseHelper pdb =
+                com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
+        com.example.myapplication.core.database.User meUser = pdb.getUser(meId);
+        String firstName = "bạn";
+        if (meUser != null && meUser.name != null && !meUser.name.trim().isEmpty()) {
+            String[] parts = meUser.name.trim().split(" +");
+            firstName = parts[parts.length - 1];
+        }
+        final String hello = "Chào " + firstName + ", chọn chuyến thôi!";
+        boolean online = pdb.isShipperOnlineFlag(meId);
+        if (heroTitle != null) heroTitle.setText(online ? hello : "Đang tạm nghỉ nhận chuyến");
         Flow.bindSegmentedBar(
                 this,
                 new int[]{R.id.trucTuyen, R.id.tamNghi},
                 new int[]{R.id.trucTuyen2, R.id.tamNghi2},
-                0,
+                online ? 0 : 1,
                 idx -> {
-                    if (heroTitle != null) {
-                        heroTitle.setText(idx == 0
-                                ? "Chào Huy, chọn chuyến thôi!"
-                                : "Đang tạm nghỉ nhận chuyến");
+                    // Ghi trạng thái thật để hệ thống điều phối chuyến (ưu tiên shipper đang trực tuyến).
+                    double[] loc = lastLocation();
+                    pdb.setShipperPresence(meId, idx == 0, loc == null ? null : loc[0], loc == null ? null : loc[1]);
+                    if (idx == 0 && loc == null && !hasLocationPermission()) {
+                        // Cần vị trí thật để hệ thống chọn shipper gần tiệm nhất.
+                        requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION,
+                                android.Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
                     }
-                    if (idx == 1) {
-                        Flow.openScreen(this, "SP21");
-                    }
+                    if (heroTitle != null) heroTitle.setText(idx == 0 ? hello : "Đang tạm nghỉ nhận chuyến");
+                    android.widget.Toast.makeText(this, idx == 0 ? "Đang trực tuyến · sẵn sàng nhận chuyến"
+                            : "Đã tạm nghỉ · không nhận chuyến mới", android.widget.Toast.LENGTH_SHORT).show();
                 }
         );
 
@@ -62,7 +77,7 @@ public class Sp03Activity extends AppCompatActivity {
 
         // Hiển thị CHUYẾN THẬT đang được gán cho shipper này (đọc từ SQLite).
         String me = ShipperTrip.currentShipperName(this);
-        if (heroTitle != null && me != null && !me.isEmpty()) {
+        if (heroTitle != null && me != null && !me.isEmpty() && online) {
             String first = me.substring(me.lastIndexOf(' ') + 1);
             heroTitle.setText("Chào " + first + ", chọn chuyến thôi!");
         }
@@ -93,5 +108,62 @@ public class Sp03Activity extends AppCompatActivity {
     private void setText(int id, String value) {
         TextView tv = findViewById(id);
         if (tv != null) tv.setText(value);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Mở app = tín hiệu đang hoạt động (giữ nguyên trạng thái trực tuyến/tạm nghỉ đã chọn).
+        com.example.myapplication.core.database.AppDatabaseHelper db =
+                com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
+        int id = com.example.myapplication.core.session.SessionManager.getUserId(this);
+        if (db.isShipperOnlineFlag(id)) {
+            double[] loc = lastLocation();
+            db.setShipperPresence(id, true, loc == null ? null : loc[0], loc == null ? null : loc[1]);
+        }
+    }
+
+    /** Vị trí gần nhất của máy (null nếu chưa cấp quyền hoặc chưa có). */
+    private double[] lastLocation() {
+        try {
+            if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                return null;
+            }
+            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            android.location.Location best = null;
+            for (String prov : lm.getProviders(true)) {
+                android.location.Location l = lm.getLastKnownLocation(prov);
+                if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+            }
+            return best == null ? null : new double[]{best.getLatitude(), best.getLongitude()};
+        } catch (SecurityException e) {
+            return null;
+        }
+    }
+
+    private static final int REQ_LOCATION = 4021;
+
+    private boolean hasLocationPermission() {
+        return checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQ_LOCATION) return;
+        com.example.myapplication.core.database.AppDatabaseHelper db =
+                com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this);
+        int id = com.example.myapplication.core.session.SessionManager.getUserId(this);
+        double[] loc = lastLocation();
+        if (loc != null) {
+            db.setShipperPresence(id, db.isShipperOnlineFlag(id), loc[0], loc[1]);
+            android.widget.Toast.makeText(this, "Đã cập nhật vị trí để nhận chuyến gần bạn", android.widget.Toast.LENGTH_SHORT).show();
+        } else if (hasLocationPermission()) {
+            android.widget.Toast.makeText(this, "Đã cấp quyền · bật GPS để hệ thống biết vị trí của bạn", android.widget.Toast.LENGTH_LONG).show();
+        } else {
+            android.widget.Toast.makeText(this, "Chưa có vị trí · bạn vẫn nhận chuyến nhưng có thể không được ưu tiên", android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 }

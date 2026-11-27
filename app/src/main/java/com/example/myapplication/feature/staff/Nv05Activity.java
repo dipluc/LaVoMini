@@ -23,7 +23,7 @@ public class Nv05Activity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_customer_handover);
         if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
 
-        ShopTask.bindConfirm(this, R.id.xacNhanBanGiaoVaHoanTat, "COMPLETED", "Khách đã nhận tại cửa hàng");
+        ShopTask.bindStep(this, R.id.xacNhanBanGiaoVaHoanTat, com.example.myapplication.core.database.OrderFlow.DONE);
         Flow.bindSegmentedBar(
                 this,
                 new int[]{R.id.khachTuLay, R.id.giaoShipper},

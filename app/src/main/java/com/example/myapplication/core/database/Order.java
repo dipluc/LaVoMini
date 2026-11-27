@@ -21,6 +21,8 @@ public class Order {
     public String shipperVehicle;
     public String createdAt;
     public String estimatedDelivery;
+    /** Bước xử lý theo OrderFlow (NEW, ACCEPTED, ... DONE). */
+    public String stage;
 
     public Order() {}
 

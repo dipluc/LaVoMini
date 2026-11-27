@@ -25,6 +25,7 @@ import java.util.Locale;
  */
 public class Kh37Activity extends AppCompatActivity {
 
+    private Order latestOrder;
     private static final String PREF_ADDRESSES = "giathub_addresses";
     private static final String DEFAULT_HOME_ADDR = "12 Nguyễn Gia Trí, P. 25, Q. Bình Thạnh, TP.HCM";
     private static final String DEFAULT_WORK_ADDR = "720A Điện Biên Phủ, Vinhomes Central Park, Bình Thạnh";
@@ -45,7 +46,12 @@ public class Kh37Activity extends AppCompatActivity {
 
         View btnTrack = findViewById(R.id.theoDoiDonGh23110052);
         if (btnTrack != null) {
-            btnTrack.setOnClickListener(v -> Flow.openScreen(this, "KH22"));
+            btnTrack.setOnClickListener(v -> {
+                if (latestOrder == null) return;
+                android.content.Intent intent = new android.content.Intent(this, Kh22Activity.class);
+                intent.putExtra("order_id", latestOrder.id);
+                startActivity(intent);
+            });
         }
 
         View btnHome = findViewById(R.id.veTrangChu);
@@ -58,8 +64,13 @@ public class Kh37Activity extends AppCompatActivity {
         int userId = SessionManager.ensureCustomerSession(this);
         AppDatabaseHelper db = AppDatabaseHelper.getInstance(this);
         User user = db.getUser(userId);
-        List<Order> running = db.getOrdersByUserAndStatus(userId, "RUNNING");
-        Order latestOrder = (running != null && !running.isEmpty()) ? running.get(0) : null;
+        int id = getIntent().getIntExtra("order_id", -1);
+        latestOrder = id > 0 ? db.getOrderById(id) : null;
+        if (latestOrder != null && latestOrder.userId != userId) latestOrder = null;
+        if (latestOrder == null) {
+            List<Order> orders = db.getOrdersByUser(userId);
+            if (!orders.isEmpty()) latestOrder = orders.get(0);
+        }
 
         Shop shop = db.getShopById(ShopFilterPrefs.getSelectedShopId(this));
         String shopName = latestOrder != null && latestOrder.shopName != null && !latestOrder.shopName.isEmpty()
@@ -67,7 +78,7 @@ public class Kh37Activity extends AppCompatActivity {
                 : (shop != null ? shop.name : "Giặt Sạch 24h");
         String orderCode = latestOrder != null && latestOrder.orderCode != null && !latestOrder.orderCode.isEmpty()
                 ? latestOrder.orderCode
-                : "GH-2311-0052";
+                : "Chưa có mã đơn";
 
         TextView tvHeroSub = findViewById(R.id.gh23110052ChoGiatSach24hXacNhan);
         if (tvHeroSub != null) {
@@ -107,7 +118,7 @@ public class Kh37Activity extends AppCompatActivity {
             }
         }
 
-        int deliveryFee = latestOrder != null && latestOrder.deliveryFee > 0 ? latestOrder.deliveryFee : 16000;
+        int deliveryFee = latestOrder != null ? latestOrder.deliveryFee : 0;
         int totalAmount = latestOrder != null && latestOrder.totalPrice > 0
                 ? latestOrder.totalPrice
                 : (draft.getLaundrySubtotal() + deliveryFee);

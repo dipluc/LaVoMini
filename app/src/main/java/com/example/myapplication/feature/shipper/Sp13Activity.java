@@ -19,7 +19,7 @@ public class Sp13Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_handoff_to_shop);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.hoanTatChangLay, "RUNNING", "Đã bàn giao đồ cho shop");
+        ShipperTrip.bindStep(this, R.id.hoanTatChangLay, com.example.myapplication.core.database.OrderFlow.AT_SHOP);
         Flow.bindScreen(this, R.id.veBangChuyenDangMo, "SP03");
         Flow.bindScreen(this, R.id.xemAnhVaBienBanBanGiao, "KH23");
     }

@@ -20,7 +20,7 @@ public class Sp05Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_pickup_en_route);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.toiDaToiTiepNhanDo, "RUNNING", "Đã tới điểm lấy · đang nhận đồ");
+        ShipperTrip.bindStep(this, R.id.toiDaToiTiepNhanDo, com.example.myapplication.core.database.OrderFlow.PICKING_UP);
         Flow.bindScreen(this, R.id.baoSuCoKhachKhongCoMat, "SP09");
         Flow.bindToast(this, R.id.goiKhach, "Đang kết nối cuộc gọi tới Nguyễn Minh Anh (090 123 4567)...");
         Flow.bindToast(this, R.id.nhanKhach, "Đã mở tin nhắn với khách hàng Nguyễn Minh Anh");

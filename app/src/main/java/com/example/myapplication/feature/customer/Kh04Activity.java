@@ -48,7 +48,7 @@ public class Kh04Activity extends AppCompatActivity {
 
         View btnCreate = findViewById(R.id.taoDonGiatMoi);
         if (btnCreate != null) {
-            btnCreate.setOnClickListener(v -> startActivity(new Intent(this, XanhMapActivity.class)));
+            btnCreate.setOnClickListener(v -> Flow.openScreen(this, "KH31"));
         }
 
         tabRunning = findViewById(R.id.tabRunning);
@@ -99,8 +99,15 @@ public class Kh04Activity extends AppCompatActivity {
         orderList.removeAllViews();
 
         int userId = SessionManager.ensureCustomerSession(this);
-        List<Order> orders = AppDatabaseHelper.getInstance(this)
-                .getOrdersByUserAndStatus(userId, currentTab);
+        List<Order> orders;
+        if ("RUNNING".equals(currentTab)) {
+            orders = new java.util.ArrayList<>();
+            for (Order item : AppDatabaseHelper.getInstance(this).getOrdersByUser(userId)) {
+                if ("RUNNING".equalsIgnoreCase(item.status) || "PENDING".equalsIgnoreCase(item.status)) orders.add(item);
+            }
+        } else {
+            orders = AppDatabaseHelper.getInstance(this).getOrdersByUserAndStatus(userId, currentTab);
+        }
 
         boolean empty = orders.isEmpty();
         orderList.setVisibility(empty ? View.GONE : View.VISIBLE);
@@ -122,6 +129,7 @@ public class Kh04Activity extends AppCompatActivity {
             ((TextView) card.findViewById(R.id.orderSubtitle))
                     .setText(order.orderCode + " · " + order.serviceType);
             styleStatus((TextView) card.findViewById(R.id.orderStatus));
+            if ("PENDING".equalsIgnoreCase(order.status)) ((TextView) card.findViewById(R.id.orderStatus)).setText("Chờ xác nhận");
             card.setOnClickListener(v -> openOrder(order));
             orderList.addView(card);
         }
@@ -153,7 +161,9 @@ public class Kh04Activity extends AppCompatActivity {
                 startActivity(intent);
             }
         } else {
-            startActivity(new Intent(this, Kh22Activity.class));
+            Intent intent = new Intent(this, Kh22Activity.class);
+            intent.putExtra("order_id", order.id);
+            startActivity(intent);
         }
     }
 }

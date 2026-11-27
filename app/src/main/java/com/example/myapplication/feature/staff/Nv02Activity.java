@@ -22,7 +22,7 @@ public class Nv02Activity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_intake_weighing);
         if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
 
-        ShopTask.bindConfirm(this, R.id.luuNhapDonVaChotGia, "RUNNING", "Đã kiểm đếm · chờ giặt");
+        ShopTask.bindStep(this, R.id.luuNhapDonVaChotGia, com.example.myapplication.core.database.OrderFlow.WASHING);
 
         Flow.bindSegmentedBar(
                 this,

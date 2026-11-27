@@ -48,4 +48,30 @@ public final class ShopTask {
             }
         });
     }
+
+    /**
+     * Gắn nút cho MỘT bước trong OrderFlow: chọn đúng đơn của tiệm đang chờ bước này,
+     * kiểm tra thứ tự/quyền rồi mới chuyển màn. Không còn đẩy nhầm "đơn RUNNING đầu tiên".
+     */
+    public static void bindStep(Activity activity, int actionId, String stage) {
+        Flow.bindCommon(activity);
+        View v = activity.findViewById(actionId);
+        if (v == null) return;
+        String next = Flow.nextScreen(Flow.screenKeyOf(activity));
+        v.setOnClickListener(x -> {
+            AppDatabaseHelper db = AppDatabaseHelper.getInstance(activity);
+            String role = SessionManager.getRole(activity);
+            com.example.myapplication.core.database.Shop shop =
+                    "SHOP".equals(role) ? db.getShopOfOwner(SessionManager.getUserId(activity)) : null;
+            Order o = db.findOrderForStep(stage, shop != null ? shop.id : 0, null);
+            if (o == null) {
+                Toast.makeText(activity, "Không có đơn nào đang chờ bước \"" +
+                        com.example.myapplication.core.database.OrderFlow.shortLabel(stage) + "\"", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            AppDatabaseHelper.AdvanceResult r = db.advanceOrder(o.id, stage, "SHOP".equals(role) || "STAFF".equals(role) ? role : "SHOP");
+            Toast.makeText(activity, r.ok ? o.orderCode + " · " + r.message : r.message, Toast.LENGTH_SHORT).show();
+            if (r.ok && next != null) Flow.openScreen(activity, next);
+        });
+    }
 }

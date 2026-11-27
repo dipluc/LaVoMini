@@ -24,7 +24,7 @@ public class Sp06Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_confirm_pickup);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.xacNhanDaLayDo, "RUNNING", "Đã lấy đồ · đang mang tới shop");
+        ShipperTrip.bindStep(this, R.id.xacNhanDaLayDo, com.example.myapplication.core.database.OrderFlow.PICKED_UP);
 
         TextView photoStatus = findViewById(R.id.n0AnhBatBuoc);
         TextView customerConfirm = findViewById(R.id.chuaXacNhan);

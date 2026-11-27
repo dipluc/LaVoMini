@@ -69,4 +69,35 @@ public final class ShipperTrip {
     public static String money(int amount) {
         return String.format(java.util.Locale.US, "%,d", amount).replace(',', '.');
     }
+
+    /**
+     * Gắn nút cho MỘT bước của shipper trong OrderFlow. Lấy đúng chuyến của shipper đang
+     * đăng nhập; với bước nhận chuyến, nhận cả đơn chưa có ai nhận và gán cho mình.
+     */
+    public static void bindStep(Activity activity, int actionId, String stage) {
+        Flow.bindCommon(activity);
+        View v = activity.findViewById(actionId);
+        if (v == null) return;
+        String next = Flow.nextScreen(Flow.screenKeyOf(activity));
+        v.setOnClickListener(x -> {
+            AppDatabaseHelper db = AppDatabaseHelper.getInstance(activity);
+            String me = currentShipperName(activity);
+            Order o = db.findOrderForStep(stage, 0, me);
+            if (o == null && com.example.myapplication.core.database.OrderFlow.PICKING_UP.equals(stage)) {
+                o = db.findOrderForStep(stage, 0, null);
+                if (o != null && me != null) {
+                    User u = db.getUser(SessionManager.getUserId(activity));
+                    db.assignShipper(o.id, me, u != null ? u.phone : "");
+                }
+            }
+            if (o == null) {
+                Toast.makeText(activity, "Không có chuyến nào đang chờ bước \"" +
+                        com.example.myapplication.core.database.OrderFlow.shortLabel(stage) + "\"", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            AppDatabaseHelper.AdvanceResult r = db.advanceOrder(o.id, stage, "SHIPPER");
+            Toast.makeText(activity, r.ok ? o.orderCode + " · " + r.message : r.message, Toast.LENGTH_SHORT).show();
+            if (r.ok && next != null) Flow.openScreen(activity, next);
+        });
+    }
 }

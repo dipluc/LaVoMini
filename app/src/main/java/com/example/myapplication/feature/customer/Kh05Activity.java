@@ -42,9 +42,27 @@ public class Kh05Activity extends AppCompatActivity {
         if (orderId > 0) {
             order = db.getOrderById(orderId);
         }
+        if (order != null && order.userId != userId) order = null;
+        if (order != null && !"COMPLETED".equalsIgnoreCase(order.status)) {
+            Intent tracking = new Intent(this, Kh22Activity.class);
+            tracking.putExtra("order_id", order.id);
+            startActivity(tracking);
+            finish();
+            return;
+        }
+        if (order == null && orderId > 0) {
+            android.widget.Toast.makeText(this, "Không tìm thấy đơn hàng", android.widget.Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         if (order == null) {
             List<Order> done = db.getOrdersByUserAndStatus(userId, "COMPLETED");
             if (!done.isEmpty()) order = done.get(0);
+        }
+        if (order == null) {
+            android.widget.Toast.makeText(this, "Chưa có đơn hoàn tất", android.widget.Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
         bindOrderSummary();
 

@@ -25,7 +25,7 @@ public class Sp14Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_receive_clean_from_shop);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.xacNhanNhanDoSach, "RUNNING", "Đã nhận đồ sạch · đang giao");
+        ShipperTrip.bindStep(this, R.id.xacNhanNhanDoSach, com.example.myapplication.core.database.OrderFlow.DELIVERING);
         Flow.bindScreen(this, R.id.lienHeShopNeuKhongKhopThongTin, "ECO02");
 
         View bagRow = findViewById(R.id.dungMaTuiDuSoTui);

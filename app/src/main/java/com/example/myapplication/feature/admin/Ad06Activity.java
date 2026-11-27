@@ -28,6 +28,11 @@ public class Ad06Activity extends AppCompatActivity {
         com.example.myapplication.core.database.Order target =
                 com.example.myapplication.core.database.AppDatabaseHelper.getInstance(this).getOrderNeedingShipper();
         View d1 = findViewById(R.id.tranQuocHuy);
+        if (d1 != null) d1.setVisibility(View.GONE);
+        View d2Hidden = findViewById(R.id.nguyenVanSon);
+        if (d2Hidden != null) d2Hidden.setVisibility(View.GONE);
+        View offline = findViewById(R.id.leVanBinhKhongKhaDung);
+        if (offline != null) offline.setVisibility(View.GONE);
         View d2 = findViewById(R.id.nguyenVanSon);
         TextView b1 = findViewById(R.id.khaDungDaChon);
         TextView t1 = findViewById(R.id.tranQuocHuy2);
@@ -65,7 +70,7 @@ public class Ad06Activity extends AppCompatActivity {
                 idx -> {
                     mode[0] = idx;
                     if (cta != null) {
-                        cta.setText(idx == 0 ? "Gửi lời mời · Chờ đồng ý" : "Đề xuất đổi cửa hàng tiếp nhận");
+                        cta.setText(idx == 0 ? "Điều phối shipper trực tuyến gần nhất" : "Đề xuất đổi cửa hàng tiếp nhận");
                     }
                 });
 
@@ -82,10 +87,14 @@ public class Ad06Activity extends AppCompatActivity {
                     android.widget.Toast.makeText(this, "Đã ghi đề xuất đổi tiệm cho " + target.orderCode, android.widget.Toast.LENGTH_SHORT).show();
                     return;
                 }
-                db.assignShipper(target.id, pick[0], pick[1]);
-                db.notifyUser(target.userId, "Đã có shipper cho đơn " + target.orderCode, pick[0] + " · " + pick[1]);
-                db.addAdminLog("ORDER", "Gán shipper " + target.orderCode, pick[0]);
-                android.widget.Toast.makeText(this, "Đã gán " + pick[0] + " cho " + target.orderCode, android.widget.Toast.LENGTH_SHORT).show();
+                com.example.myapplication.core.database.AppDatabaseHelper.Dispatch d = db.dispatchShipper(target.id, null);
+                if (d == null) {
+                    db.addAdminLog("ORDER", "Mời shipper cho " + target.orderCode, "Không ai trực tuyến · đã mời tất cả");
+                    android.widget.Toast.makeText(this, "Chưa có shipper trực tuyến · đã gửi lời mời tới tất cả shipper", android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+                db.addAdminLog("ORDER", "Điều phối " + target.orderCode, d.shipper.name);
+                android.widget.Toast.makeText(this, "Đã gửi chuyến cho " + d.shipper.name, android.widget.Toast.LENGTH_SHORT).show();
                 finish();
             });
         }

@@ -13,6 +13,9 @@ import com.example.myapplication.core.database.AppDatabaseHelper;
 import com.example.myapplication.core.database.Shop;
 import com.example.myapplication.core.navigation.Flow;
 import com.example.myapplication.core.session.ShopFilterPrefs;
+import com.example.myapplication.core.session.SessionManager;
+import android.content.SharedPreferences;
+import android.location.Location;
 import com.example.myapplication.core.ui.XanhModalSheet;
 
 import java.util.ArrayList;
@@ -47,12 +50,26 @@ public class Kh31Activity extends AppCompatActivity {
         }
 
         resolveShopAndPreset();
+        View shopSelector = findViewById(R.id.giatSach24hChonNhieuDichVuCungMotShop);
+        if (shopSelector != null) {
+            shopSelector.setOnClickListener(v -> chooseShop());
+            shopSelector.setClickable(true);
+        }
+        View btnChangeShop = findViewById(R.id.nutDoiTiem);
+        if (btnChangeShop != null) {
+            btnChangeShop.setOnClickListener(v -> chooseShop());
+        }
         setupSteppers();
         updateSummaryUi();
 
         View btnCart = findViewById(R.id.xemGio2Loai125000d);
         if (btnCart != null) {
             btnCart.setOnClickListener(v -> {
+                if (currentShop == null) {
+                    Toast.makeText(this, "Vui lòng chọn tiệm giặt", Toast.LENGTH_SHORT).show();
+                    chooseShop();
+                    return;
+                }
                 if (washKg <= 0 && ironCount <= 0 && beddingCount <= 0) {
                     Toast.makeText(this, "Vui lòng chọn ít nhất 1 dịch vụ giặt", Toast.LENGTH_SHORT).show();
                     return;
@@ -70,6 +87,7 @@ public class Kh31Activity extends AppCompatActivity {
         ironCount = draft.ironCount;
         beddingCount = draft.beddingCount;
         washPricePerKg = draft.washPricePerKg;
+        bindShopCard(currentShop);
         updateSummaryUi();
     }
 
@@ -82,6 +100,7 @@ public class Kh31Activity extends AppCompatActivity {
         List<Shop> allShops = db.getAllShops();
         if (currentShop == null && !allShops.isEmpty()) {
             currentShop = allShops.get(0);
+            ShopFilterPrefs.setSelectedShopId(this, currentShop.id);
         }
 
         if (preset != null && !preset.isEmpty() && !allShops.isEmpty()) {
@@ -98,10 +117,7 @@ public class Kh31Activity extends AppCompatActivity {
 
         if (currentShop != null) {
             washPricePerKg = currentShop.pricePerKg > 0 ? currentShop.pricePerKg : 18000;
-            TextView tvSub = findViewById(R.id.giatSach24hChonNhieuDichVuCungMotShop);
-            if (tvSub != null) {
-                tvSub.setText(currentShop.name + " · Chọn nhiều dịch vụ cùng một tiệm");
-            }
+            bindShopCard(currentShop);
             TextView tvWashUnit = findViewById(R.id.n18000dKg);
             if (tvWashUnit != null) {
                 tvWashUnit.setText(formatVnd(washPricePerKg) + "/kg");
@@ -127,6 +143,106 @@ public class Kh31Activity extends AppCompatActivity {
         }
 
         persistDraft();
+    }
+
+    private void chooseShop() {
+        List<Shop> shops = new ArrayList<>(AppDatabaseHelper.getInstance(this).getAllShops());
+        double[] origin = savedLocation();
+        if (origin != null) {
+            java.util.Collections.sort(shops, (a, b) -> {
+                boolean aOpen = "OPEN".equalsIgnoreCase(a.status), bOpen = "OPEN".equalsIgnoreCase(b.status);
+                if (aOpen != bOpen) return aOpen ? -1 : 1;
+                return Double.compare(distanceKm(origin, a), distanceKm(origin, b));
+            });
+        }
+        if (shops.isEmpty()) { Toast.makeText(this, "Chưa có tiệm giặt", Toast.LENGTH_SHORT).show(); return; }
+        List<XanhModalSheet.OptionItem> options = new ArrayList<>();
+        int selected = -1;
+        for (int i = 0; i < shops.size(); i++) {
+            Shop shop = shops.get(i);
+            double distance = distanceKm(origin, shop);
+            String detail = (shop.address == null ? "" : shop.address)
+                    + (Double.isFinite(distance) ? String.format(new Locale("vi", "VN"), " · %.1f km đường chim bay", distance) : "")
+                    + ("OPEN".equalsIgnoreCase(shop.status) ? " · Đang mở" : " · Đang đóng");
+            options.add(new XanhModalSheet.OptionItem(R.drawable.ic_support_shop, shop.name, detail));
+            if (currentShop != null && shop.id == currentShop.id) selected = i;
+        }
+        XanhModalSheet.showOptions(this, R.drawable.ic_support_shop, "Chọn tiệm tiếp nhận",
+                origin == null ? "Hãy lưu vị trí lấy đồ để sắp xếp theo khoảng cách." : "Tiệm đang mở được xếp theo khoảng cách đường chim bay.", options, selected, index -> {
+                    if (index < 0 || index >= shops.size()) return;
+                    if (!"OPEN".equalsIgnoreCase(shops.get(index).status)) {
+                        Toast.makeText(this, "Tiệm đang đóng cửa", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    currentShop = shops.get(index);
+                    ShopFilterPrefs.setSelectedShopId(this, currentShop.id);
+                    washPricePerKg = currentShop.pricePerKg > 0 ? currentShop.pricePerKg : 18000;
+                    bindShopCard(currentShop);
+                    TextView tvWashUnit = findViewById(R.id.n18000dKg);
+                    if (tvWashUnit != null) {
+                        tvWashUnit.setText(formatVnd(washPricePerKg) + "/kg");
+                    }
+                    persistDraft();
+                    updateSummaryUi();
+                });
+    }
+
+    private double[] savedLocation() {
+        int user = SessionManager.ensureCustomerSession(this);
+        SharedPreferences p = getSharedPreferences("giathub_addresses", MODE_PRIVATE);
+        String slot = p.getString("default_key_" + user, "HOME").toLowerCase(Locale.ROOT);
+        String lat = slot + "_lat_" + user, lon = slot + "_lon_" + user;
+        if (!p.contains(lat) || !p.contains(lon)) return null;
+        double a = p.getFloat(lat, 0f), b = p.getFloat(lon, 0f);
+        return a >= -90 && a <= 90 && b >= -180 && b <= 180 && (a != 0 || b != 0) ? new double[]{a, b} : null;
+    }
+
+    private double distanceKm(double[] origin, Shop shop) {
+        if (origin == null || !Double.isFinite(shop.latitude) || !Double.isFinite(shop.longitude)
+                || Math.abs(shop.latitude) > 90 || Math.abs(shop.longitude) > 180
+                || (shop.latitude == 0 && shop.longitude == 0)) return Double.POSITIVE_INFINITY;
+        float[] result = new float[1];
+        Location.distanceBetween(origin[0], origin[1], shop.latitude, shop.longitude, result);
+        return result[0] / 1000.0;
+    }
+
+    private void bindShopCard(Shop shop) {
+        if (shop == null) return;
+        TextView tvName = findViewById(R.id.tvTenTiemTiepNhan);
+        TextView tvMeta = findViewById(R.id.tvThongTinTiemTiepNhan);
+        TextView tvAddress = findViewById(R.id.tvDiaChiTiemTiepNhan);
+        View dotStatus = findViewById(R.id.dotTrangThaiTiem);
+
+        if (tvName != null) {
+            tvName.setText(shop.name != null && !shop.name.trim().isEmpty() ? shop.name : "Tiệm giặt đối tác");
+        }
+
+        boolean isOpen = "OPEN".equalsIgnoreCase(shop.status);
+        if (dotStatus != null) {
+            dotStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                    getColor(isOpen ? R.color.status_success : R.color.status_error)));
+        }
+
+        double distance = distanceKm(savedLocation(), shop);
+        String ratingPart = String.format(new Locale("vi", "VN"), "★ %.1f", shop.rating > 0 ? shop.rating : 5.0);
+        if (shop.reviewCount > 0) {
+            ratingPart += " (" + shop.reviewCount + ")";
+        }
+        String middlePart = Double.isFinite(distance)
+                ? String.format(new Locale("vi", "VN"), "%.1f km", distance)
+                : (isOpen ? "Đang nhận đơn" : "Tạm đóng cửa");
+        String pricePart = formatVnd(shop.pricePerKg > 0 ? shop.pricePerKg : 18000) + "/kg";
+
+        if (tvMeta != null) {
+            tvMeta.setText(ratingPart + " · " + middlePart + " · " + pricePart);
+        }
+
+        if (tvAddress != null) {
+            String addr = (shop.address == null || shop.address.trim().isEmpty())
+                    ? "Chưa cập nhật địa chỉ cửa hàng"
+                    : shop.address.trim();
+            tvAddress.setText(addr);
+        }
     }
 
     private void setupSteppers() {

@@ -25,7 +25,7 @@ public class Sp07Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_deliver_collect_cod);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.xacNhanGiaoVaDaThuTien, "COMPLETED", "Đã giao · đã thu COD");
+        ShipperTrip.bindStep(this, R.id.xacNhanGiaoVaDaThuTien, com.example.myapplication.core.database.OrderFlow.DONE);
 
         // COD thật từ đơn đang giao: chỉ thu tiền mặt khi đơn COD chưa thanh toán.
         com.example.myapplication.core.database.Order trip = ShipperTrip.active(this);

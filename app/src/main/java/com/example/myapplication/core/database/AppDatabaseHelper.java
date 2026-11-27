@@ -130,6 +130,8 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         super.onOpen(db);
         if (!db.isReadOnly()) {
             ensureAuthSchema(db);
+            ensureOrderStage(db);
+            ensureShipperPresence(db);
         }
     }
 
@@ -662,7 +664,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     }
 
     private Order cursorToOrder(Cursor c) {
-        return new Order(
+        Order o = new Order(
                 c.getInt(c.getColumnIndexOrThrow("id")),
                 c.getString(c.getColumnIndexOrThrow("order_code")),
                 c.getInt(c.getColumnIndexOrThrow("user_id")),
@@ -684,6 +686,10 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
                 c.getString(c.getColumnIndexOrThrow("created_at")),
                 c.getString(c.getColumnIndexOrThrow("estimated_delivery"))
         );
+        int si = c.getColumnIndex("stage");
+        String stage = si >= 0 ? c.getString(si) : null;
+        o.stage = (stage == null || stage.isEmpty()) ? OrderFlow.fromLegacy(o.status, o.statusLabel) : stage;
+        return o;
     }
 
     public List<NotificationItem> getAllNotifications() {
@@ -724,19 +730,30 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
     public long insertNewOrder(int userId, String shopName, String serviceType, double weightKg,
                               int totalPrice, int deliveryFee, String pickupAddr, String deliveryAddr,
                               String paymentMethod, String shipperName, String shipperPhone, String shipperVehicle) {
+        return insertNewOrder(userId, -1, shopName, serviceType, weightKg, totalPrice, deliveryFee, pickupAddr, deliveryAddr, paymentMethod, shipperName, shipperPhone, shipperVehicle);
+    }
+
+    public long insertNewOrder(int userId, int shopId, String shopName, String serviceType, double weightKg,
+                              int totalPrice, int deliveryFee, String pickupAddr, String deliveryAddr,
+                              String paymentMethod, String shipperName, String shipperPhone, String shipperVehicle) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues cv = new ContentValues();
         String orderCode = "GH-" + (System.currentTimeMillis() % 1000000);
         cv.put("order_code", orderCode);
         cv.put("user_id", userId);
-        Cursor shopCursor = db.rawQuery("SELECT id FROM shops WHERE name = ? LIMIT 1", new String[]{shopName});
-        try { cv.put("shop_id", shopCursor.moveToFirst() ? shopCursor.getInt(0) : 0); }
-        finally { shopCursor.close(); }
+        if (shopId > 0) {
+            cv.put("shop_id", shopId);
+        } else {
+            Cursor shopCursor = db.rawQuery("SELECT id FROM shops WHERE name = ? LIMIT 1", new String[]{shopName});
+            try { cv.put("shop_id", shopCursor.moveToFirst() ? shopCursor.getInt(0) : 0); }
+            finally { shopCursor.close(); }
+        }
         cv.put("shop_name", shopName);
         cv.put("service_type", serviceType);
         cv.put("weight_kg", weightKg);
         cv.put("status", "PENDING");
-        cv.put("status_label", "Chờ cửa hàng xác nhận");
+        cv.put("status_label", OrderFlow.label(OrderFlow.NEW));
+        cv.put("stage", OrderFlow.NEW);
         cv.put("pickup_address", pickupAddr);
         cv.put("delivery_address", deliveryAddr);
         cv.put("total_price", totalPrice);
@@ -857,6 +874,7 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         ContentValues cv = new ContentValues();
         cv.put("status", status);
         cv.put("status_label", statusLabel);
+        cv.put("stage", OrderFlow.fromLegacy(status, statusLabel));
         int rows = db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)});
         return rows > 0;
     }
@@ -1831,5 +1849,268 @@ public class AppDatabaseHelper extends SQLiteOpenHelper {
         if (t.contains("@")) return t.toLowerCase(Locale.ROOT);
         String d = normalizePhoneDigits(t);
         return d.length() >= 8 ? d : t.toLowerCase(Locale.ROOT);
+    }
+
+    // ===================== LUỒNG XỬ LÝ ĐƠN (OrderFlow) =====================
+
+    private void ensureOrderStage(SQLiteDatabase db) {
+        try {
+            db.execSQL("ALTER TABLE orders ADD COLUMN stage TEXT");
+        } catch (Exception ignore) {
+            // cột đã có
+        }
+        Cursor c = db.rawQuery("SELECT id, status, status_label FROM orders WHERE stage IS NULL OR stage = ''", null);
+        List<Object[]> rows = new ArrayList<>();
+        while (c.moveToNext()) rows.add(new Object[]{c.getInt(0), c.getString(1), c.getString(2)});
+        c.close();
+        for (Object[] r : rows) {
+            String stage = OrderFlow.fromLegacy((String) r[1], (String) r[2]);
+            ContentValues cv = new ContentValues();
+            cv.put("stage", stage);
+            cv.put("status_label", OrderFlow.label(stage));
+            db.update("orders", cv, "id = ?", new String[]{String.valueOf(r[0])});
+        }
+    }
+
+    /** Kết quả chuyển bước. */
+    public static final class AdvanceResult {
+        public final boolean ok;
+        public final String message;
+        AdvanceResult(boolean ok, String message) { this.ok = ok; this.message = message; }
+    }
+
+    /**
+     * Chuyển đơn sang bước {@code toStage} nếu vai trò được phép và đúng thứ tự.
+     * Cập nhật status/status_label/stage và báo cho khách.
+     */
+    public AdvanceResult advanceOrder(int orderId, String toStage, String role) {
+        Order o = getOrderById(orderId);
+        if (o == null) return new AdvanceResult(false, "Không tìm thấy đơn");
+        if (toStage.equals(o.stage)) return new AdvanceResult(true, OrderFlow.label(toStage));
+        if (!OrderFlow.canMove(o.stage, toStage, role)) {
+            return new AdvanceResult(false, "Đơn " + o.orderCode + " đang ở bước \"" + OrderFlow.shortLabel(o.stage)
+                    + "\" — chưa thể chuyển sang \"" + OrderFlow.shortLabel(toStage) + "\"");
+        }
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put("stage", toStage);
+        cv.put("status", OrderFlow.statusOf(toStage));
+        cv.put("status_label", OrderFlow.label(toStage));
+        db.update("orders", cv, "id = ?", new String[]{String.valueOf(orderId)});
+        notifyUser(o.userId, "Đơn " + o.orderCode + " · " + OrderFlow.shortLabel(toStage), OrderFlow.label(toStage));
+        if (OrderFlow.ACCEPTED.equals(toStage) && !hasShipper(o)) {
+            Dispatch d = dispatchShipper(o.id, null);
+            if (d != null) {
+                return new AdvanceResult(true, "Đã nhận đơn · giao chuyến cho " + d.shipper.name
+                        + (d.km >= 0 ? String.format(Locale.US, " (%.1f km)", d.km).replace('.', ',') : ""));
+            }
+            return new AdvanceResult(true, "Đã nhận đơn · chưa có shipper trực tuyến, đã mời tất cả shipper");
+        }
+        return new AdvanceResult(true, OrderFlow.label(toStage));
+    }
+
+    /**
+     * Đơn phù hợp nhất để thực hiện bước {@code toStage}: đơn đang mở, đứng trước bước đó
+     * và gần nó nhất (cũ nhất trước). Lọc theo tiệm (shopId > 0) hoặc shipper (tên khác null).
+     */
+    public Order findOrderForStep(String toStage, int shopId, String shipperName) {
+        int target = OrderFlow.index(toStage);
+        Order best = null;
+        int bestIdx = -1;
+        for (Order o : getAllOrders()) {
+            if (OrderFlow.isClosed(o.stage)) continue;
+            if (shopId > 0 && o.shopId != shopId) continue;
+            if (shipperName != null && !shipperName.equals(o.shipperName)) continue;
+            int i = OrderFlow.index(o.stage);
+            if (i < 0 || i >= target) continue;
+            if (i > bestIdx || (i == bestIdx && best != null && o.id < best.id)) {
+                best = o;
+                bestIdx = i;
+            }
+        }
+        return best;
+    }
+
+    /** Tiệm của tài khoản chủ tiệm (khớp số điện thoại); null nếu không xác định. */
+    public Shop getShopOfOwner(int userId) {
+        User u = getUser(userId);
+        if (u == null || u.phone == null) return null;
+        String key = u.phone.replaceAll("[^0-9]", "");
+        if (key.isEmpty()) return null;
+        Shop found = null;
+        for (Shop s : getAllShops()) {
+            if (s.phone != null && key.equals(s.phone.replaceAll("[^0-9]", ""))) {
+                if (found != null) return null; // nhiều tiệm trùng số → không đoán
+                found = s;
+            }
+        }
+        return found;
+    }
+
+    // ===================== ĐIỀU PHỐI SHIPPER =====================
+
+    /** Shipper được coi là "đang bật app" nếu bật Trực tuyến và có tín hiệu trong 15 phút. */
+    public static final long ONLINE_WINDOW_MS = 15 * 60 * 1000L;
+    /** Mỗi chuyến đang chạy được tính như xa thêm 1,5 km (ưu tiên người rảnh). */
+    private static final double BUSY_PENALTY_KM = 1.5;
+
+    private void ensureShipperPresence(SQLiteDatabase db) {
+        for (String col : new String[]{"is_online INTEGER DEFAULT 0", "last_seen INTEGER DEFAULT 0",
+                "last_lat REAL", "last_lng REAL"}) {
+            try { db.execSQL("ALTER TABLE users ADD COLUMN " + col); } catch (Exception ignore) { /* đã có */ }
+        }
+        // Chỉ giữ shipper THẬT trên đơn đang mở: tên không thuộc tài khoản shipper nào thì gỡ.
+        try {
+            db.execSQL("UPDATE orders SET shipper_name = '', shipper_phone = '' " +
+                    "WHERE IFNULL(stage,'') NOT IN ('DONE','REJECTED','CANCELLED') " +
+                    "AND IFNULL(shipper_name,'') <> '' " +
+                    "AND shipper_name NOT IN (SELECT name FROM users WHERE role = 'SHIPPER')");
+        } catch (Exception ignore) { /* cột stage chưa có ở lần mở đầu */ }
+    }
+
+    /** Shipper bật/tắt nhận chuyến; ghi nhận thời điểm và vị trí (nếu có). */
+    public void setShipperPresence(int userId, boolean online, Double lat, Double lng) {
+        ContentValues cv = new ContentValues();
+        cv.put("is_online", online ? 1 : 0);
+        cv.put("last_seen", System.currentTimeMillis());
+        if (lat != null && lng != null) {
+            cv.put("last_lat", lat);
+            cv.put("last_lng", lng);
+        }
+        getWritableDatabase().update("users", cv, "id = ?", new String[]{String.valueOf(userId)});
+    }
+
+    /** Thông tin một shipper so với một điểm (thường là tiệm). */
+    public static final class ShipperCandidate {
+        public User shipper;
+        public double km;
+        public boolean online;
+        public int activeTrips;
+        public boolean approxLocation;
+    }
+
+    /** Kết quả điều phối. */
+    public static final class Dispatch {
+        public final User shipper;
+        public final double km;
+        public final boolean online;
+        Dispatch(User u, double km, boolean online) { this.shipper = u; this.km = km; this.online = online; }
+    }
+
+    private static boolean hasShipper(Order o) {
+        return o.shipperName != null && !o.shipperName.trim().isEmpty() && !"Chưa phân công".equals(o.shipperName.trim());
+    }
+
+    private static double haversineKm(double lat1, double lng1, double lat2, double lng2) {
+        double r = 6371.0;
+        double dLat = Math.toRadians(lat2 - lat1), dLng = Math.toRadians(lng2 - lng1);
+        double h = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * r * Math.asin(Math.sqrt(h));
+    }
+
+    /** Toạ độ tiệm của đơn (mốc demo nếu không có). */
+    private double[] shopPoint(int shopId) {
+        Shop sh = getShopById(shopId);
+        if (sh != null && (sh.latitude != 0 || sh.longitude != 0)) return new double[]{sh.latitude, sh.longitude};
+        return new double[]{10.79480, 106.72050};
+    }
+
+    /** Đánh giá mọi shipper đã duyệt so với tiệm của đơn. */
+    public List<ShipperCandidate> rankShippers(int shopId) {
+        double[] p = shopPoint(shopId);
+        long now = System.currentTimeMillis();
+        List<ShipperCandidate> out = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        Cursor c = db.rawQuery("SELECT id, IFNULL(is_online,0), IFNULL(last_seen,0), last_lat, last_lng, approval_status " +
+                "FROM users WHERE role = 'SHIPPER'", null);
+        List<Object[]> raw = new ArrayList<>();
+        while (c.moveToNext()) {
+            raw.add(new Object[]{c.getInt(0), c.getInt(1), c.getLong(2),
+                    c.isNull(3) ? null : c.getDouble(3), c.isNull(4) ? null : c.getDouble(4), c.getString(5)});
+        }
+        c.close();
+        for (Object[] r : raw) {
+            String approval = (String) r[5];
+            if (approval != null && !"APPROVED".equals(approval)) continue;
+            User u = getUser((Integer) r[0]);
+            if (u == null) continue;
+            ShipperCandidate cand = new ShipperCandidate();
+            cand.shipper = u;
+            cand.online = (Integer) r[1] == 1 && now - (Long) r[2] <= ONLINE_WINDOW_MS;
+            if (r[3] != null && r[4] != null) {
+                cand.km = haversineKm(p[0], p[1], (Double) r[3], (Double) r[4]);
+            } else {
+                cand.km = -1; // chưa có GPS thật
+            }
+            Cursor t = db.rawQuery("SELECT COUNT(*) FROM orders WHERE shipper_name = ? AND status = 'RUNNING'",
+                    new String[]{u.name});
+            cand.activeTrips = t.moveToFirst() ? t.getInt(0) : 0;
+            t.close();
+            out.add(cand);
+        }
+        // Trực tuyến trước; rồi tới khoảng cách có tính độ bận.
+        // Trực tuyến trước; có GPS trước; rồi gần nhất (tính cả độ bận).
+        out.sort((a, b) -> {
+            if (a.online != b.online) return a.online ? -1 : 1;
+            boolean ga = a.km >= 0, gb = b.km >= 0;
+            if (ga != gb) return ga ? -1 : 1;
+            return Double.compare(a.km + a.activeTrips * BUSY_PENALTY_KM, b.km + b.activeTrips * BUSY_PENALTY_KM);
+        });
+        return out;
+    }
+
+    /**
+     * Chọn shipper phù hợp nhất cho đơn và gửi chuyến:
+     * ưu tiên đang bật app, gần tiệm nhất, ít chuyến đang chạy. {@code excludeName} để tìm người khác.
+     */
+    public Dispatch dispatchShipper(int orderId, String excludeName) {
+        Order o = getOrderById(orderId);
+        if (o == null) return null;
+        List<ShipperCandidate> ranked = rankShippers(o.shopId);
+        ShipperCandidate pick = null;
+        for (ShipperCandidate c : ranked) {
+            if (!c.online) continue;
+            if (excludeName != null && excludeName.equals(c.shipper.name)) continue;
+            pick = c;
+            break;
+        }
+        if (pick == null) {
+            // Không ai trực tuyến: để trống, mời mọi shipper đã duyệt — ai mở app nhận trước.
+            if (hasShipper(o)) assignShipper(o.id, "", "");
+            for (ShipperCandidate c : ranked) {
+                notifyUser(c.shipper.id, "Có chuyến lấy đồ chờ nhận · " + o.orderCode,
+                        "Lấy tại " + o.pickupAddress + " → mang tới " + o.shopName + ". Bật Trực tuyến để nhận chuyến.");
+            }
+            return null;
+        }
+        assignShipper(o.id, pick.shipper.name, pick.shipper.phone == null ? "" : pick.shipper.phone);
+        String km = pick.km >= 0 ? " Tiệm cách bạn ~" + String.format(Locale.US, "%.1f", pick.km).replace('.', ',') + " km." : "";
+        notifyUser(pick.shipper.id, "Chuyến lấy đồ mới · " + o.orderCode,
+                "Lấy tại " + o.pickupAddress + " → mang tới " + o.shopName + "." + km + " Mở app để nhận chuyến.");
+        notifyUser(o.userId, "Đã có shipper cho đơn " + o.orderCode,
+                pick.shipper.name + (pick.shipper.phone != null ? " · " + pick.shipper.phone : "") + " sẽ đến lấy đồ.");
+        return new Dispatch(pick.shipper, pick.km, pick.online);
+    }
+
+    /** Thông tin shipper đang được gán cho đơn (null nếu chưa có). */
+    public ShipperCandidate assignedShipperInfo(Order o) {
+        if (!hasShipper(o)) return null;
+        for (ShipperCandidate c : rankShippers(o.shopId)) {
+            if (o.shipperName.equals(c.shipper.name)) return c;
+        }
+        ShipperCandidate c = new ShipperCandidate();
+        c.shipper = new User(0, "SHIPPER", o.shipperName, o.shipperPhone, "", "", 0, 0, 0);
+        c.km = -1;
+        return c;
+    }
+
+    /** Shipper có đang bật nhận chuyến không (cờ đã lưu, chưa xét thời gian). */
+    public boolean isShipperOnlineFlag(int userId) {
+        Cursor c = getReadableDatabase().rawQuery("SELECT IFNULL(is_online,0) FROM users WHERE id = ?",
+                new String[]{String.valueOf(userId)});
+        boolean on = c.moveToFirst() && c.getInt(0) == 1;
+        c.close();
+        return on;
     }
 }

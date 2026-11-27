@@ -21,7 +21,7 @@ public class Sp04Activity extends AppCompatActivity {
         setContentView(R.layout.activity_shipper_open_trip_detail);
         if (!Flow.requireRole(this, "SHIPPER", "ADMIN")) return;
 
-        ShipperTrip.bindConfirm(this, R.id.nhanChuyen, "RUNNING", "Đã nhận chuyến · đang đến lấy đồ");
+        ShipperTrip.bindStep(this, R.id.nhanChuyen, com.example.myapplication.core.database.OrderFlow.PICKING_UP);
         Flow.bindBack(this, R.id.boQuaVeDanhSachChuyen);
     }
 }

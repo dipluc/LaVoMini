@@ -20,7 +20,7 @@ public class Nv03Activity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_washing_progress);
         if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
 
-        ShopTask.bindConfirm(this, R.id.chuyenSangSayUi, "RUNNING", "Đang giặt sấy");
+        Flow.bindActions(this, R.id.chuyenSangSayUi); // bước con trong "Đang giặt", không đổi trạng thái
         SupportDispatcher.bindTrigger(
                 this,
                 R.id.baoChamTienDoChoChuShop,

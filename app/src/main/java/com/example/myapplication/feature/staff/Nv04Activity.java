@@ -22,7 +22,7 @@ public class Nv04Activity extends AppCompatActivity {
         setContentView(R.layout.activity_staff_quality_check);
         if (!Flow.requireRole(this, "STAFF", "SHOP", "ADMIN")) return;
 
-        ShopTask.bindConfirm(this, R.id.datQcSanSangTra, "RUNNING", "Đã giặt xong · chờ giao");
+        ShopTask.bindStep(this, R.id.datQcSanSangTra, com.example.myapplication.core.database.OrderFlow.READY);
         SupportDispatcher.attachTopBarSupport(this, "STAFF", "Sự cố QC");
         Flow.bindToast(this, R.id.chuaDatYeuCauXuLyLai, "Đã gửi yêu cầu xử lý lại mẻ giặt tới bộ phận giặt");
 

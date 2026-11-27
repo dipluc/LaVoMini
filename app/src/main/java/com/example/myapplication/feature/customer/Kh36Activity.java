@@ -81,8 +81,13 @@ public class Kh36Activity extends AppCompatActivity {
         View btnConfirm = findViewById(R.id.xacNhanDat159000d);
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
+                if (shop == null) {
+                    android.widget.Toast.makeText(this, "Vui lòng chọn tiệm giặt", android.widget.Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 long orderId = db.insertNewOrder(
                         userId,
+                        shop.id,
                         shopName,
                         draft.buildServiceSummary(),
                         draft.getEstimatedWeightKg(),
@@ -100,7 +105,10 @@ public class Kh36Activity extends AppCompatActivity {
                     return;
                 }
                 v.setEnabled(false);
-                Flow.openScreen(this, "KH37");
+                android.content.Intent sent = new android.content.Intent(this, Kh37Activity.class);
+                sent.putExtra("order_id", (int) orderId);
+                startActivity(sent);
+                finish();
             });
         }
     }

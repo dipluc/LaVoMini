@@ -61,6 +61,10 @@ public class Kh22Activity extends AppCompatActivity {
         findViewById(R.id.goiShipper).setOnClickListener(v -> contact(false));
         findViewById(R.id.nhanTin).setOnClickListener(v -> contact(true));
         findViewById(R.id.xemThongTinGiaoNhan).setOnClickListener(v -> {
+            if (order == null || !"COMPLETED".equalsIgnoreCase(order.status)) {
+                Toast.makeText(this, "Đơn đang xử lý; chưa có chi tiết hoàn tất.", Toast.LENGTH_SHORT).show();
+                return;
+            }
             Intent intent = Flow.intentFor(this, "KH05");
             if (intent != null) {
                 if (order != null) intent.putExtra("order_id", order.id);
